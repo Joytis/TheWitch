@@ -15,7 +15,7 @@ namespace TheWitch.TheWitchCode.Cards;
 public sealed class Swarm : WitchFamiliarCard
 {
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [
-        HoverTipFactory.FromCard<Rats>(IsUpgraded),
+        HoverTipFactory.FromCard<Rats>(),
         HoverTipFactory.FromPower<QueenOfTheRatsPower>(),
     ];
 
@@ -36,11 +36,11 @@ public sealed class Swarm : WitchFamiliarCard
         await CreatureCmd.TriggerAnim(Owner.Creature, "Cast", Owner.Character.CastAnimDelay);
 
         int perPile = DynamicVars.Cards.IntValue;
-        var drawRats = FamiliarCardRegistry.CreateFamiliarCards<Rats>(Owner, perPile, CombatState, IsUpgraded);
+        var drawRats = FamiliarCardRegistry.CreateFamiliarCards<Rats>(Owner, perPile, CombatState, false);
         var generatedDraw = await CardPileCmd.AddGeneratedCardsToCombat(drawRats, PileType.Draw, Owner, CardPilePosition.Random);
         CardCmd.PreviewCardPileAdd(generatedDraw);
 
-        var discardRats = FamiliarCardRegistry.CreateFamiliarCards<Rats>(Owner, perPile, CombatState, IsUpgraded);
+        var discardRats = FamiliarCardRegistry.CreateFamiliarCards<Rats>(Owner, perPile, CombatState, false);
         var generatedDiscard = await CardPileCmd.AddGeneratedCardsToCombat(discardRats, PileType.Discard, Owner);
         CardCmd.PreviewCardPileAdd(generatedDiscard);
 

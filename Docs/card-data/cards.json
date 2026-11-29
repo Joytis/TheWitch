@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-24",
+  "generated": "2026-11-29",
   "cards": [
     {
       "name": "Defend",
@@ -1802,15 +1802,15 @@
       "type": "Attack",
       "rarity": "Uncommon",
       "target": "AnyEnemy",
-      "text": "Deal 4 damage twice. Add Replay 1 to a random card in your Draw Pile.",
+      "text": "Deal 5 damage twice. Add Replay 1 to a random card in your Draw Pile.",
       "numbers": {
-        "Damage": 4,
+        "Damage": 5,
         "Replay": 1
       },
       "upgrade": "Damage +2",
       "multiplayer": false,
       "note": "\"Double, double, toil and trouble\" — hit twice, then enchant a random card in your Draw Pile with Replay.",
-      "tested": true,
+      "tested": false,
       "artFinal": true,
       "vfxPass": false,
       "sfxPass": false,
@@ -1858,13 +1858,13 @@
       "type": "Power",
       "rarity": "Uncommon",
       "target": "Self",
-      "text": "Whenever you use or create a Potion, deal 3 damage to a random enemy.",
+      "text": "Whenever you use a Potion, deal 5 damage to a random enemy.",
       "numbers": {
-        "VolatileVapors": 3
+        "VolatileVapors": 5
       },
-      "upgrade": "VolatileVapors +1",
+      "upgrade": "VolatileVapors +2",
       "multiplayer": false,
-      "note": "Volatile Vapors: every brew fumes — using or creating a potion vents damage at a random enemy.",
+      "note": "Volatile Vapors: every brew fumes — using a potion vents damage at a random enemy.",
       "tested": false,
       "artFinal": false,
       "vfxPass": false,
@@ -2271,16 +2271,16 @@
       "type": "Skill",
       "rarity": "Rare",
       "target": "Self",
-      "text": "Gain [E] [E]. Draw 3 cards. Gain 3 Hex.",
+      "text": "Gain [E] [E]. Draw 2 cards. Gain 3 Hex.",
       "numbers": {
         "Hex": 3,
         "Energy": 2,
-        "Cards": 3
+        "Cards": 2
       },
-      "upgrade": "Energy +1",
+      "upgrade": "Energy +1, Cards +1",
       "multiplayer": false,
       "note": "Cursed Spellbook: a free surge of power with the curse baked in — Energy and cards now, Hex to pay for it.",
-      "tested": true,
+      "tested": false,
       "artFinal": true,
       "vfxPass": false,
       "sfxPass": false,

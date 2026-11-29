@@ -6,13 +6,13 @@ using TheWitch.TheWitchCode.Powers;
 
 namespace TheWitch.TheWitchCode.Cards;
 
-/// <summary>Volatile Vapors: every brew fumes — using or creating a potion vents damage at a random enemy.</summary>
+/// <summary>Volatile Vapors: every brew fumes — using a potion vents damage at a random enemy.</summary>
 public sealed class VolatileVapors : WitchCard
 {
     public override Artists.Artist? ArtBy => Artists.Artist.Vuwa;
 
     protected override IEnumerable<DynamicVar> CanonicalVars => [
-        new PowerVar<VolatileVaporsPower>(3m)
+        new PowerVar<VolatileVaporsPower>(5m)
     ];
 
     public VolatileVapors()
@@ -26,5 +26,5 @@ public sealed class VolatileVapors : WitchCard
         await PowerCmd.Apply<VolatileVaporsPower>(choiceContext, Owner.Creature, DynamicVars["VolatileVaporsPower"].BaseValue, Owner.Creature, this);
     }
 
-    protected override void OnUpgrade() => DynamicVars["VolatileVaporsPower"].UpgradeValueBy(1m);
+    protected override void OnUpgrade() => DynamicVars["VolatileVaporsPower"].UpgradeValueBy(2m);
 }

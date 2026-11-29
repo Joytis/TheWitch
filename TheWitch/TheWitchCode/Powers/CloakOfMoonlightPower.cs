@@ -11,8 +11,7 @@ namespace TheWitch.TheWitchCode.Powers;
 /// <summary>
 /// Cloak of Moonlight: whenever the owner creates a card (<c>AfterCardGeneratedForCombat</c> — the generated
 /// path, which familiar tokens, brews-as-cards, etc. all use) or a potion (<c>AfterPotionProcured</c>), apply
-/// <see cref="PowerModel.Amount" /> <see cref="MoonlightPower" /> to a random enemy. Same use/create hook pair
-/// as Volatile Vapors.
+/// <see cref="PowerModel.Amount" /> <see cref="MoonlightPower" /> to a random enemy.
 /// </summary>
 public sealed class CloakOfMoonlightPower : WitchPower
 {

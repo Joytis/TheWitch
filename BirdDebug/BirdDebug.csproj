@@ -30,7 +30,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Alchyr.Sts2.BaseLib" Version="3.4.7" PrivateAssets="All"/>
+        <PackageReference Include="Alchyr.Sts2.BaseLib" Version="3.4.8" PrivateAssets="All"/>
         <!-- Only the -bird-character parser from Common/. Do NOT include the rest of Common/**:
              it would register a second analytics uploader / Workshop self-update. -->
         <Compile Include="..\Common\BirdCharacterArg.cs" />

@@ -9,9 +9,8 @@ using MegaCrit.Sts2.Core.ValueProps;
 namespace TheWitch.TheWitchCode.Powers;
 
 /// <summary>
-/// Volatile Vapors: whenever the player uses or creates a potion, deal <see cref="PowerModel.Amount" />
+/// Volatile Vapors: whenever the player uses a potion, deal <see cref="PowerModel.Amount" />
 /// damage to a random enemy. Counter stack — recasting the card raises the damage per trigger.
-/// Same use/create hook pair as <see cref="CloakOfMoonlightPower" />.
 /// </summary>
 public sealed class VolatileVaporsPower : WitchPower
 {
@@ -19,21 +18,13 @@ public sealed class VolatileVaporsPower : WitchPower
 
     public override PowerStackType StackType => PowerStackType.Counter;
 
-    /// <summary>True while this power is dealing its own damage. Its AfterPotionUsed/AfterPotionProcured
-    /// triggers can run inside Pact of Agony's potion-damage window (hook order on the creature), and that
+    /// <summary>True while this power is dealing its own damage. Its AfterPotionUsed
+    /// trigger can run inside Pact of Agony's potion-damage window (hook order on the creature), and that
     /// damage is indistinguishable from potion damage at the ModifyDamage hook — so the multiplier checks
     /// this flag to leave Vapors alone (only bottles get multiplied).</summary>
     public bool IsDealing { get; private set; }
 
     public override async Task AfterPotionUsed(PotionModel potion, Creature? target)
-    {
-        if (potion.Owner == Owner.Player)
-        {
-            await DamageRandomEnemy();
-        }
-    }
-
-    public override async Task AfterPotionProcured(PotionModel potion)
     {
         if (potion.Owner == Owner.Player)
         {
