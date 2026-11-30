@@ -143,19 +143,26 @@ public class Witch : PlaceholderCharacterModel
     );
     
     // Anims / visuals
+    private const string LowHealthIdleAnimation = "idle_loop_hurt";
+
+    // The rig has an attack animation that isn't ready to ship yet; drop "Attack" from this set to enable it.
+    private static readonly HashSet<string> DisabledTriggers = [CreatureAnimator.attackTrigger];
+
     // The game calls this once per combat creature node, with her Spine body: the stock animator
     // (idle_loop / attack / cast / hurt / die on track 0) plus her blink on track 1
     // and her idle tail fwip on track 2.
-    // Same state graph as CharacterModel.GenerateAnimator, except a loop the rig doesn't have
-    // (low_health_loop, relaxed_loop) falls back to idle_loop. Stock, at <= 25% HP every return to
-    // idle targets low_health_loop; with it missing nothing is queued after cast/hurt, so the body
-    // freezes on that animation's last frame until the next trigger ("idle stops sometimes").
+    // Same state graph as CharacterModel.GenerateAnimator, except:
+    // - the low-HP (<= 25%) idle is the rig's idle_loop_hurt (stock name: low_health_loop);
+    // - a loop the rig doesn't have falls back to idle_loop. Stock, at <= 25% HP every return to
+    //   idle targets the low-HP loop; with it missing nothing is queued after cast/hurt, so the body
+    //   freezes on that animation's last frame until the next trigger ("idle stops sometimes");
+    // - triggers in DisabledTriggers are not registered, so they leave the current animation alone.
     public override CreatureAnimator GenerateAnimator(MegaSprite controller, MegaCrit.Sts2.Core.Entities.Creatures.Creature creature)
     {
         string LoopOrIdle(string name) => controller.HasAnimation(name) ? name : AnimState.idleAnim;
 
         AnimState idle = new(AnimState.idleAnim, isLooping: true);
-        AnimState lowHealthIdle = new(LoopOrIdle(AnimState.lowHealthIdleAnim), isLooping: true);
+        AnimState lowHealthIdle = new(LoopOrIdle(LowHealthIdleAnimation), isLooping: true);
         AnimState relaxed = new(LoopOrIdle("relaxed_loop"), isLooping: true);
         AnimState dead = new(AnimState.dieAnim);
         CreatureAnimator animator = new(IsLowHealth(creature) ? lowHealthIdle : idle, controller);
@@ -165,6 +172,11 @@ public class Witch : PlaceholderCharacterModel
         animator.AddAnyState("Dead", dead);
         foreach ((AnimState state, string trigger) in AnimationStates)
         {
+            if (DisabledTriggers.Contains(trigger))
+            {
+                continue;
+            }
+
             state.AddNextState(idle, () => !IsLowHealth(creature));
             state.AddNextState(lowHealthIdle, () => IsLowHealth(creature));
             animator.AddAnyState(trigger, state);
