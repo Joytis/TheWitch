@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-29",
+  "generated": "2026-11-30",
   "cards": [
     {
       "name": "Defend",
@@ -1858,9 +1858,9 @@
       "type": "Power",
       "rarity": "Uncommon",
       "target": "Self",
-      "text": "Whenever you use a Potion, deal 5 damage to a random enemy.",
+      "text": "Whenever you use a Potion, deal 6 damage to a random enemy.",
       "numbers": {
-        "VolatileVapors": 5
+        "VolatileVapors": 6
       },
       "upgrade": "VolatileVapors +2",
       "multiplayer": false,

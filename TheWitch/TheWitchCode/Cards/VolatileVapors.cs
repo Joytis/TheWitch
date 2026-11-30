@@ -12,7 +12,7 @@ public sealed class VolatileVapors : WitchCard
     public override Artists.Artist? ArtBy => Artists.Artist.Vuwa;
 
     protected override IEnumerable<DynamicVar> CanonicalVars => [
-        new PowerVar<VolatileVaporsPower>(5m)
+        new PowerVar<VolatileVaporsPower>(6m)
     ];
 
     public VolatileVapors()
