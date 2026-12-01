@@ -21,14 +21,13 @@ namespace TheWitch.TheWitchCode.Potions.Treasures;
 /// <summary>
 /// A shiny bauble the Crow drags home. Throw it at an enemy for damage, or sell it to the
 /// shopkeeper for gold (the base-game FoulPotion merchant-throw shape, minus the insult).
-/// Token rarity: only ever created by Shiny, never a random drop.
+/// Token potion (<see cref="WitchTokenPotion" />: Token rarity + the token pool): only ever created by Shiny,
+/// never a random drop, and never offered by the events that pick from the character potion pool.
 /// </summary>
-public abstract class TreasurePotion : WitchPotion
+public abstract class TreasurePotion : WitchTokenPotion
 {
     protected abstract decimal DamageAmount { get; }
     protected abstract int GoldAmount { get; }
-
-    public override PotionRarity Rarity => PotionRarity.Token;
 
     public override PotionUsage Usage => PotionUsage.AnyTime;
 

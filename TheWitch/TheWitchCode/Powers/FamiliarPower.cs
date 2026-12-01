@@ -64,13 +64,6 @@ public abstract class FamiliarPower : WitchPower
     protected abstract CardModel CreateTurnStartCard(Player owner, ICombatState combat, bool upgraded, int stackIndex);
 
     /// <summary>
-    /// Every card this familiar can produce, one of each (Sack of Treats path). Single-card familiars
-    /// produce their one card; loot-table familiars override to yield one of EACH table entry.
-    /// </summary>
-    protected virtual IEnumerable<CardModel> CreateAllTurnStartCards(Player owner, ICombatState combat, bool upgraded, int stackIndex) =>
-        [CreateTurnStartCard(owner, combat, upgraded, stackIndex)];
-
-    /// <summary>
     /// Canonical cosmetic pet shown at the player's feet — ONE PET PER STACK, so the board shows how many of
     /// which familiar are out without reading the buff bar. The pet count is synced to <see cref="Amount" />
     /// on every stack change (see <see cref="AfterPowerAmountChanged" />); same-type pets cluster together via
@@ -97,39 +90,34 @@ public abstract class FamiliarPower : WitchPower
         Flash();
         RequestPetAnimation(stackIndex, FamiliarPetAnim.Create);
         CardModel card = CreateTurnStartCard(player, combatState, IsStackUpgraded(stackIndex), stackIndex);
-        TagSource(card, stackIndex);
-        await CardPileCmd.AddGeneratedCardToCombat(card, PileType.Hand, player, CardPilePosition.Top);
+        await AddToken(player, card, stackIndex);
     }
 
     /// <summary>
-    /// One round of this familiar's card production: one card per stack (all of its cards per stack with
-    /// Sack of Treats). Runs at turn start via <see cref="BeforeHandDraw" />.
+    /// One round of this familiar's card production: one card per stack. Runs at turn start via
+    /// <see cref="BeforeHandDraw" />.
     /// </summary>
     public async Task GenerateCards(Player player, ICombatState combatState)
     {
         Flash();
 
-        SackOfTreats? sack = player.GetRelic<SackOfTreats>();
-        sack?.Flash();
-
         for (int i = 0; i < Amount; i++)
         {
             RequestPetAnimation(i, FamiliarPetAnim.Create);
-
-            bool upgraded = IsStackUpgraded(i);
-            IEnumerable<CardModel> cards = sack != null
-                ? CreateAllTurnStartCards(player, combatState, upgraded, i)
-                : [CreateTurnStartCard(player, combatState, upgraded, i)];
-
-            foreach (CardModel card in cards)
-            {
-                TagSource(card, i);
-                
-                // Use the "generated" path (not a plain Add) so the card counts as created — records combat
-                // history and fires AfterCardGeneratedForCombat, which card-creation payoffs like Cloak of Moonlight listen to.
-                await CardPileCmd.AddGeneratedCardToCombat(card, PileType.Hand, player, CardPilePosition.Top);
-            }
+            CardModel card = CreateTurnStartCard(player, combatState, IsStackUpgraded(i), i);
+            await AddToken(player, card, i);
         }
+    }
+
+    /// <summary>
+    /// Puts one freshly created token into the hand: source tag, then the "generated" path (not a plain Add)
+    /// so the card counts as created — records combat history and fires AfterCardGeneratedForCombat, which
+    /// card-creation payoffs (Cloak of Moonlight, Sack of Treats) listen to.
+    /// </summary>
+    private async Task AddToken(Player player, CardModel card, int stackIndex)
+    {
+        TagSource(card, stackIndex);
+        await CardPileCmd.AddGeneratedCardToCombat(card, PileType.Hand, player, CardPilePosition.Top);
     }
 
     /// <summary>Summon signature on every familiar gained (assets preloaded via Witch.ExtraAssetPaths). Pet spawning lives in <see cref="AfterPowerAmountChanged" />, which also fires for the initial application.</summary>
@@ -244,10 +232,6 @@ public sealed class FamiliarLootTable
         return this;
     }
 
-    /// <summary>One card of EACH entry, table order (Sack of Treats: "create ALL of their cards").</summary>
-    public IEnumerable<CardModel> CreateAll(Player owner, ICombatState combat, bool upgraded) =>
-        _entries.Select(e => e.Create(owner, combat, upgraded));
-
     /// <summary>Number of entries in the table (the cycle length).</summary>
     public int Count => _entries.Count;
 
@@ -316,7 +300,4 @@ public abstract class LootTableFamiliarPower : FamiliarPower
 
     protected override CardModel CreateTurnStartCard(Player owner, ICombatState combat, bool upgraded, int stackIndex) =>
         (_lootTable ??= BuildLootTable()).CardAt(NextCyclePosition(stackIndex), owner, combat, upgraded);
-
-    protected override IEnumerable<CardModel> CreateAllTurnStartCards(Player owner, ICombatState combat, bool upgraded, int stackIndex) =>
-        (_lootTable ??= BuildLootTable()).CreateAll(owner, combat, upgraded);
 }

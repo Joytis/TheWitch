@@ -3,12 +3,15 @@ using HarmonyLib;
 using MegaCrit.Sts2.Core.Helpers;
 using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
+using TheWitch.TheWitchCode.Extensions;
 
 namespace TheWitch.TheWitchCode.Monsters;
 
 /// <summary>
-/// Places familiar pets at their species' spawn marker in the witch's visuals scene
-/// ("bear_familiar_pos", ... — falls back to FamiliarPos, then to the game's default pet layout).
+/// Places familiar pets at their species' spawn marker ("bear_familiar_pos", ... — falls back to FamiliarPos,
+/// then to the game's default pet layout). The markers live in <c>familiar_positions.tscn</c>, which the
+/// witch's visuals scene instances; any other character that ends up with a familiar (MP: Plague Tide, ...)
+/// gets the same scene injected into its visuals on first need, so its pets land in the Witch's formation.
 ///
 /// TWO game paths lay pets out in a line and must both be post-fixed:
 /// <see cref="NCombatRoom.PositionPlayersAndPets" /> (combat start) and
@@ -63,8 +66,8 @@ public static class WitchPetClusterPatch
                 WitchPet species = (WitchPet)pets[0].Entity.Monster!;
 
                 // Marker node named after the pet file: "bear_familiar" → "bear_familiar_pos".
-                Node2D? marker = owner.Visuals.FindChild(species.PetFileName + "_pos", recursive: true, owned: false) as Node2D
-                    ?? owner.Visuals.FindChild("FamiliarPos", recursive: true, owned: false) as Node2D;
+                Node2D? marker = FindMarker(owner, species)
+                    ?? (InjectPositions(owner) ? FindMarker(owner, species) : null);
                 if (marker == null)
                 {
                     continue; // no markers in this character's scene — keep the game's default layout
@@ -106,6 +109,32 @@ public static class WitchPetClusterPatch
             }
         }
     }
+
+    private static Node2D? FindMarker(NCreature owner, WitchPet species) =>
+        owner.Visuals.FindChild(species.PetFileName + "_pos", recursive: true, owned: false) as Node2D
+        ?? owner.Visuals.FindChild("FamiliarPos", recursive: true, owned: false) as Node2D;
+
+    /// <summary>
+    /// Adds the shared marker scene to a visuals scene that has none (a non-Witch familiar owner). Returns
+    /// whether it added one, so a visuals scene that already has the markers (or failed to load them) is
+    /// never given a second copy.
+    /// </summary>
+    private static bool InjectPositions(NCreature owner)
+    {
+        if (owner.Visuals.FindChild(PositionsNodeName, recursive: true, owned: false) != null
+            || !ResourceLoader.Exists(PositionsScenePath)
+            || ResourceLoader.Load<PackedScene>(PositionsScenePath)?.Instantiate<Node2D>() is not { } positions)
+        {
+            return false;
+        }
+        positions.Name = PositionsNodeName;
+        owner.Visuals.AddChild(positions); // immediate (main thread, inside a node method): the marker is read right after
+        return true;
+    }
+
+    private const string PositionsNodeName = "FamiliarPositions";
+
+    private static readonly string PositionsScenePath = "familiar_positions.tscn".CharacterScenePath();
 
     /// <summary>
     /// Pyramid layout for the n-th pet of one species: row r holds r+1 pets, centered under the

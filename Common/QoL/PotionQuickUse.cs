@@ -9,6 +9,7 @@ using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Potions;
 using MegaCrit.Sts2.Core.Helpers;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Models.Potions;
 using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Nodes.GodotExtensions;
 using MegaCrit.Sts2.Core.Nodes.HoverTips;
@@ -26,7 +27,10 @@ namespace Bird.Common.QoL;
 /// - enemy-targeted (AnyEnemy) -> thrown at a random living enemy,
 /// - player-targeted (AnyPlayer/Self) and untargeted -> used instantly
 ///   (EnqueueManualUse(null) auto-fills the owner when it's a valid target),
-/// - oddballs that genuinely need a pick (TargetedNoCreature merchant throw, AnyAlly) -> fall back
+/// - merchant throws (TargetedNoCreature: Foul Potion, the Witch's Treasures) -> thrown at the merchant
+///   straight away when the merchant is a valid target (same EnqueueManualUse(null) the merchant-button
+///   pick ends in),
+/// - oddballs that genuinely need a pick (AnyAlly, a TargetedNoCreature with no merchant) -> fall back
 ///   to the normal targeting flow, still skipping the popup.
 /// Left-click behavior (popup with Use/Discard) is untouched, so Discard stays reachable.
 ///
@@ -112,6 +116,9 @@ public static class PotionQuickUse
                 UseAt(holder, potion, Rng.Chaotic.NextItem(enemies));
                 break;
             }
+            case TargetType.TargetedNoCreature when MerchantIsThrowTarget(potion):
+                UseAt(holder, potion, null);
+                break;
             case TargetType.TargetedNoCreature:
             case TargetType.AnyAlly:
                 // No sensible auto-target; skip the popup but keep the normal targeting flow.
@@ -122,6 +129,12 @@ public static class PotionQuickUse
                 break;
         }
     }
+
+    /// <summary>Out of combat, with the merchant on screen and its inventory closed (FoulPotion's own target rule).</summary>
+    private static bool MerchantIsThrowTarget(PotionModel potion) =>
+        !CombatManager.Instance.IsInProgress
+        && potion.Owner.RunState.CurrentRoom is { } room
+        && FoulPotion.GetFoulPotionMerchantTarget(room).button != null;
 
     private static void UseAt(NPotionHolder holder, PotionModel potion, Creature? target)
     {

@@ -214,9 +214,18 @@
           "artist": "",
           "done": false,
           "brief": "A burlap dripping sack of bones and a limb sticking out.",
-          "rarity": "Ancient",
-          "effect": "Orobas upgrade of Large Pockets: your Familiars create ALL of their cards at the start of your turn.",
+          "rarity": "Uncommon",
+          "effect": "Whenever a Familiar card is created, apply a random Enchantment to it.",
           "path": "TheWitch/TheWitch/images/relics/sack_of_treats.png"
+        },
+        {
+          "name": "Bottomless Bandolier",
+          "artist": "",
+          "done": false,
+          "brief": "",
+          "rarity": "Ancient",
+          "effect": "Orobas upgrade of Large Pockets: whenever you discard a Potion that is not Unstable, gain 1 Potion slot (up to 10).",
+          "path": "TheWitch/TheWitch/images/relics/bottomless_bandolier.png"
         },
         {
           "name": "Separatory Funnel",

@@ -1,7 +1,8 @@
-[gd_scene load_steps=4 format=3 uid="uid://btcqkv2sr5amu"]
+[gd_scene load_steps=5 format=3 uid="uid://btcqkv2sr5amu"]
 
 [ext_resource type="SpineSkeletonDataResource" path="res://TheWitch/animation/combat/witch_combat_skel_data.tres" id="1_skel"]
 [ext_resource type="Shader" path="res://TheWitch/Shaders/spine_multiply.gdshader" id="2_mul"]
+[ext_resource type="PackedScene" path="res://TheWitch/scenes/familiar_positions.tscn" id="3_famp"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_mul"]
 shader = ExtResource("2_mul")
@@ -34,23 +35,4 @@ position = Vector2(0, -146)
 [node name="IntentPos" type="Marker2D" parent="."]
 position = Vector2(48, -279)
 
-[node name="bear_familiar_pos" type="Marker2D" parent="."]
-position = Vector2(255, -21)
-
-[node name="cat_familiar_pos" type="Marker2D" parent="."]
-position = Vector2(-118, -34)
-
-[node name="owl_familiar_pos" type="Marker2D" parent="."]
-position = Vector2(-110, -273)
-
-[node name="rat_familiar_pos" type="Marker2D" parent="."]
-position = Vector2(93, -2)
-
-[node name="crow_familiar_pos" type="Marker2D" parent="."]
-position = Vector2(122, -269)
-
-[node name="wolf_familiar_pos" type="Marker2D" parent="."]
-position = Vector2(160, -93)
-
-[node name="moth_familiar_pos" type="Marker2D" parent="."]
-position = Vector2(-139, -150)
+[node name="FamiliarPositions" parent="." instance=ExtResource("3_famp")]

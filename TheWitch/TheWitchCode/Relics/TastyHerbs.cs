@@ -14,8 +14,8 @@ namespace TheWitch.TheWitchCode.Relics;
 /// (<see cref="PotionAutoPlay.ReplayOutOfBelt" />): by the time AfterPotionUsed fires the potion has already
 /// been removed from the belt, so <c>OnUseWrapper</c>'s RemoveBeforeUse throws "Tried to remove potion
 /// you don't have" — and that exception escaping UsePotionAction froze the action queue for the rest
-/// of the combat (AutoSlay seed 55QGFPI, Act 2 boss). The replay fires no use-hooks, so it never counts
-/// toward the next 4.
+/// of the combat (AutoSlay seed 55QGFPI, Act 2 boss). The replay fires the potion-use hooks, so it counts as
+/// using a potion for everything else (A Little Sip, Catalyst, ...), but never toward this relic's next 4.
 /// </summary>
 public sealed class TastyHerbs : WitchRelic
 {
@@ -45,6 +45,7 @@ public sealed class TastyHerbs : WitchRelic
     public override async Task AfterPotionUsed(PotionModel potion, Creature? target)
     {
         if (potion.Owner != Owner
+            || PotionAutoPlay.IsReplaying(potion)
             || !CombatManager.Instance.IsInProgress
             || Owner.Creature.CombatState is not { } combat)
         {
@@ -68,6 +69,6 @@ public sealed class TastyHerbs : WitchRelic
         }
 
         Flash();
-        await PotionAutoPlay.ReplayOutOfBelt(this, potion, target, Owner, combat);
+        await PotionAutoPlay.ReplayOutOfBelt(this, potion, target, Owner, combat, fireUseHooks: true);
     }
 }

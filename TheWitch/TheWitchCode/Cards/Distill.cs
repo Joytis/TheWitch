@@ -51,7 +51,7 @@ public sealed class Distill : WitchCard
         PotionModel? potion = await PotionCatalog.Pick(
             // Entropic Brew is excluded by design — filling the belt with more random potions off a
             // random-potion card is a non-effect at a full belt and a recursion at an empty one.
-            PotionCatalog.Query(rarity: PotionRarity.Rare).Where(p => p is not EntropicBrew),
+            PotionCatalog.Query(rarity: PotionRarity.Rare),
             choiceContext,
             Owner,
             Owner.RunState.Rng.CombatPotionGeneration);

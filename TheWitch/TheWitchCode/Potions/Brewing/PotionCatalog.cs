@@ -7,6 +7,7 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.PotionPools;
+using MegaCrit.Sts2.Core.Models.Potions;
 using MegaCrit.Sts2.Core.Random;
 using TheWitch.TheWitchCode.Character;
 using TheWitch.TheWitchCode.Relics;
@@ -47,9 +48,9 @@ public static class PotionCatalog
     /// <param name="rarity">Restrict to this rarity if set.</param>
     /// <param name="randomizableOnly">When true, exclude Token/Event payload-only potions.</param>
     /// <param name="excludeHealing">
-    /// When true (default), exclude potions that can heal the player (<see cref="PotionTraits.IsHealing" />).
-    /// Every Query caller is an in-combat "create a potion" effect, and the design rule is that combat-created
-    /// potions can never heal — only pass false for a non-creation query.
+    /// When true (default), exclude everything <see cref="IsCombatCreatable" /> rejects: potions that can heal the
+    /// player, plus Entropic Brew. Every Query caller is an in-combat "create a potion" effect, and the design
+    /// rule is that combat-created potions can never heal — only pass false for a non-creation query.
     /// </param>
     public static IEnumerable<PotionModel> Query(
         PotionOrientation? orientation = null,
@@ -61,10 +62,18 @@ public static class PotionCatalog
 
         if (orientation.HasValue) q = q.Where(p => PotionTraits.OrientationOf(p) == orientation.Value);
         if (rarity.HasValue) q = q.Where(p => p.Rarity == rarity.Value);
-        if (excludeHealing) q = q.Where(p => !PotionTraits.IsHealing(p));
+        if (excludeHealing) q = q.Where(IsCombatCreatable);
 
         return q;
     }
+
+    /// <summary>
+    /// Whether an in-combat "create a potion" effect may hand this potion out. Healing potions never; nor Entropic
+    /// Brew: used mid-combat it fills every empty slot from the OUT-of-combat pool (Fruit Juice, Blood Potion, ...),
+    /// and those results are stable, so an Unstable brew would turn potion generation into a healing source.
+    /// </summary>
+    public static bool IsCombatCreatable(PotionModel potion) =>
+        potion is not EntropicBrew && !PotionTraits.IsHealing(potion);
 
     /// <summary>Pick a random potion from <paramref name="pool" />, or null if empty.</summary>
     public static PotionModel? Random(IEnumerable<PotionModel> pool, Rng rng)

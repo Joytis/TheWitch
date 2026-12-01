@@ -47,12 +47,11 @@ public sealed class GrindDown : WitchCard
         await CardCmd.Exhaust(choiceContext, chosen);
 
         Rng rng = Owner.RunState.Rng.CombatPotionGeneration;
-        // Entropic Brew is excluded — an Unstable brew would fill the belt with stable potions.
-        List<PotionModel> pool = PotionCatalog.Query(orientation: orientation, rarity: rarity)
-            .Where(p => p is not EntropicBrew).ToList();
+        // Query already excludes Entropic Brew (PotionCatalog.IsCombatCreatable).
+        List<PotionModel> pool = PotionCatalog.Query(orientation: orientation, rarity: rarity).ToList();
         if (pool.Count == 0)
         {
-            pool = PotionCatalog.Query(orientation: orientation).Where(p => p is not EntropicBrew).ToList();
+            pool = PotionCatalog.Query(orientation: orientation).ToList();
         }
         PotionModel? potion = await PotionCatalog.Pick(pool, choiceContext, Owner, rng);
         if (potion != null)

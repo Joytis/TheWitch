@@ -55,15 +55,15 @@ public sealed class ShareTheBrew : WitchCard
         if (player.GetRelic<SeparatoryFunnel>() is { } funnel)
         {
             List<PotionModel> options = PotionCatalog.RollFunnelOptions(
-                rolled => PotionFactory.CreateRandomPotionInCombat(player, rng, rolled), PotionTraits.IsHealing);
+                rolled => PotionFactory.CreateRandomPotionInCombat(player, rng, rolled), p => !PotionCatalog.IsCombatCreatable(p));
             potion = await PotionCatalog.FunnelChoice(funnel, options, context, player);
         }
         else
         {
-            // The factory rolls each player's own color pool (right for MP), so healing potions are filtered
-            // by bounded re-roll rather than a pool query — combat-created potions must never heal.
+            // The factory rolls each player's own color pool (right for MP), so healing potions (and Entropic
+            // Brew, see PotionCatalog.IsCombatCreatable) are filtered by bounded re-roll rather than a pool query.
             potion = PotionFactory.CreateRandomPotionInCombat(player, rng);
-            for (int i = 0; i < 20 && PotionTraits.IsHealing(potion); i++)
+            for (int i = 0; i < 20 && !PotionCatalog.IsCombatCreatable(potion); i++)
             {
                 potion = PotionFactory.CreateRandomPotionInCombat(player, rng);
             }

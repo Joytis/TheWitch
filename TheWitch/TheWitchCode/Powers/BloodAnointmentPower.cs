@@ -12,6 +12,10 @@ namespace TheWitch.TheWitchCode.Powers;
 /// <summary>
 /// Blood Anointment: this turn, the anointed player's Attacks apply Hex to what they hit (base-game
 /// Envenom rider pattern — unblocked damage only). Removes itself at end of turn (Cauldron Dance pattern).
+/// The Hex is applied in the name of the player who played Blood Anointment (<see cref="PowerModel.Applier" />),
+/// not the anointed player: <see cref="HexPower" /> lets a non-Witch trigger only Hex they applied themselves, so
+/// an anointed non-Witch never cashes it in mid-attack (later hits of a multi-hit Attack would otherwise get the
+/// bonus from Hex laid down by its earlier hits). A Witch anointed player still triggers Hex as always.
 /// </summary>
 public sealed class BloodAnointmentPower : WitchPower
 {
@@ -27,7 +31,7 @@ public sealed class BloodAnointmentPower : WitchPower
     {
         if (dealer == Owner && props.IsPoweredAttack() && result.UnblockedDamage > 0)
         {
-            await PowerCmd.Apply<HexPower>(choiceContext, target, Amount, Owner, null);
+            await PowerCmd.Apply<HexPower>(choiceContext, target, Amount, Applier ?? Owner, null);
         }
     }
 

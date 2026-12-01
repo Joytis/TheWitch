@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-30",
+  "generated": "2026-12-01",
   "cards": [
     {
       "name": "Defend",
@@ -67,7 +67,7 @@
       "cost": 1,
       "type": "Skill",
       "rarity": "Starter",
-      "target": "AnyEnemy",
+      "target": "Self",
       "text": "Gain 7 Block. If you have used a Potion this turn, apply 1 Hex.",
       "numbers": {
         "Hex": 1,

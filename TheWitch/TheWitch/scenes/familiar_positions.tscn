@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[node name="FamiliarPositions" type="Node2D"]
+
+[node name="bear_familiar_pos" type="Marker2D" parent="."]
+position = Vector2(255, -21)
+
+[node name="cat_familiar_pos" type="Marker2D" parent="."]
+position = Vector2(-118, -34)
+
+[node name="owl_familiar_pos" type="Marker2D" parent="."]
+position = Vector2(-110, -273)
+
+[node name="rat_familiar_pos" type="Marker2D" parent="."]
+position = Vector2(93, -2)
+
+[node name="crow_familiar_pos" type="Marker2D" parent="."]
+position = Vector2(122, -269)
+
+[node name="wolf_familiar_pos" type="Marker2D" parent="."]
+position = Vector2(160, -93)
+
+[node name="moth_familiar_pos" type="Marker2D" parent="."]
+position = Vector2(-139, -150)
