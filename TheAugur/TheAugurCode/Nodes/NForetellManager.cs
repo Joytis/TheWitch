@@ -111,8 +111,13 @@ public partial class NForetellManager : Control
     private void TweenLayout(IReadOnlyList<ForetellPower.Portent> portents)
     {
         _tween?.Kill();
-        _tween = CreateTween().SetParallel();
+        _tween = null;
         int count = portents.Count;
+        if (count == 0)
+        {
+            return; // an empty tween logs "started with no Tweeners" (every creature, every refresh)
+        }
+        _tween = CreateTween().SetParallel();
         float radius = _isLocal ? Radius : Radius * 0.75f;
         for (int i = 0; i < count; i++)
         {

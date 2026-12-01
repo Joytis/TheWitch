@@ -64,6 +64,9 @@ namespace Bird.BirdDebug;
 ///   --bird-perf[=SECONDS]            combat frame-time probe of the character's Spine body (PerfProbe:
 ///                                     baseline / body frozen / +N copies; --bird-perf-out=<json>,
 ///                                     --bird-perf-copies=N). Driven by tools/perf-spine.ps1.
+///   --bird-mpsoak                    multiplayer soak bot for one instance of a local fastmp party
+///                                     (MpSoak; -bird-mpsoak-players/-character/-log/-god/-minutes).
+///                                     Driven by tools/mp-soak.ps1. Owns the launch.
 ///   --bird-reset-ftue                at main-menu ready, forgets every mod FTUE (progress-save
 ///                                     keys prefixed with the character's model-id prefix, e.g.
 ///                                     "thewitch_") and re-enables tutorials, then saves — so a mod
@@ -137,6 +140,20 @@ public static class BirdDebug
             }
         }
 
+        if (IsHeadless)
+        {
+            // FMOD still drives the real audio device under --headless: unattended runs (smoke tests,
+            // AutoSlay, the MP soak party) would play music + sfx out loud. Force master volume to 0 for
+            // the whole session; NAudioManager.SetMasterVol is not persisted (settings keep their value).
+            Logger.Info("--headless: muting audio");
+            harmony.Patch(
+                AccessTools.Method(typeof(NAudioManager), nameof(NAudioManager.SetMasterVol)),
+                prefix: new HarmonyMethod(typeof(BirdDebug), nameof(MuteMasterVolPrefix)));
+            harmony.Patch(
+                AccessTools.Method(typeof(NMainMenu), "_Ready"),
+                postfix: new HarmonyMethod(typeof(BirdDebug), nameof(MuteMenuReadyPostfix)));
+        }
+
         if (CommandLineHelper.HasArg("bird-reset-ftue"))
         {
             Logger.Info($"--bird-reset-ftue: will clear {BirdCharacter.Key} FTUE flags at the main menu");
@@ -145,7 +162,11 @@ public static class BirdDebug
                 postfix: new HarmonyMethod(typeof(BirdDebug), nameof(ResetFtueMenuReadyPostfix)));
         }
 
-        if (MarketingShots.TryApply(harmony))
+        if (MpSoak.TryApply(harmony))
+        {
+            // Multiplayer soak bot (tools/mp-soak.ps1): owns the launch.
+        }
+        else if (MarketingShots.TryApply(harmony))
         {
             // Workshop marketing screenshot (MarketingShots): owns the launch, like the labs below.
         }
@@ -186,6 +207,15 @@ public static class BirdDebug
                 postfix: new HarmonyMethod(typeof(BirdDebug), nameof(ModifyMaxEnergyPostfix)));
         }
     }
+
+    private static bool IsHeadless =>
+        System.Environment.GetCommandLineArgs().Any(a => string.Equals(a, "--headless", StringComparison.OrdinalIgnoreCase))
+        || OS.GetCmdlineArgs().Any(a => string.Equals(a, "--headless", StringComparison.OrdinalIgnoreCase));
+
+    private static void MuteMasterVolPrefix(ref float volume) => volume = 0f;
+
+    // NGame applies the saved master volume during startup, possibly before this mod was patched in.
+    private static void MuteMenuReadyPostfix() => NAudioManager.Instance?.SetMasterVol(0f);
 
     private static bool IsReleaseGamePrefix(ref bool __result)
     {
