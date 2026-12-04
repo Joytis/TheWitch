@@ -120,7 +120,7 @@
     "THEWITCH-CAULDRON_DANCE.title": "Danse du chaudron",
     "THEWITCH-CAULDRON_DANCE.description": "Lorsque vous jouez une Compétence ce tour, piochez une carte.",
     "THEWITCH-RUMMAGE.title": "Fouiller",
-    "THEWITCH-RUMMAGE.description": "Placez {Cards:diff()} {Cards:plural:carte|cartes} de votre [gold]Défausse[/gold] dans votre [gold]Main[/gold].{IfUpgraded:show:\nElle coûte 1 {energyPrefix:energyIcons(1)} de moins ce tour.|}",
+    "THEWITCH-RUMMAGE.description": "Placez une carte de votre [gold]Défausse[/gold] dans votre [gold]Main[/gold].\nElle coûte {Energy:energyIcons()} de moins ce tour.",
     "THEWITCH-RUMMAGE.selectionScreenPrompt": "Choisissez {Cards} {Cards:plural:carte|cartes} à placer dans votre [gold]Main[/gold]",
     "THEWITCH-SWARM.title": "Nuée",
     "THEWITCH-SWARM.description": "Ajoutez {Cards:diff()} [gold]Rats[/gold] à votre [gold]Pioche[/gold] et à votre [gold]Défausse[/gold].\nLes [gold]Rats[/gold] infligent {QueenOfTheRatsPower:diff()} dégâts supplémentaires.",

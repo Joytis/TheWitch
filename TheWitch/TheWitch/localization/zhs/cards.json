@@ -120,7 +120,7 @@
     "THEWITCH-CAULDRON_DANCE.title": "坩埚之舞",
     "THEWITCH-CAULDRON_DANCE.description": "本回合每当你打出一张技能牌时，抽1张牌。",
     "THEWITCH-RUMMAGE.title": "翻找",
-    "THEWITCH-RUMMAGE.description": "将你[gold]弃牌堆[/gold]中的{Cards:diff()}{Cards:plural:张牌|张牌}放入你的[gold]手牌[/gold]。{IfUpgraded:show:\n它在本回合的耗能减少1{energyPrefix:energyIcons(1)}。|}",
+    "THEWITCH-RUMMAGE.description": "将你[gold]弃牌堆[/gold]中的一张牌放入你的[gold]手牌[/gold]。\n它在本回合的耗能减少{Energy:energyIcons()}。",
     "THEWITCH-RUMMAGE.selectionScreenPrompt": "选择{Cards}{Cards:plural:张牌|张牌}放入你的[gold]手牌[/gold]",
     "THEWITCH-SWARM.title": "蜂拥",
     "THEWITCH-SWARM.description": "将{Cards:diff()}张[gold]鼠群[/gold]分别加入你的[gold]抽牌堆[/gold]和[gold]弃牌堆[/gold]。\n[gold]鼠群[/gold]额外造成{QueenOfTheRatsPower:diff()}点伤害。",

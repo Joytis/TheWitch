@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-01",
+  "generated": "2026-12-04",
   "cards": [
     {
       "name": "Defend",
@@ -1026,18 +1026,18 @@
       "name": "Command",
       "entry": "COMMAND",
       "file": "TheWitch/TheWitchCode/Cards/Command.cs",
-      "cost": 0,
+      "cost": 1,
       "type": "Attack",
       "rarity": "Uncommon",
       "target": "AnyEnemy",
-      "text": "Deal 5 damage. Up to two of your Familiars each add a card into your Hand.",
+      "text": "Deal 9 damage. Up to two of your Familiars each add a card into your Hand.",
       "numbers": {
-        "Damage": 5
+        "Damage": 9
       },
       "upgrade": "Damage +3",
       "multiplayer": false,
       "note": "Command (was Throw Bait): a quick strike and an order barked at the pack — up to two random familiars each do their card production once.",
-      "tested": true,
+      "tested": false,
       "artFinal": false,
       "vfxPass": true,
       "sfxPass": true,
@@ -3180,18 +3180,19 @@
       "name": "Rummage",
       "entry": "RUMMAGE",
       "file": "TheWitch/TheWitchCode/Cards/Familiar/Rummage.cs",
-      "cost": 0,
+      "cost": 1,
       "type": "Skill",
       "rarity": "Token",
       "target": "Self",
-      "text": "Put 1 card from your Discard Pile into your Hand.{IfUpgraded:show: It costs 1 less [E] this turn.|}",
+      "text": "Put a card from your Discard Pile into your Hand. It costs [E] less to play this turn.",
       "numbers": {
-        "Cards": 1
+        "Cards": 1,
+        "Energy": 1
       },
-      "upgrade": "none",
+      "upgrade": "Energy +1",
       "multiplayer": false,
-      "note": "Rat familiar token: dig a card back out of the discard pile (base-game Dredge pattern).",
-      "tested": true,
+      "note": "Rat familiar token: dig a card back out of the discard pile (base-game Dredge pattern), discounted this turn.",
+      "tested": false,
       "artFinal": false,
       "vfxPass": true,
       "sfxPass": true,

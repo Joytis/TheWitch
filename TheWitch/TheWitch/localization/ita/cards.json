@@ -120,7 +120,7 @@
     "THEWITCH-CAULDRON_DANCE.title": "Danza del Calderone",
     "THEWITCH-CAULDRON_DANCE.description": "In questo turno, ogni volta che giochi una carta Abilità, peschi una carta.",
     "THEWITCH-RUMMAGE.title": "Rovistare",
-    "THEWITCH-RUMMAGE.description": "Metti {Cards:diff()} {Cards:plural:carta|carte} dalla tua [gold]pila degli scarti[/gold] nella tua [gold]mano[/gold].{IfUpgraded:show:\nIn questo turno, costa 1 {energyPrefix:energyIcons(1)} in meno.|}",
+    "THEWITCH-RUMMAGE.description": "Metti una carta dalla tua [gold]pila degli scarti[/gold] nella tua [gold]mano[/gold].\nIn questo turno, costa {Energy:energyIcons()} in meno.",
     "THEWITCH-RUMMAGE.selectionScreenPrompt": "Scegli {Cards} {Cards:plural:carta|carte} da mettere nella tua [gold]mano[/gold]",
     "THEWITCH-SWARM.title": "Sciame",
     "THEWITCH-SWARM.description": "Aggiungi {Cards:diff()} {Cards:plural:carta|carte} [gold]Ratti[/gold] al tuo [gold]mazzo di pesca[/gold] e alla tua [gold]pila degli scarti[/gold].\nLe carte [gold]Ratti[/gold] infliggono {QueenOfTheRatsPower:diff()} di danno extra.",

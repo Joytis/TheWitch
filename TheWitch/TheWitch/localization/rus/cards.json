@@ -120,7 +120,7 @@
     "THEWITCH-CAULDRON_DANCE.title": "Танец котла",
     "THEWITCH-CAULDRON_DANCE.description": "Каждый раз, когда вы разыгрываете [gold]Навык[/gold] в этом ходу, вы добираете карту.",
     "THEWITCH-RUMMAGE.title": "Рытье в вещах",
-    "THEWITCH-RUMMAGE.description": "Кладете {Cards:diff()} {Cards:plural(ru):карту|карты|карт} из [gold]стопки сброса[/gold] в [gold]руку[/gold].{IfUpgraded:show:\nВ этом ходу они стоят на 1 {energyPrefix:energyIcons(1)} меньше.|}",
+    "THEWITCH-RUMMAGE.description": "Кладете карту из [gold]стопки сброса[/gold] в [gold]руку[/gold].\nВ этом ходу она стоит на {Energy:energyIcons()} меньше.",
     "THEWITCH-RUMMAGE.selectionScreenPrompt": "Выберите {Cards} {Cards:plural(ru):карту|карты|карт} для перемещения в [gold]руку[/gold]",
     "THEWITCH-SWARM.title": "Рой",
     "THEWITCH-SWARM.description": "Добавляет {Cards:diff()} {Cards:plural(ru):карту|карты|карт} [gold]«Крысы»[/gold] в [gold]стопку добора[/gold] и [gold]стопку сброса[/gold].\n[gold]«Крысы»[/gold] наносят на {QueenOfTheRatsPower:diff()} урона больше.",

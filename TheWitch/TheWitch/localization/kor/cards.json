@@ -120,7 +120,7 @@
     "THEWITCH-CAULDRON_DANCE.title": "가마솥 춤",
     "THEWITCH-CAULDRON_DANCE.description": "이번 턴에 스킬 카드를 사용할 때마다, 카드를 1장 뽑습니다.",
     "THEWITCH-RUMMAGE.title": "뒤적이기",
-    "THEWITCH-RUMMAGE.description": "[gold]버린 카드 더미[/gold]의 카드를 {Cards:diff()}{Cards:plural:장|장} [gold]손[/gold]으로 가져옵니다.{IfUpgraded:show:\n이번 턴 동안 그 카드의 비용이 1{energyPrefix:energyIcons(1)} 감소합니다.|}",
+    "THEWITCH-RUMMAGE.description": "[gold]버린 카드 더미[/gold]에서 카드를 1장 [gold]손[/gold]으로 가져옵니다.\n이번 턴 동안 그 카드의 비용이 {Energy:energyIcons()} 감소합니다.",
     "THEWITCH-RUMMAGE.selectionScreenPrompt": "[gold]손[/gold]으로 가져올 카드를 {Cards}{Cards:plural:장|장} 선택하세요",
     "THEWITCH-SWARM.title": "우글거림",
     "THEWITCH-SWARM.description": "[gold]뽑을 카드 더미[/gold]와 [gold]버린 카드 더미[/gold]에 [gold]쥐 떼[/gold]를 {Cards:diff()}장씩 추가합니다.\n[gold]쥐 떼[/gold]의 피해량이 {QueenOfTheRatsPower:diff()} 증가합니다.",

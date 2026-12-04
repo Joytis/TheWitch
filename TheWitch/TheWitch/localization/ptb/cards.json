@@ -120,7 +120,7 @@
     "THEWITCH-CAULDRON_DANCE.title": "Dança do Caldeirão",
     "THEWITCH-CAULDRON_DANCE.description": "Sempre que você jogar uma Técnica neste turno, compre uma carta.",
     "THEWITCH-RUMMAGE.title": "Vasculhar",
-    "THEWITCH-RUMMAGE.description": "Coloque {Cards:diff()} {Cards:plural:carta|cartas} da sua [gold]Pilha de Descarte[/gold] na sua [gold]Mão[/gold].{IfUpgraded:show:\nEla custa 1 {energyPrefix:energyIcons(1)} a menos neste turno.|}",
+    "THEWITCH-RUMMAGE.description": "Coloque uma carta da sua [gold]Pilha de Descarte[/gold] na sua [gold]Mão[/gold].\nEla custa {Energy:energyIcons()} a menos neste turno.",
     "THEWITCH-RUMMAGE.selectionScreenPrompt": "Escolha {Cards} {Cards:plural:carta|cartas} para colocar na sua [gold]Mão[/gold]",
     "THEWITCH-SWARM.title": "Enxame",
     "THEWITCH-SWARM.description": "Adicione {Cards:diff()} [gold]Ratos[/gold] na sua [gold]Pilha de Compra[/gold] e na sua [gold]Pilha de Descarte[/gold].\n[gold]Ratos[/gold] causam {QueenOfTheRatsPower:diff()} de dano adicional.",

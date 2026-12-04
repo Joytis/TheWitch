@@ -120,7 +120,7 @@
     "THEWITCH-CAULDRON_DANCE.title": "Kesseltanz",
     "THEWITCH-CAULDRON_DANCE.description": "Immer wenn du in diesem Zug eine Fertigkeit spielst, ziehe eine Karte.",
     "THEWITCH-RUMMAGE.title": "Durchwühlen",
-    "THEWITCH-RUMMAGE.description": "Nimm {Cards:diff()} {Cards:plural:Karte|Karten} aus deinem [gold]Abwurfstapel[/gold] auf deine [gold]Hand[/gold].{IfUpgraded:show:\nSie kostet in diesem Zug 1 {energyPrefix:energyIcons(1)} weniger.|}",
+    "THEWITCH-RUMMAGE.description": "Nimm eine Karte aus deinem [gold]Abwurfstapel[/gold] auf deine [gold]Hand[/gold].\nSie kostet in diesem Zug {Energy:energyIcons()} weniger.",
     "THEWITCH-RUMMAGE.selectionScreenPrompt": "Wähle {Cards} {Cards:plural:Karte|Karten}, die du auf deine [gold]Hand[/gold] nimmst",
     "THEWITCH-SWARM.title": "Schwarm",
     "THEWITCH-SWARM.description": "Nimm je {Cards:diff()} [gold]{Cards:plural:Rattenplage|Rattenplagen}[/gold] in deinen [gold]Nachziehstapel[/gold] und deinen [gold]Abwurfstapel[/gold].\n[gold]Rattenplagen[/gold] fügen {QueenOfTheRatsPower:diff()} Schaden mehr zu.",

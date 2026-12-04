@@ -39,10 +39,10 @@
 ## Build
 
 ```powershell
-dotnet build                              # every project (TheWicken.slnx); each deploys into the game's mods/ folder
+dotnet build                              # every project in TheWicken.slnx (not the Augur); each deploys into the game's mods/ folder
 dotnet build TheWitch/TheWitch.csproj     # one character
 dotnet publish TheWitch/TheWitch.csproj   # additionally exports that character's .pck (needs Godot 4.5.x mono, see Directory.Build.props)
-./tools/launch.ps1 -Character Augur -Build publish -Bootstrap   # publish + launch straight into a combat
+./tools/launch.ps1 -Character Witch -Build publish -Bootstrap   # publish + launch straight into a combat
 ```
 
 Test by launching Slay the Spire 2 — there is no standalone app.

@@ -120,7 +120,7 @@
     "THEWITCH-CAULDRON_DANCE.title": "Danza del caldero",
     "THEWITCH-CAULDRON_DANCE.description": "Cada vez que juegues una Habilidad este turno, roba una carta.",
     "THEWITCH-RUMMAGE.title": "Hurgar",
-    "THEWITCH-RUMMAGE.description": "Pon {Cards:diff()} {Cards:plural:carta|cartas} de tu [gold]Pila de descarte[/gold] en tu [gold]Mano[/gold].{IfUpgraded:show:\nCuesta 1 {energyPrefix:energyIcons(1)} menos este turno.|}",
+    "THEWITCH-RUMMAGE.description": "Coloca una carta de tu [gold]Pila de descarte[/gold] en tu [gold]Mano[/gold].\nCuesta {Energy:energyIcons()} menos este turno.",
     "THEWITCH-RUMMAGE.selectionScreenPrompt": "Elige {Cards} {Cards:plural:carta|cartas} para poner en tu [gold]Mano[/gold]",
     "THEWITCH-SWARM.title": "Enjambre",
     "THEWITCH-SWARM.description": "Añade {Cards:diff()} [gold]Ratas[/gold] a tu [gold]Pila de robo[/gold] y a tu [gold]Pila de descarte[/gold].\nLas [gold]Ratas[/gold] infligen {QueenOfTheRatsPower:diff()} de daño adicional.",

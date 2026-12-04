@@ -120,7 +120,7 @@
     "THEWITCH-CAULDRON_DANCE.title": "大釜の舞",
     "THEWITCH-CAULDRON_DANCE.description": "このターン、スキルをプレイするたび、カードを1枚引く。",
     "THEWITCH-RUMMAGE.title": "物色",
-    "THEWITCH-RUMMAGE.description": "[gold]捨て札[/gold]からカードを{Cards:diff()}枚[gold]手札[/gold]に加える。{IfUpgraded:show:\nこのターン、そのコストは1{energyPrefix:energyIcons(1)}減少する。|}",
+    "THEWITCH-RUMMAGE.description": "[gold]捨て札[/gold]からカードを1枚[gold]手札[/gold]に加える。\nこのターン、そのコストが{Energy:energyIcons()}減少する。",
     "THEWITCH-RUMMAGE.selectionScreenPrompt": "[gold]手札[/gold]に加えるカードを{Cards}枚選ぶ",
     "THEWITCH-SWARM.title": "大群",
     "THEWITCH-SWARM.description": "[gold]ネズミたち[/gold]を[gold]山札[/gold]と[gold]捨て札[/gold]に{Cards:diff()}枚ずつ加える。\n[gold]ネズミたち[/gold]が追加で{QueenOfTheRatsPower:diff()}ダメージを与える。",
