@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
@@ -89,6 +90,9 @@ public sealed class SackOfTreats : WitchRelic
         }
     }
 
+    // NoInlining: BirdDebug's SackTest Harmony-patches this method; once the caller tiers up in a Release
+    // build the JIT inlines it and the patch no longer applies.
+    [MethodImpl(MethodImplOptions.NoInlining)]
     private static bool IsCandidate(EnchantmentModel enchantment, CardModel card)
     {
         Type type = enchantment.GetType();
