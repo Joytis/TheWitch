@@ -34,6 +34,7 @@
     ./launch.ps1                      # one solo instance (Witch)
     ./launch.ps1 -Character Augur -Build publish -Bootstrap   # publish the Augur, straight into combat
     ./launch.ps1 -Build publish -TestAll -Headless -TailLog   # full Witch smoke test: menus + cards + potions + relics
+    ./launch.ps1 -SackTest -Headless -TailLog                 # Sack of Treats: every familiar card x enchantment
     ./launch.ps1 -Solo -AutoSlay -Headless -Seed ABC123 -AutoSlayLog out.log   # one bot run, reproducible seed
     ./launch.ps1 -TestUpdatePopup
     ./launch.ps1 -Solo -ResetFtue     # replay the Witch tutorial tips
@@ -64,9 +65,11 @@ param(
     [switch]$RelicTest,        # -bird-debug -bird-relictest: equips every relic, then every card + potion
     [switch]$MenuTest,         # -bird-debug -bird-menutest: opens every main-menu screen + renders every hover tip
     [switch]$HexTest,          # -bird-debug -bird-hextest: Hex trigger rules across 1-4 player parties (HexMpTest)
+    [switch]$SackTest,         # -bird-debug -bird-sacktest: Witch Sack of Treats, every familiar card x enchantment (SackTest)
+    [string]$SackTestOnly = "", # with -SackTest: only familiar/summon cards whose type name contains this
     [switch]$ShopTest,         # -bird-debug -bird-shoptest: merchant roll statistics per game mode (ShopTest; Moth
                                # throttle check). Beta game branch only (-Branch beta).
-    [switch]$TestAll,          # -bird-debug -bird-testall: menu sweep, cards, potions, then relics in one run
+    [switch]$TestAll,          # -bird-debug -bird-testall: menu sweep, cards, potions, relics, then Sack of Treats in one run
     [string]$Encounter = "",   # optional encounter id for -Bootstrap (e.g. SLIMES_WEAK)
     [switch]$ResetFtue,                # -bird-reset-ftue: forget the character's tutorial tips so they show again
     [switch]$TestUpdatePopup,          # -bird-test-update-popup: show the Workshop-update restart popup (no Steam calls)
@@ -111,19 +114,19 @@ if ($Build -ne 'none') {
 
 # --- Smoke-test report: skim the tailed log, errors loud, passes routine ---------
 # One harness (BirdDebug CardTest) behind the flags; $tag picks the log prefix to parse.
-$SmokeTag = if ($TestAll) { '[bird-testall]' } elseif ($HexTest) { '[bird-hextest]' } elseif ($ShopTest) { '[bird-shoptest]' } elseif ($MenuTest) { '[bird-menutest]' } elseif ($RelicTest) { '[bird-relictest]' } elseif ($PotionTest) { '[bird-potiontest]' } else { '[bird-cardtest]' }
-$SmokeTest = $CardTest -or $PotionTest -or $RelicTest -or $MenuTest -or $TestAll -or $HexTest -or $ShopTest
+$SmokeTag = if ($TestAll) { '[bird-testall]' } elseif ($HexTest) { '[bird-hextest]' } elseif ($SackTest) { '[bird-sacktest]' } elseif ($ShopTest) { '[bird-shoptest]' } elseif ($MenuTest) { '[bird-menutest]' } elseif ($RelicTest) { '[bird-relictest]' } elseif ($PotionTest) { '[bird-potiontest]' } else { '[bird-cardtest]' }
+$SmokeTest = $CardTest -or $PotionTest -or $RelicTest -or $MenuTest -or $TestAll -or $HexTest -or $SackTest -or $ShopTest
 function Write-CardTestReport {
     param([System.Collections.Generic.List[string]]$lines, [string]$tag = $SmokeTag)
     $rtag = [regex]::Escape($tag)
-    # Under -TestAll the menu sweep logs with its own tag before the combat phases; count both.
-    if ($TestAll) { $rtag = "(?:$rtag|\[bird-menutest\])" }
+    # Under -TestAll the menu sweep and the Sack of Treats phase log with their own tags; count all three.
+    if ($TestAll) { $rtag = "(?:$rtag|\[bird-menutest\]|\[bird-sacktest\])" }
     $started  = @($lines | Where-Object { $_ -match "\[INFO\] \[AutoSlay\] $rtag ([\w/]+)$" } | ForEach-Object { $Matches[1] })
     $failed   = @($lines | Where-Object { $_ -match "$rtag FAILED ([\w/]+): (.*)$" } |
                  ForEach-Object { [pscustomobject]@{ Card = $Matches[1]; Message = $Matches[2] } })
     # Stray errors = every [ERROR] line the harness itself did not emit (game-side exceptions,
     # missing resources, ...). Keyed by the first line so a repeated stack trace counts once.
-    $errors   = @($lines | Where-Object { $_ -match '^\[ERROR\]' -and $_ -notmatch [regex]::Escape($tag) })
+    $errors   = @($lines | Where-Object { $_ -match '^\[ERROR\]' -and $_ -notmatch $rtag })
     $errGroups = $errors | Group-Object | Sort-Object Count -Descending
     $passed = $started.Count - $failed.Count
 
@@ -211,7 +214,9 @@ if ($Solo -or -not $PSBoundParameters.ContainsKey('Players')) {
     }
     if ($SmokeTest) {
         if ('-bird-debug' -notin $gameArgs) { $gameArgs += '-bird-debug' }
-        $gameArgs += '-' + $SmokeTag.Trim('[', ']')   # -bird-cardtest / -bird-potiontest / -bird-relictest / -bird-testall
+        $smokeArg = '-' + $SmokeTag.Trim('[', ']')   # -bird-cardtest / -bird-potiontest / -bird-relictest / -bird-testall
+        if ($SackTest -and $SackTestOnly) { $smokeArg += "=$SackTestOnly" }
+        $gameArgs += $smokeArg
     }
     if ($Headless) {
         # Godot engine flag: dummy display server, no window/render/GPU. The game is

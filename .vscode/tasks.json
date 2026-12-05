@@ -288,6 +288,41 @@
             "detail": "Launch STS2 with --witch-relictest: equips EVERY Witch relic, then plays every card and uses every potion in throwaway test combats and logs [witch-relictest] FAILED lines. Prompts for the build step (default Build) and windowed vs headless (default Headless). Prompts for the character mod (Witch / Augur). Prompts for the game branch (public / beta)."
         },
         {
+            "label": "Debug: Sack of Treats Test",
+            "type": "process",
+            "command": "powershell",
+            "args": [
+                "-NoProfile",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-Command",
+                "& '${workspaceFolder}/tools/launch.ps1' -Character Witch -Branch ${input:branch} -Solo -SackTest -TailLog -DelayMs 4000 -Build ${input:build.build} ${input:headless.headless}"
+            ],
+            "isBackground": true,
+            "problemMatcher": {
+                "owner": "sts2",
+                "pattern": [
+                    {
+                        "regexp": ".",
+                        "file": 1,
+                        "location": 2,
+                        "message": 3
+                    }
+                ],
+                "background": {
+                    "activeOnStart": true,
+                    "beginsPattern": ".",
+                    "endsPattern": "Launched 1 solo instance"
+                }
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared",
+                "clear": true
+            },
+            "detail": "Launch STS2 with -bird-sacktest: every Witch familiar card x upgrade x enchantment forced through Sack of Treats, each enchantment's effect checked against an unenchanted baseline, then the relic's random roll and real summon tokens; logs [bird-sacktest] FAILED lines. Prompts for the build step and windowed vs headless. Prompts for the game branch (public / beta)."
+        },
+        {
             "label": "Debug: Menu Test",
             "type": "process",
             "command": "powershell",

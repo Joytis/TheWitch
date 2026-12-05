@@ -42,14 +42,14 @@ namespace Bird.BirdDebug;
 ///                       potion with the whole relic set equipped.
 ///   --bird-menutest    main-menu screen sweep (MenuTest) — no combat; opens every menu
 ///                       screen + renders every mod hover tip.
-///   --bird-testall     menu sweep, then cards, potions, relics in one process; one combined
+///   --bird-testall     menu sweep, then cards, potions, relics, Sack of Treats (SackTest) in one process; one combined
 ///                       pass/fail summary + exit code.
 /// Selection prompts auto-pick the first eligible cards.
 /// "The mod" = the selected character's assembly (<see cref="BirdCharacter.Owns"/>).
 /// </summary>
 public static class CardTest
 {
-    public enum Mode { Cards, Potions, Relics, Menu, All, Hex, Shop }
+    public enum Mode { Cards, Potions, Relics, Menu, All, Hex, Shop, Sack }
 
     public static string TagFor(Mode mode) => mode switch
     {
@@ -59,6 +59,7 @@ public static class CardTest
         Mode.All => "[bird-testall]",
         Mode.Hex => HexMpTest.Tag,
         Mode.Shop => "[bird-shoptest]",
+        Mode.Sack => SackTest.Tag,
         _ => "[bird-cardtest]",
     };
 
@@ -151,6 +152,11 @@ public static class CardTest
                         await Run(model.GetType().Name, (combat, player) => ExercisePotion(model, combat, player));
                     }
                 }
+            }
+            if (mode == Mode.All)
+            {
+                // Witch Sack of Treats matrix (SackTest); a character without the relic skips it.
+                total += await SackTest.RunPhase(seed, failures, required: false);
             }
         }
         finally
@@ -320,7 +326,7 @@ public static class CardTest
     /// Wait for the round-trip back to the Play phase so the next step (and the combat Reset in
     /// EndCombat) doesn't race it — otherwise EndPlayerTurnPhaseTwoInternal NREs on a null state.
     /// </summary>
-    private static async Task EndTurnAndWait(Player player)
+    internal static async Task EndTurnAndWait(Player player)
     {
         PlayerCmd.EndTurn(player, false);
         System.Diagnostics.Stopwatch sw = System.Diagnostics.Stopwatch.StartNew();
@@ -338,7 +344,7 @@ public static class CardTest
         }
     }
 
-    private static async Task<(CombatState, Player)> NewCombat(CharacterModel character, string seed, IReadOnlyList<RelicModel> relics)
+    internal static async Task<(CombatState, Player)> NewCombat(CharacterModel character, string seed, IReadOnlyList<RelicModel> relics)
     {
         if (CombatManager.Instance.DebugOnlyGetState() != null)
         {
@@ -395,7 +401,7 @@ public static class CardTest
         return (combat, player);
     }
 
-    private static void EndCombat()
+    internal static void EndCombat()
     {
         try { CombatManager.Instance.Reset(true); } catch { /* best effort */ }
         try
@@ -408,7 +414,7 @@ public static class CardTest
     }
 
     /// <summary>Auto-picks the first eligible cards for any selection prompt.</summary>
-    private sealed class FirstCardSelector : ICardSelector
+    internal sealed class FirstCardSelector : ICardSelector
     {
         public Task<IEnumerable<CardModel>> GetSelectedCards(IEnumerable<CardModel> options, int minSelect, int maxSelect)
             => Task.FromResult<IEnumerable<CardModel>>(options.Take(maxSelect).ToList());

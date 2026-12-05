@@ -52,12 +52,17 @@ namespace Bird.BirdDebug;
 ///                                     tab, relic collection, potion lab, bestiary, stats, run
 ///                                     history, timeline, settings, profile) and renders every mod
 ///                                     hover tip. Catches render-time faults the combat harness misses.
-///   --bird-testall                   menu sweep, then cards, potions, relics — all in one process.
+///   --bird-testall                   menu sweep, then cards, potions, relics, Sack of Treats — all in one process.
 ///   --bird-shoptest                  (beta game branch only) merchant roll statistics per game mode
 ///                                     (ShopTest): Moth Familiar Power-slot rate with/without the
 ///                                     throttle, Blitz shop coverage.
 ///   --bird-hextest                   Witch Hex trigger rules across 1-4 player party compositions
 ///                                     (HexMpTest): who may trigger a Hex on an enemy.
+///   --bird-sacktest[=CARD]           Witch Sack of Treats (SackTest, also run by --bird-testall): every familiar card x upgraded x
+///                                     enchantment the relic can roll, forced through the relic, with the
+///                                     enchantment's effect checked against an unenchanted baseline; plus
+///                                     the relic's random roll and real summon-token generation. Optional
+///                                     value = only cards whose type name contains it.
 ///   --bird-shot=&lt;name&gt;              Workshop marketing screenshot (MarketingShots: charselect,
 ///                                     familiars, restsite, shop, mp-relics); writes --bird-shot-out and
 ///                                     quits. Driven by tools/capture-marketing.ps1. Wins over the rest.
@@ -108,6 +113,7 @@ public static class BirdDebug
         if (CommandLineHelper.HasArg("bird-menutest")) { mode = CardTest.Mode.Menu; return true; }
         if (CommandLineHelper.HasArg("bird-testall")) { mode = CardTest.Mode.All; return true; }
         if (CommandLineHelper.HasArg("bird-hextest")) { mode = CardTest.Mode.Hex; return true; }
+        if (CommandLineHelper.HasArg("bird-sacktest")) { mode = CardTest.Mode.Sack; return true; }
 #if STS2_BETA
         if (CommandLineHelper.HasArg("bird-shoptest")) { mode = CardTest.Mode.Shop; return true; }
 #endif
@@ -370,6 +376,11 @@ public static class BirdDebug
             if (_smokeTestMode == CardTest.Mode.Hex)
             {
                 await HexMpTest.RunAll(seed);
+                return;
+            }
+            if (_smokeTestMode == CardTest.Mode.Sack)
+            {
+                await SackTest.RunAll(seed);
                 return;
             }
 #if STS2_BETA

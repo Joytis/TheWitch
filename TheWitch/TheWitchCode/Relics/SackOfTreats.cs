@@ -36,6 +36,7 @@ public sealed class SackOfTreats : WitchRelic
         typeof(SlumberingEssence),  // marginal end-of-turn cost discount
         typeof(TezcatarasEmber),    // Eternal + free: an Ancient's signature, not a sack treat
         typeof(RoyallyApproved),    // Innate is meaningless on a token; Retain is Steady's job
+        typeof(SoulsPower),         // Breaks the game in half
         typeof(DeprecatedEnchantment),
     ];
 
