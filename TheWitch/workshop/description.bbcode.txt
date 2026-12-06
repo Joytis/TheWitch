@@ -64,7 +64,7 @@ Report bugs on [url=https://github.com/Joytis/TheWitch/issues]GitHub[/url] or in
 
 [h2]Artists[/h2]
 [list]
-[*][url=https://vuwa.art/]Vuwa[/url] - Witch Model (<3), Strike, Defend, Incant, Call the Pack, Herbal Brew, Primal Form, Toil and Trouble, Crystal Bottle, Tinder, Cursed Spellbook, Eye of Newt, Owl Familiar, Smolder, Sprouts, Stony Brew, Vile Renewal, Volatile Vapors, Wicked Brew, Wicker Bones, Wicker Consumation, Wicker Heart, Wild Growth, Witchcraft, Gnash, Knowledge, Wisdom
+[*][url=https://vuwa.art/]Vuwa[/url] - Witch Model (<3), Character Portrait & Icons, Multiplayer Hands, Strike, Defend, Incant, Call the Pack, Herbal Brew, Primal Form, Toil and Trouble, Crystal Bottle, Tinder, Cursed Spellbook, Eye of Newt, Owl Familiar, Smolder, Sprouts, Stony Brew, Vile Renewal, Volatile Vapors, Wicked Brew, Wicker Bones, Wicker Consumation, Wicker Heart, Wild Growth, Witchcraft, Gnash, Knowledge, Wisdom
 [*][url=https://x.com/Phenelia]Phenelia[/url] - Beta Strike
 [*][url=https://jsruesch.com/]Jake Ruesch[/url] - Beta Defend
 [/list]

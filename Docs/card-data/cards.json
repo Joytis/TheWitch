@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-04",
+  "generated": "2026-12-05",
   "cards": [
     {
       "name": "Defend",
@@ -489,7 +489,7 @@
       "multiplayer": false,
       "note": "Smolder: block now, and let the embers smoulder — an Unstable Ember Jar at the start of each of the next N turns (<see cref=\"SmolderPower\" />, Lightning Rod shape).",
       "tested": false,
-      "artFinal": false,
+      "artFinal": true,
       "vfxPass": false,
       "sfxPass": false,
       "mechanics": [
@@ -737,7 +737,7 @@
       "multiplayer": false,
       "note": "Shared base for the \"brew a potion of orientation X\" trio (Wicked / Stony / Herbal Brew).",
       "tested": true,
-      "artFinal": false,
+      "artFinal": true,
       "vfxPass": false,
       "sfxPass": false,
       "mechanics": [
@@ -1866,7 +1866,7 @@
       "multiplayer": false,
       "note": "Volatile Vapors: every brew fumes — using a potion vents damage at a random enemy.",
       "tested": false,
-      "artFinal": false,
+      "artFinal": true,
       "vfxPass": false,
       "sfxPass": false,
       "mechanics": [

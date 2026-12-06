@@ -326,8 +326,8 @@
       "assets": [
         {
           "name": "Character Select Portrait",
-          "artist": "",
-          "done": false,
+          "artist": "Vuwa",
+          "done": true,
           "brief": "",
           "dims": "132x195",
           "effect": "Character select screen portrait.",
@@ -335,8 +335,8 @@
         },
         {
           "name": "Character Select Portrait (Locked)",
-          "artist": "",
-          "done": false,
+          "artist": "Vuwa",
+          "done": true,
           "brief": "",
           "dims": "132x195",
           "effect": "Locked-state variant of the select portrait.",
@@ -344,8 +344,8 @@
         },
         {
           "name": "Character Icon",
-          "artist": "",
-          "done": false,
+          "artist": "Vuwa",
+          "done": true,
           "brief": "",
           "dims": "128x128",
           "effect": "Small in-run character badge icon.",
@@ -353,8 +353,8 @@
         },
         {
           "name": "Map Marker",
-          "artist": "",
-          "done": false,
+          "artist": "Vuwa",
+          "done": true,
           "brief": "",
           "dims": "128x128",
           "effect": "Icon shown on the world map.",
@@ -380,35 +380,43 @@
         },
         {
           "name": "Multiplayer Hand (Pointing)",
-          "artist": "",
-          "done": false,
+          "artist": "Vuwa",
+          "done": true,
           "brief": "",
           "effect": "Witch arm sprite for the multiplayer rock-paper-scissors / pointing hand (Witch.cs CustomArmPointingTexturePath).",
           "path": "TheWitch/TheWitch/images/charui/multiplayer_hand_witch_point.png"
         },
         {
           "name": "Multiplayer Hand (Rock)",
-          "artist": "",
-          "done": false,
+          "artist": "Vuwa",
+          "done": true,
           "brief": "",
           "effect": "Witch arm sprite for the multiplayer rock-paper-scissors / pointing hand (Witch.cs CustomArmRockTexturePath).",
           "path": "TheWitch/TheWitch/images/charui/multiplayer_hand_witch_rock.png"
         },
         {
           "name": "Multiplayer Hand (Paper)",
-          "artist": "",
-          "done": false,
+          "artist": "Vuwa",
+          "done": true,
           "brief": "",
           "effect": "Witch arm sprite for the multiplayer rock-paper-scissors / pointing hand (Witch.cs CustomArmPaperTexturePath).",
           "path": "TheWitch/TheWitch/images/charui/multiplayer_hand_witch_paper.png"
         },
         {
           "name": "Multiplayer Hand (Scissors)",
-          "artist": "",
-          "done": false,
+          "artist": "Vuwa",
+          "done": true,
           "brief": "",
           "effect": "Witch arm sprite for the multiplayer rock-paper-scissors / pointing hand (Witch.cs CustomArmScissorsTexturePath).",
           "path": "TheWitch/TheWitch/images/charui/multiplayer_hand_witch_scissors.png"
+        },
+        {
+          "name": "Multiplayer Hand (Clasp)",
+          "artist": "Vuwa",
+          "done": true,
+          "brief": "",
+          "effect": "Witch arm sprite shown while the hand pulls a won treasure relic back (Patches/WitchHandClaspPatch.cs; replaces Rock while holding the relic).",
+          "path": "TheWitch/TheWitch/images/charui/multiplayer_hand_witch_clasp.png"
         },
         {
           "name": "Yummy Cookie (Witch variant)",

@@ -1,5 +1,7 @@
 # TODO
 
+Give Bottle Bandolier an internal counter with a max instead of caring about the absolutely potion max. (Maybe A total of 7?)
+
 Work queue for TheWitch mod. New items come from [TODO_STAGING.md](TODO_STAGING.md); protocol lives in the `todo-loop` skill (`.claude/skills/todo-loop/SKILL.md`). Statuses: `TODO` · `BLOCKED (reason)`; done items → [DONE.md](DONE.md).
 
 ## Witch combat animation feedback (Kitsu, vua — 2026-11-16)
