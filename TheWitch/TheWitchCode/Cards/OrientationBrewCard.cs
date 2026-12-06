@@ -23,8 +23,27 @@ public abstract class OrientationBrewCard : WitchCard
 {
     protected abstract PotionOrientation Orientation { get; }
 
-    /// <summary>The card's roll pool (canonical models).</summary>
-    protected abstract IEnumerable<PotionModel> LootTable { get; }
+    /// <summary>The card's roll pool: canonical potions with relative weights. Build entries with <see cref="Brew{T}" />.</summary>
+    protected abstract IEnumerable<WeightedPotion> LootTable { get; }
+
+    /// <summary>Default weight per potion rarity: generic potions show up often, strong ones rarely.</summary>
+    public const int CommonWeight = 4, UncommonWeight = 2, RareWeight = 1;
+
+    /// <summary>
+    /// A loot-table entry for <typeparamref name="T" />. Without <paramref name="weight" />, the weight follows the
+    /// potion's rarity (<see cref="CommonWeight" /> / <see cref="UncommonWeight" /> / <see cref="RareWeight" />;
+    /// Event/Token potions count as Uncommon). Pass a weight to override it.
+    /// </summary>
+    protected static WeightedPotion Brew<T>(int? weight = null) where T : PotionModel
+    {
+        PotionModel potion = ModelDb.Potion<T>();
+        return new WeightedPotion(potion, weight ?? potion.Rarity switch
+        {
+            PotionRarity.Common => CommonWeight,
+            PotionRarity.Rare => RareWeight,
+            _ => UncommonWeight,
+        });
+    }
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [
         UnstablePotions.UnstableHoverTip,
@@ -43,8 +62,8 @@ public abstract class OrientationBrewCard : WitchCard
     {
         await CreatureCmd.TriggerAnim(Owner.Creature, "Cast", Owner.Character.CastAnimDelay);
 
-        List<PotionModel> pool = LootTable.ToList();
-        List<PotionModel> rares = pool.Where(p => p.Rarity == PotionRarity.Rare).ToList();
+        List<WeightedPotion> pool = LootTable.ToList();
+        List<WeightedPotion> rares = pool.Where(e => e.Potion.Rarity == PotionRarity.Rare).ToList();
         if (rares.Count > 0 && await NextPotionRarePower.TryConsume(Owner))
         {
             pool = rares;

@@ -2,6 +2,7 @@ using System.Linq;
 using Godot;
 using MegaCrit.Sts2.Core.Assets;
 using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.ControllerInput;
 using MegaCrit.Sts2.Core.Entities.Multiplayer;
 using MegaCrit.Sts2.Core.Helpers;
 using MegaCrit.Sts2.Core.Localization;
@@ -10,6 +11,7 @@ using MegaCrit.Sts2.Core.Nodes.CommonUi;
 using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Nodes.GodotExtensions;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
+using MegaCrit.Sts2.Core.Nodes.Screens.CardSelection;
 using MegaCrit.Sts2.Core.Nodes.Screens.Overlays;
 using MegaCrit.Sts2.Core.Nodes.Screens.ScreenContext;
 using MegaCrit.Sts2.Core.TestSupport;
@@ -25,8 +27,10 @@ namespace TheWitch.TheWitchCode.Ui;
 /// grid shrink-centered inside it so rows sit top-center under the title and grow downward. The band is a
 /// base-game <see cref="NScrollableContainer" /> (Scroll/Mask/Content + Scrollbar, the potion-lab shape):
 /// wheel/drag/scrollbar scroll, controller focus auto-scrolls; inert while the grid fits. Needed because
-/// other mods' shared potions can grow the pool past one screen. Force-pick: there is no Skip button — the
-/// screen resolves only by choosing. Await <see cref="PotionSelected" />. Show via
+/// other mods' shared potions can grow the pool past one screen. Force-pick by default (in-combat drafts resolve
+/// only by choosing); with <c>canSkip</c> (the potion choice reward) a base-game Skip button (the card reward
+/// screen's alternative button, cancel/back hotkeys) backs out and <see cref="PotionSelected" /> returns null.
+/// Await <see cref="PotionSelected" />. Show via
 /// <see cref="PotionSelectCmd.FromChoosePotionScreen" /> for the MP-synced flow, not directly.
 /// </summary>
 [GlobalClass]
@@ -42,6 +46,7 @@ public partial class NChoosePotionScreen : Control, IOverlayScreen
     private readonly TaskCompletionSource<PotionModel?> _completionSource = new();
     private IReadOnlyList<PotionModel> _potions = null!;
     private LocString _header = null!;
+    private bool _canSkip;
     private GridContainer _grid = null!;
     private NScrollableContainer _scroll = null!;
     private int _columns = _minColumns;
@@ -56,7 +61,7 @@ public partial class NChoosePotionScreen : Control, IOverlayScreen
         ? NCombatRoom.Instance?.DefaultFocusedControl
         : _grid.GetChildOrNull<Control>(0);
 
-    public static NChoosePotionScreen? ShowScreen(IReadOnlyList<PotionModel> potions, LocString header)
+    public static NChoosePotionScreen? ShowScreen(IReadOnlyList<PotionModel> potions, LocString header, bool canSkip = false)
     {
         if (TestMode.IsOn || NOverlayStack.Instance == null)
         {
@@ -69,6 +74,7 @@ public partial class NChoosePotionScreen : Control, IOverlayScreen
         screen.Name = "NChoosePotionScreen";
         screen._potions = potions;
         screen._header = header;
+        screen._canSkip = canSkip;
         NOverlayStack.Instance.Push(screen);
         return screen;
     }
@@ -100,6 +106,44 @@ public partial class NChoosePotionScreen : Control, IOverlayScreen
 
         WireControllerFocus();
         SetupPeekButton(banner);
+        if (_canSkip)
+        {
+            AddSkipButton();
+        }
+    }
+
+    /// <summary>
+    /// The card reward screen's Skip: same button scene, label, hotkeys (cancel / pause-back) and row placement
+    /// (a centered HBox 344 px below the screen's middle). Like there, it is reached by hotkey, not grid focus.
+    /// </summary>
+    private void AddSkipButton()
+    {
+        HBoxContainer row = new()
+        {
+            Name = "SkipRow",
+            MouseFilter = MouseFilterEnum.Ignore,
+            Alignment = BoxContainer.AlignmentMode.Center,
+            AnchorLeft = 0f,
+            AnchorRight = 1f,
+            AnchorTop = 0.5f,
+            AnchorBottom = 0.5f,
+            OffsetTop = 344f,
+            OffsetBottom = 417f,
+            GrowHorizontal = GrowDirection.Both,
+            GrowVertical = GrowDirection.Both,
+        };
+        AddChild(row);
+        NCardRewardAlternativeButton skip = NCardRewardAlternativeButton.Create(
+            new LocString("card_reward_ui", "OPTION_SKIP.name").GetFormattedText(),
+            [MegaInput.cancel, MegaInput.pauseAndBack]);
+        row.AddChildSafely(skip);
+        skip.Connect(NClickableControl.SignalName.Released, Callable.From<NButton>(_ =>
+        {
+            if (!_completionSource.Task.IsCompleted)
+            {
+                _completionSource.SetResult(null);
+            }
+        }));
     }
 
     /// <summary>
@@ -174,7 +218,19 @@ public partial class NChoosePotionScreen : Control, IOverlayScreen
         _fadeTween = CreateTween();
         _fadeTween.TweenProperty(this, "modulate:a", 1f, 0.2);
         // Explicit default-focus grab on open (the rewards screen does the same). No-op on mouse+keyboard.
-        DefaultFocusedControl?.TryGrabFocus();
+        // Wait one frame first: the grid sorts its cells at the end of the frame they were added in, and a cell
+        // focused before that still sits at the grid's origin, so its hover tip (placed from the cell's
+        // GlobalPosition on focus) opened at the left edge of the screen.
+        TaskHelper.RunSafely(FocusDefaultAfterLayout());
+    }
+
+    private async Task FocusDefaultAfterLayout()
+    {
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        if (IsInsideTree() && !_completionSource.Task.IsCompleted)
+        {
+            DefaultFocusedControl?.TryGrabFocus();
+        }
     }
 
     public void AfterOverlayClosed()

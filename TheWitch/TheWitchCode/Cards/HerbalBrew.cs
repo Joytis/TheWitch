@@ -15,15 +15,19 @@ public sealed class HerbalBrew : OrientationBrewCard
     {
     }
 
-    // Seeded from the old live query: every Common utility potion the Witch could roll
-    // (shared pool, no healers). Trim/add freely — this list IS the card's roll pool and the
-    // upgraded card's selection grid.
-    protected override IEnumerable<PotionModel> LootTable => [
-        ModelDb.Potion<SwiftPotion>(),
-        ModelDb.Potion<ColorlessPotion>(),
-        ModelDb.Potion<PowerPotion>(),
-        ModelDb.Potion<CureAll>(),
-        ModelDb.Potion<Clarity>(),
-        ModelDb.Potion<StableSerum>(),
+    // This list IS the card's draft pool. Weight defaults to the potion's rarity (Common 4 / Uncommon 2 /
+    // Rare 1, see OrientationBrewCard.Brew); pass a number to override, e.g. Brew<FirePotion>(6).
+    protected override IEnumerable<WeightedPotion> LootTable => [
+        Brew<SwiftPotion>(4),
+        Brew<CureAll>(3),
+        Brew<Clarity>(3),
+        Brew<ColorlessPotion>(2),
+        Brew<PowerPotion>(2),
+        Brew<StableSerum>(2),
+        Brew<Duplicator>(1),
+        Brew<RadiantTincture>(1),
+        Brew<TouchOfInsanity>(1),
+        Brew<GlowwaterPotion>(1),
+        Brew<GamblersBrew>(1),
     ];
 }

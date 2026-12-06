@@ -85,24 +85,34 @@ public static class PotionCatalog
     public const int DraftChoices = 2;
 
     /// <summary>
-    /// Built-in potion draft (the Brew trio): the player chooses 1 of <see cref="DraftChoices" /> distinct random
-    /// potions from <paramref name="pool" />. <paramref name="pool" /> must enumerate in the same order on every
-    /// client (ModelDb order), so the synced <paramref name="rng" /> rolls the same options everywhere and the
-    /// choice syncs as a list index.
+    /// Built-in potion draft (the Brew trio): the player chooses 1 of <see cref="DraftChoices" /> distinct
+    /// potions drawn from <paramref name="pool" /> by weight, without replacement (each pick is removed before
+    /// the next, so a heavy entry can't fill both slots). <paramref name="pool" /> must enumerate in the same
+    /// order on every client (it is a hard-coded table), so the synced <paramref name="rng" /> rolls the same
+    /// options everywhere and the choice syncs as a list index.
     /// </summary>
     public static async Task<PotionModel?> Draft(
-        IEnumerable<PotionModel> pool, PlayerChoiceContext context, Player player, Rng rng)
+        IEnumerable<WeightedPotion> pool, PlayerChoiceContext context, Player player, Rng rng)
     {
-        List<PotionModel> list = pool.ToList();
+        List<WeightedPotion> list = pool.Where(e => e.Weight > 0).ToList();
         List<PotionModel> options = [];
         for (int i = 0; i < DraftChoices && list.Count > 0; i++)
         {
-            PotionModel option = rng.NextItem(list)!;
-            list.Remove(option);
-            options.Add(option);
+            int roll = rng.NextInt(list.Sum(e => e.Weight));
+            int index = 0;
+            while (roll >= list[index].Weight)
+            {
+                roll -= list[index].Weight;
+                index++;
+            }
+            options.Add(list[index].Potion);
+            list.RemoveAt(index);
         }
         return await PotionSelectCmd.FromChoosePotionScreen(context, options, player, DraftPrompt);
     }
 
     private static LocString DraftPrompt => new("static_hover_tips", "THEWITCH-BREW_PROMPT.title");
 }
+
+/// <summary>A loot-table entry: a canonical potion and its relative draw weight (see <see cref="PotionCatalog.Draft" />).</summary>
+public readonly record struct WeightedPotion(PotionModel Potion, int Weight);

@@ -27,27 +27,41 @@ public static class PotionSelectCmd
     public static async Task<PotionModel?> FromChoosePotionScreen(
         PlayerChoiceContext context, IReadOnlyList<PotionModel> potions, Player player, LocString header)
     {
-        if (potions.Count == 0)
+        if (potions.Count <= 1)
         {
-            return null;
+            // Zero or one option: no overlay, no sync (every client short-circuits identically).
+            return potions.Count == 0 ? null : potions[0];
         }
-        if (potions.Count == 1)
+
+        await context.SignalPlayerChoiceBegun(player, PlayerChoiceOptions.None);
+        PotionModel? potion = await ChooseSynced(potions, player, header);
+        await context.SignalPlayerChoiceEnded();
+        return potion;
+    }
+
+    /// <summary>
+    /// The synced pick itself, without the action-queue bracket: for choices made outside a game action, such as
+    /// a reward's OnSelect on the rewards screen (base-game CardReward reserves / syncs its choice the same way).
+    /// Every client calls this; the owner shows the overlay, the others wait for the owner's index.
+    /// </summary>
+    /// <param name="canSkip">Offer the Skip button (a reward that stays claimable); a skip returns null on every client.</param>
+    public static async Task<PotionModel?> ChooseSynced(
+        IReadOnlyList<PotionModel> potions, Player player, LocString header, bool canSkip = false)
+    {
+        if (potions.Count <= 1 && !canSkip)
         {
-            // Only one option — auto-select without opening the overlay (no sync needed: every
-            // client short-circuits identically).
-            return potions[0];
+            return potions.Count == 0 ? null : potions[0];
         }
 
         uint choiceId = RunManager.Instance.PlayerChoiceSynchronizer.ReserveChoiceId(player);
-        await context.SignalPlayerChoiceBegun(player, PlayerChoiceOptions.None);
         PotionModel? potion;
         if (ShouldSelectLocal(player))
         {
             // The AutoSlay smoke-test bot has no handler for this Witch overlay (it stalled a run on
             // Distill until the 300s room timeout); resolve like TestMode instead of opening it.
-            NChoosePotionScreen? screen = AutoSlayer.IsActive ? null : NChoosePotionScreen.ShowScreen(potions, header);
+            NChoosePotionScreen? screen = AutoSlayer.IsActive ? null : NChoosePotionScreen.ShowScreen(potions, header, canSkip);
             // TestMode has no UI — resolve deterministically to the first option.
-            potion = screen == null ? potions[0] : await screen.PotionSelected();
+            potion = screen == null ? potions.FirstOrDefault() : await screen.PotionSelected();
             int index = potion == null ? -1 : potions.ToList().IndexOf(potion);
             RunManager.Instance.PlayerChoiceSynchronizer.SyncLocalChoice(player, choiceId, PlayerChoiceResult.FromIndex(index));
         }
@@ -56,7 +70,6 @@ public static class PotionSelectCmd
             int index = (await RunManager.Instance.PlayerChoiceSynchronizer.WaitForRemoteChoice(player, choiceId)).AsIndex();
             potion = index < 0 ? null : potions[index];
         }
-        await context.SignalPlayerChoiceEnded();
         return potion;
     }
 }

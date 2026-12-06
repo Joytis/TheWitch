@@ -4,6 +4,8 @@
     "THEWITCH-TREASURE.title": "Tesoro",
     "THEWITCH-TREASURE.description": "Infliggi [blue]5[/blue] di danno.\nIn alternativa, puoi venderlo al [gold]mercante[/gold] per [blue]15[/blue] d'[gold]oro[/gold].",
     "THEWITCH-BREW_PROMPT.title": "Scegli una pozione da creare.",
+    "THEWITCH-POTION_CHOICE_REWARD.title": "Scegli una pozione",
+    "THEWITCH-POTION_CHOICE_REWARD.description": "Scegli una pozione da ottenere.",
     "THEWITCH-BIG_TREASURE.title": "Grande Tesoro",
     "THEWITCH-BIG_TREASURE.description": "Infliggi [blue]7[/blue] di danno.\nIn alternativa, puoi venderlo al [gold]mercante[/gold] per [blue]30[/blue] d'[gold]oro[/gold].",
     "THEWITCH-ART_BY.title": "Illustrazione di {name}"

@@ -11,17 +11,18 @@ public sealed class WickedBrew : OrientationBrewCard
 
     protected override PotionOrientation Orientation => PotionOrientation.Offensive;
 
-    // Seeded from the old live query: every Common offensive potion the Witch could roll
-    // (shared pool + Witch pool, no healers). Trim/add freely — this list IS the card's roll
-    // pool and the upgraded card's selection grid.
-    protected override IEnumerable<PotionModel> LootTable => [
-        ModelDb.Potion<FirePotion>(),
-        ModelDb.Potion<ExplosiveAmpoule>(),
-        ModelDb.Potion<VulnerablePotion>(),
-        ModelDb.Potion<StrengthPotion>(),
-        ModelDb.Potion<FlexPotion>(),
-        ModelDb.Potion<Fertilizer>(),
-        ModelDb.Potion<AttackPotion>(),
-        ModelDb.Potion<CursedBottle>(),
+    // This list IS the card's draft pool. Weight defaults to the potion's rarity (Common 4 / Uncommon 2 /
+    // Rare 1, see OrientationBrewCard.Brew); pass a number to override, e.g. Brew<FirePotion>(6).
+    protected override IEnumerable<WeightedPotion> LootTable => [
+        Brew<FirePotion>(4),
+        Brew<ExplosiveAmpoule>(4),
+        Brew<FlexPotion>(3),
+        Brew<VulnerablePotion>(2),
+        Brew<StrengthPotion>(2),
+        Brew<Fertilizer>(2),
+        Brew<AttackPotion>(2),
+        Brew<CursedBottle>(2),
+        Brew<PowderedDemise>(1),
+        Brew<BlessingOfTheForge>(1),
     ];
 }

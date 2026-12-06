@@ -70,6 +70,10 @@ public static class StartingLoadout
                     relic.FloorAddedToDeck = 1;
                     SaveManager.Instance.MarkRelicAsSeen(relic);
                     player.AddRelicInternal(relic);
+                    // RelicCmd.Obtain's bookkeeping: an owned relic must not drop again (the grab bags are
+                    // populated with the RunState, before this runs).
+                    player.RelicGrabBag.Remove(canonical);
+                    state.SharedRelicGrabBag.Remove(canonical);
                     Logger.Info($"start loadout: {player.Character.Id.Entry} +relic {relic.Id.Entry}");
                 }
                 foreach ((CardModel canonical, bool upgraded) in cards)
