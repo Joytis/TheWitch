@@ -9,7 +9,7 @@
     "THEWITCH-COZY_NEST.description": "戦闘開始時、[gold]カラスの使い魔[/gold]を召喚する。",
     "THEWITCH-COZY_NEST.flavor": "[red]このレリックの詳細は、いずれ明かされる……[/red]",
     "THEWITCH-SEPARATORY_FUNNEL.title": "分液漏斗",
-    "THEWITCH-SEPARATORY_FUNNEL.description": "効果によってランダムな[gold]ポーション[/gold]が作成される時、代わりにランダムな[gold]ポーション[/gold][blue]3[/blue]個から[blue]1[/blue]個を選ぶ。",
+    "THEWITCH-SEPARATORY_FUNNEL.description": "戦闘報酬に[gold]ポーション[/gold]が含まれる時、代わりに[gold]ポーション[/gold][blue]2[/blue]個から[blue]1[/blue]個を選ぶ。",
     "THEWITCH-SEPARATORY_FUNNEL.flavor": "[red]このレリックの詳細は、いずれ明かされる……[/red]",
     "THEWITCH-SACK_OF_TREATS.title": "おやつ袋",
     "THEWITCH-SACK_OF_TREATS.description": "[gold]使い魔[/gold]カードが作成されるたび、それにランダムな効果を[gold]エンチャント[/gold]する。",

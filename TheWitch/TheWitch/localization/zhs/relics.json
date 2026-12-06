@@ -9,7 +9,7 @@
     "THEWITCH-COZY_NEST.description": "在每场战斗开始时，召唤一只[gold]乌鸦魔宠[/gold]。",
     "THEWITCH-COZY_NEST.flavor": "[red]这件遗物的细节将在未来揭晓……[/red]",
     "THEWITCH-SEPARATORY_FUNNEL.title": "分液漏斗",
-    "THEWITCH-SEPARATORY_FUNNEL.description": "每当有效果将生成一瓶随机[gold]药水[/gold]时，改为从[blue]3[/blue]瓶随机[gold]药水[/gold]中选择[blue]1[/blue]瓶。",
+    "THEWITCH-SEPARATORY_FUNNEL.description": "每当战斗奖励中包含[gold]药水[/gold]时，改为从[blue]2[/blue]瓶[gold]药水[/gold]中选择[blue]1[/blue]瓶。",
     "THEWITCH-SEPARATORY_FUNNEL.flavor": "[red]这件遗物的细节将在未来揭晓……[/red]",
     "THEWITCH-SACK_OF_TREATS.title": "一袋子零食",
     "THEWITCH-SACK_OF_TREATS.description": "每当生成一张[gold]魔宠[/gold]牌时，为它随机[gold]附魔[/gold]。",

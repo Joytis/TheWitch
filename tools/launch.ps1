@@ -71,6 +71,8 @@ param(
                                # throttle check). Beta game branch only (-Branch beta).
     [switch]$TestAll,          # -bird-debug -bird-testall: menu sweep, cards, potions, relics, then Sack of Treats in one run
     [string]$Encounter = "",   # optional encounter id for -Bootstrap (e.g. SLIMES_WEAK)
+    [string]$StartRelics = "", # -bird-start-relics=<a,b>: extra starting relics for a new run (class name or id entry)
+    [string]$StartCards = "",  # -bird-start-cards=<a,a+,b>: extra starting deck cards (repeat = copies, trailing + = upgraded)
     [switch]$ResetFtue,                # -bird-reset-ftue: forget the character's tutorial tips so they show again
     [switch]$TestUpdatePopup,          # -bird-test-update-popup: show the Workshop-update restart popup (no Steam calls)
     [switch]$ForceWorkshopDownload,    # -bird-force-workshop-download=<id>: force the Workshop download path;
@@ -204,6 +206,8 @@ if ($Solo -or -not $PSBoundParameters.ContainsKey('Players')) {
         if ($Mode -ne 'Standard') { $gameArgs += "-mode=$($Mode.ToLowerInvariant())" }
     }
     if ($Seed) { $gameArgs += "-seed=$Seed" }
+    if ($StartRelics) { $gameArgs += "-bird-start-relics=$StartRelics" }
+    if ($StartCards) { $gameArgs += "-bird-start-cards=$StartCards" }
     if ($FxLab) {
         if ('-bird-debug' -notin $gameArgs) { $gameArgs += '-bird-debug' }
         $gameArgs += '-bird-fxlab'

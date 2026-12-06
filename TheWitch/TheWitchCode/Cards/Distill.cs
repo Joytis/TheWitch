@@ -18,8 +18,7 @@ namespace TheWitch.TheWitchCode.Cards;
 /// Distill: TRANSFORM a chosen belt potion into a random RARE non-healing potion, Unstable. The input is
 /// picked via the potion-select overlay (auto-selected when the belt holds exactly one; empty belt = the
 /// card plays but fizzles). The input is discarded before the result is procured so its slot is free on a
-/// full belt. The result rolls through <see cref="PotionCatalog.Pick" />, so the Separatory Funnel relic
-/// turns that roll into a choice.
+/// full belt.
 /// </summary>
 public sealed class Distill : WitchCard
 {
@@ -48,13 +47,10 @@ public sealed class Distill : WitchCard
             return;
         }
 
-        PotionModel? potion = await PotionCatalog.Pick(
+        PotionModel? potion = PotionCatalog.Random(
             // Entropic Brew is excluded by design — filling the belt with more random potions off a
             // random-potion card is a non-effect at a full belt and a recursion at an empty one.
-            PotionCatalog.Query(rarity: PotionRarity.Rare),
-            choiceContext,
-            Owner,
-            Owner.RunState.Rng.CombatPotionGeneration);
+            PotionCatalog.Query(rarity: PotionRarity.Rare), Owner.RunState.Rng.CombatPotionGeneration);
         if (potion == null)
         {
             return;

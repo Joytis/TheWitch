@@ -9,7 +9,7 @@
     "THEWITCH-COZY_NEST.description": "Al comienzo de cada combate, invoca un [gold]Familiar cuervo[/gold].",
     "THEWITCH-COZY_NEST.flavor": "[red]Los detalles de esta reliquia serán revelados en el futuro...[/red]",
     "THEWITCH-SEPARATORY_FUNNEL.title": "Embudo de decantación",
-    "THEWITCH-SEPARATORY_FUNNEL.description": "Cuando un efecto vaya a crear una [gold]Poción[/gold] aleatoria, elige [blue]1[/blue] de [blue]3[/blue] [gold]Pociones[/gold] aleatorias en su lugar.",
+    "THEWITCH-SEPARATORY_FUNNEL.description": "Cuando las recompensas de combate incluyan una [gold]Poción[/gold], elige [blue]1[/blue] de [blue]2[/blue] [gold]Pociones[/gold] en su lugar.",
     "THEWITCH-SEPARATORY_FUNNEL.flavor": "[red]Los detalles de esta reliquia serán revelados en el futuro...[/red]",
     "THEWITCH-SACK_OF_TREATS.title": "Saco de golosinas",
     "THEWITCH-SACK_OF_TREATS.description": "Cada vez que se cree una carta de [gold]Familiar[/gold], [gold]Encántala[/gold] con un encantamiento aleatorio.",

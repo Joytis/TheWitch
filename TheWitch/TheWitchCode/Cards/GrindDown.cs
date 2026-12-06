@@ -53,7 +53,7 @@ public sealed class GrindDown : WitchCard
         {
             pool = PotionCatalog.Query(orientation: orientation).ToList();
         }
-        PotionModel? potion = await PotionCatalog.Pick(pool, choiceContext, Owner, rng);
+        PotionModel? potion = PotionCatalog.Random(pool, rng);
         if (potion != null)
         {
             await Witch.ProducePotion(potion, Owner, Witch.PotionMode.Unstable);

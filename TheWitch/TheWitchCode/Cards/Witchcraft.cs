@@ -50,7 +50,7 @@ public sealed class Witchcraft : WitchCard
             {
                 pool = PotionCatalog.Query().ToList();
             }
-            PotionModel? potion = await PotionCatalog.Pick(pool, choiceContext, Owner, rng);
+            PotionModel? potion = PotionCatalog.Random(pool, rng);
             if (potion != null)
             {
                 WitchFx.Splash(Owner.Creature, new Godot.Color("ac54b3")); // conjured brew: purple splash

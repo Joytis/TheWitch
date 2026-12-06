@@ -52,8 +52,8 @@ public sealed class RipSoul : WitchCard
         await PowerCmd.Apply<HexPower>(choiceContext, cardPlay.Target, DynamicVars.Hex().BaseValue, Owner.Creature, this);
 
         // Any non-healing potion the Witch can roll (Query defaults: randomizable pool, healing excluded).
-        PotionModel? created = await PotionCatalog.Pick(
-            PotionCatalog.Query(), choiceContext, Owner, Owner.RunState.Rng.CombatPotionGeneration);
+        PotionModel? created = PotionCatalog.Random(
+            PotionCatalog.Query(), Owner.RunState.Rng.CombatPotionGeneration);
         if (created != null)
         {
             await Witch.ProducePotion(created, Owner, Witch.PotionMode.Unstable);

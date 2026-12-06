@@ -14,9 +14,8 @@ namespace TheWitch.TheWitchCode.Cards;
 
 /// <summary>
 /// Shared base for the "brew a potion of orientation X" trio (Wicked / Stony / Herbal Brew). Each card
-/// CREATES an Unstable potion rolled from its HARD-CODED loot table (hand-tuned per card — trim/add
-/// freely). The card Exhausts; upgrading removes Exhaust. The player does not pick the result — only
-/// the Separatory Funnel relic turns the roll into a choice (see <see cref="PotionCatalog.Pick" />).
+/// drafts an Unstable potion from its HARD-CODED loot table (hand-tuned per card — trim/add freely):
+/// choose 1 of <see cref="PotionCatalog.DraftChoices" /> random entries (<see cref="PotionCatalog.Draft" />). The card Exhausts; upgrading removes Exhaust.
 /// The Gather Herbs next-is-Rare buff restricts the roll to the table's Rare entries (consumed only
 /// when the table has any — inert while tables are all-Common).
 /// </summary>
@@ -51,7 +50,7 @@ public abstract class OrientationBrewCard : WitchCard
             pool = rares;
         }
 
-        PotionModel? potion = await PotionCatalog.Pick(
+        PotionModel? potion = await PotionCatalog.Draft(
             pool, choiceContext, Owner, Owner.RunState.Rng.CombatPotionGeneration);
 
         if (potion != null)

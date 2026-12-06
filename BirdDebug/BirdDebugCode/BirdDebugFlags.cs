@@ -72,6 +72,9 @@ namespace Bird.BirdDebug;
 ///   --bird-mpsoak                    multiplayer soak bot for one instance of a local fastmp party
 ///                                     (MpSoak; -bird-mpsoak-players/-character/-log/-god/-minutes).
 ///                                     Driven by tools/mp-soak.ps1. Owns the launch.
+///   --bird-start-relics=A,B          extra starting relics / cards for every NEW run (StartingLoadout):
+///   --bird-start-cards=A,A+,B        class name or id entry, comma-separated; repeat for copies, trailing
+///                                     + upgrades. Composable with -autoslay / --bird-bootstrap / a manual run.
 ///   --bird-reset-ftue                at main-menu ready, forgets every mod FTUE (progress-save
 ///                                     keys prefixed with the character's model-id prefix, e.g.
 ///                                     "thewitch_") and re-enables tutorials, then saves — so a mod
@@ -167,6 +170,9 @@ public static class BirdDebug
                 AccessTools.Method(typeof(NMainMenu), "_Ready"),
                 postfix: new HarmonyMethod(typeof(BirdDebug), nameof(ResetFtueMenuReadyPostfix)));
         }
+
+        // Composable with every launch mode below (AutoSlay, Bootstrap, a manual run).
+        StartingLoadout.TryApply(harmony);
 
         if (MpSoak.TryApply(harmony))
         {

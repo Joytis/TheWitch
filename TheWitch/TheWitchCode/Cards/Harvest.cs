@@ -52,8 +52,8 @@ public sealed class Harvest : WitchCard
 
         for (int i = 0; i < DynamicVars["Potions"].IntValue; i++)
         {
-            PotionModel? potion = await PotionCatalog.Pick(
-                LootTable, choiceContext, Owner, Owner.RunState.Rng.CombatPotionGeneration);
+            PotionModel? potion = PotionCatalog.Random(
+                LootTable, Owner.RunState.Rng.CombatPotionGeneration);
             if (potion != null)
             {
                 await Witch.ProducePotion(potion, Owner, Witch.PotionMode.Unstable);

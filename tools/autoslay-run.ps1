@@ -35,6 +35,8 @@ param(
     [string]$Branch = '',        # game branch to build against + run (launch.ps1 -Branch); '' = default install
     [ValidateSet('Standard','Blitz','Dread')]
     [string]$Mode = 'Standard',  # AutoSlay game mode (launch.ps1 -Mode -> game -mode=<m>; beta game branch)
+    [string]$StartRelics = "",   # extra starting relics, comma-separated (launch.ps1 -StartRelics), e.g. SeparatoryFunnel
+    [string]$StartCards = "",    # extra starting deck cards (launch.ps1 -StartCards), e.g. WickedBrew,WickedBrew+
     [switch]$Windowed            # debugging aid: skip --headless
 )
 
@@ -76,6 +78,8 @@ Write-Host "[autoslay-run] #$Index seed=$Seed mode=$Mode -> $stem.*"
 $sw = [System.Diagnostics.Stopwatch]::StartNew()
 $launchArgs = @{ Character = $Character; Branch = $Branch; Solo = $true; AutoSlay = $true; Seed = $Seed; AutoSlayLog = $asLog; Build = $Build; Mode = $Mode }
 if (-not $Windowed) { $launchArgs.Headless = $true }
+if ($StartRelics) { $launchArgs.StartRelics = $StartRelics }
+if ($StartCards) { $launchArgs.StartCards = $StartCards }
 & $launcher @launchArgs
 $exit = $LASTEXITCODE
 $sw.Stop()
