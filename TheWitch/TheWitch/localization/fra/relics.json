@@ -15,7 +15,7 @@
     "THEWITCH-SACK_OF_TREATS.description": "Lorsqu'une carte de [gold]Familier[/gold] est créée, [gold]Envoûtez[/gold]-la avec un envoûtement aléatoire.",
     "THEWITCH-SACK_OF_TREATS.flavor": "[red]Les détails de cette relique seront révélés plus tard...[/red]",
     "THEWITCH-BOTTOMLESS_BANDOLIER.title": "Bandoulière sans fond",
-    "THEWITCH-BOTTOMLESS_BANDOLIER.description": "Lorsque vous défaussez une [gold]Potion[/gold] qui n'est pas [gold]Instable[/gold], gagnez [blue]{PotionSlots}[/blue] {PotionSlots:plural:emplacement|emplacements} de [gold]Potion[/gold] (jusqu'à [blue]{MaxSlots}[/blue]).",
+    "THEWITCH-BOTTOMLESS_BANDOLIER.description": "Lorsque vous défaussez une [gold]Potion[/gold] qui n'est pas [gold]Instable[/gold], gagnez [blue]{PotionSlots}[/blue] {PotionSlots:plural:emplacement|emplacements} de [gold]Potion[/gold] (jusqu'à [blue]{MaxSlots}[/blue] {MaxSlots:plural:emplacement|emplacements} au total).",
     "THEWITCH-BOTTOMLESS_BANDOLIER.flavor": "[red]Les détails de cette relique seront révélés plus tard...[/red]",
     "THEWITCH-WORMYS_APPLE.title": "Pomme de Vermisseau",
     "THEWITCH-WORMYS_APPLE.description": "Lorsque vous obtenez cette relique, augmentez vos PV Max de [blue]{MaxHp}[/blue]. Au début de chaque combat, ajoutez un [gold]Vermisseau[/gold] à votre [gold]Main[/gold].",

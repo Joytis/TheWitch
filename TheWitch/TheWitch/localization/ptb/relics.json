@@ -15,7 +15,7 @@
     "THEWITCH-SACK_OF_TREATS.description": "Sempre que uma carta de [gold]Familiar[/gold] for criada, [gold]Encante[/gold]-a com um encantamento aleatório.",
     "THEWITCH-SACK_OF_TREATS.flavor": "[red]Os detalhes desta relíquia serão revelados no futuro...[/red]",
     "THEWITCH-BOTTOMLESS_BANDOLIER.title": "Bandoleira sem Fundo",
-    "THEWITCH-BOTTOMLESS_BANDOLIER.description": "Sempre que você descartar uma [gold]Poção[/gold] que não seja [gold]Instável[/gold], receba [blue]{PotionSlots}[/blue] {PotionSlots:plural:espaço|espaços} de [gold]Poção[/gold] (até [blue]{MaxSlots}[/blue]).",
+    "THEWITCH-BOTTOMLESS_BANDOLIER.description": "Sempre que você descartar uma [gold]Poção[/gold] que não seja [gold]Instável[/gold], receba [blue]{PotionSlots}[/blue] {PotionSlots:plural:espaço|espaços} de [gold]Poção[/gold] (até [blue]{MaxSlots}[/blue] {MaxSlots:plural:espaço|espaços} no total).",
     "THEWITCH-BOTTOMLESS_BANDOLIER.flavor": "[red]Os detalhes desta relíquia serão revelados no futuro...[/red]",
     "THEWITCH-WORMYS_APPLE.title": "Maçã do Minhoquinho",
     "THEWITCH-WORMYS_APPLE.description": "Ao coletar esta relíquia, aumente seus PV Máximos em [blue]{MaxHp}[/blue]. No início de cada combate, adicione um [gold]Minhoquinho[/gold] na sua [gold]Mão[/gold].",

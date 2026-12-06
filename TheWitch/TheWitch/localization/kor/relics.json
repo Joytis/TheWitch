@@ -15,7 +15,7 @@
     "THEWITCH-SACK_OF_TREATS.description": "[gold]사역마[/gold] 카드가 생성될 때마다, 그 카드에 무작위 효과를 [gold]인챈트[/gold]합니다.",
     "THEWITCH-SACK_OF_TREATS.flavor": "[red]이 유물에 대한 세부 정보는 추후에 공개됩니다...[/red]",
     "THEWITCH-BOTTOMLESS_BANDOLIER.title": "바닥없는 탄띠",
-    "THEWITCH-BOTTOMLESS_BANDOLIER.description": "[gold]불안정[/gold]하지 않은 [gold]포션[/gold]을 버릴 때마다, [gold]포션[/gold] 슬롯을 [blue]{PotionSlots}[/blue]{PotionSlots:plural:칸|칸} 얻습니다 (최대 [blue]{MaxSlots}[/blue]칸).",
+    "THEWITCH-BOTTOMLESS_BANDOLIER.description": "[gold]불안정[/gold]하지 않은 [gold]포션[/gold]을 버릴 때마다, [gold]포션[/gold] 슬롯을 [blue]{PotionSlots}[/blue]{PotionSlots:plural:칸|칸} 얻습니다 (총 최대 [blue]{MaxSlots}[/blue]{MaxSlots:plural:칸|칸}).",
     "THEWITCH-BOTTOMLESS_BANDOLIER.flavor": "[red]이 유물에 대한 세부 정보는 추후에 공개됩니다...[/red]",
     "THEWITCH-WORMYS_APPLE.title": "꿈틀이의 사과",
     "THEWITCH-WORMYS_APPLE.description": "획득 시, 최대 체력이 [blue]{MaxHp}[/blue] 증가합니다. 매 전투 시작 시, [gold]꿈틀이[/gold]를 1장 [gold]손[/gold]으로 가져옵니다.",

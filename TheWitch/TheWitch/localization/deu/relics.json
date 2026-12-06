@@ -15,7 +15,7 @@
     "THEWITCH-SACK_OF_TREATS.description": "Immer wenn eine [gold]Vertrauten[/gold]-Karte erzeugt wird, [gold]Verzaubere[/gold] sie mit einer zufälligen Verzauberung.",
     "THEWITCH-SACK_OF_TREATS.flavor": "[red]Details zu diesem Relikt werden in Zukunft enthüllt ...[/red]",
     "THEWITCH-BOTTOMLESS_BANDOLIER.title": "Bodenloser Bandolier",
-    "THEWITCH-BOTTOMLESS_BANDOLIER.description": "Immer wenn du einen [gold]Trank[/gold] ablegst, der nicht [gold]Instabil[/gold] ist, erhalte [blue]{PotionSlots}[/blue] [gold]Trank[/gold]{PotionSlots:plural:slot|slots} (bis zu [blue]{MaxSlots}[/blue]).",
+    "THEWITCH-BOTTOMLESS_BANDOLIER.description": "Immer wenn du einen [gold]Trank[/gold] ablegst, der nicht [gold]Instabil[/gold] ist, erhalte [blue]{PotionSlots}[/blue] [gold]Trank[/gold]{PotionSlots:plural:slot|slots} (insgesamt bis zu [blue]{MaxSlots}[/blue] {MaxSlots:plural:Slot|Slots}).",
     "THEWITCH-BOTTOMLESS_BANDOLIER.flavor": "[red]Details zu diesem Relikt werden in Zukunft enthüllt ...[/red]",
     "THEWITCH-WORMYS_APPLE.title": "Würmchens Apfel",
     "THEWITCH-WORMYS_APPLE.description": "Erhöhe beim Aufheben deine max. TP um [blue]{MaxHp}[/blue]. Erhalte zu Beginn jedes Kampfes ein [gold]Würmchen[/gold] auf deine [gold]Hand[/gold].",

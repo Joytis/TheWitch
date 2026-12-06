@@ -15,7 +15,7 @@
     "THEWITCH-SACK_OF_TREATS.description": "每当生成一张[gold]魔宠[/gold]牌时，为它随机[gold]附魔[/gold]。",
     "THEWITCH-SACK_OF_TREATS.flavor": "[red]这件遗物的细节将在未来揭晓……[/red]",
     "THEWITCH-BOTTOMLESS_BANDOLIER.title": "无底子弹带",
-    "THEWITCH-BOTTOMLESS_BANDOLIER.description": "每当你丢弃一瓶非[gold]不稳定的[/gold][gold]药水[/gold]时，获得[blue]{PotionSlots}[/blue]个[gold]药水[/gold]{PotionSlots:plural:栏位|栏位}（最多[blue]{MaxSlots}[/blue]个）。",
+    "THEWITCH-BOTTOMLESS_BANDOLIER.description": "每当你丢弃一瓶非[gold]不稳定的[/gold][gold]药水[/gold]时，获得[blue]{PotionSlots}[/blue]个[gold]药水[/gold]{PotionSlots:plural:栏位|栏位}（总共最多[blue]{MaxSlots}[/blue]{MaxSlots:plural:个|个}）。",
     "THEWITCH-BOTTOMLESS_BANDOLIER.flavor": "[red]这件遗物的细节将在未来揭晓……[/red]",
     "THEWITCH-WORMYS_APPLE.title": "小虫子的苹果",
     "THEWITCH-WORMYS_APPLE.description": "拾起时，将你的最大生命值提升[blue]{MaxHp}[/blue]。在每场战斗开始时，将一张[gold]小虫子[/gold]加入你的[gold]手牌[/gold]。",

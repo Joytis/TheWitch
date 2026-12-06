@@ -15,7 +15,7 @@
     "THEWITCH-SACK_OF_TREATS.description": "Накладывает случайные [gold]чары[/gold] на каждую созданную карту [gold]фамильяра[/gold].",
     "THEWITCH-SACK_OF_TREATS.flavor": "[red]Сведения об этой реликвии будут раскрыты в будущем...[/red]",
     "THEWITCH-BOTTOMLESS_BANDOLIER.title": "Бездонный патронташ",
-    "THEWITCH-BOTTOMLESS_BANDOLIER.description": "Каждый раз, когда вы выбрасываете не [gold]Нестабильное зелье[/gold], дает [blue]{PotionSlots}[/blue] {PotionSlots:plural(ru):слот для [gold]зелий[/gold]|слота для [gold]зелий[/gold]|слотов для [gold]зелий[/gold]} (не более [blue]{MaxSlots}[/blue]).",
+    "THEWITCH-BOTTOMLESS_BANDOLIER.description": "Каждый раз, когда вы выбрасываете не [gold]Нестабильное зелье[/gold], дает [blue]{PotionSlots}[/blue] {PotionSlots:plural(ru):слот для [gold]зелий[/gold]|слота для [gold]зелий[/gold]|слотов для [gold]зелий[/gold]} (всего не более [blue]{MaxSlots}[/blue] {MaxSlots:plural(ru):слота|слотов|слотов}).",
     "THEWITCH-BOTTOMLESS_BANDOLIER.flavor": "[red]Сведения об этой реликвии будут раскрыты в будущем...[/red]",
     "THEWITCH-WORMYS_APPLE.title": "Яблоко Червячка",
     "THEWITCH-WORMYS_APPLE.description": "При получении повышает максимальные ОЗ на [blue]{MaxHp}[/blue]. В начале каждого боя добавляет [gold]«Червячок»[/gold] в вашу [gold]руку[/gold].",
