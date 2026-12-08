@@ -27,8 +27,8 @@
 
 | | witch | silent | necrobinder | ironclad | defect | regent |
 |---|---|---|---|---|---|---|
-| 0 | 12 | 16 | 9 | 10 | 15 | 19 |
-| 1 | 52 | 43 | 53 | 47 | 47 | 49 |
+| 0 | 13 | 16 | 9 | 10 | 15 | 19 |
+| 1 | 51 | 43 | 53 | 47 | 47 | 49 |
 | 2 | 15 | 15 | 13 | 19 | 15 | 13 |
 | 3 | 3 | 10 | 7 | 7 | 6 | 3 |
 | 4+ | 1 | 0 | 2 | 0 | 1 | 1 |
@@ -40,9 +40,9 @@ Effective damage = per-hit × hits. Cells: energy cost × single-target/AoE. Bas
 
 | cost | shape | base n | base med | base med+ | witch n | witch med | witch med+ |
 |---|---|---|---|---|---|---|---|
-| 0 | single | 15 | 6 | 8 | 4 | 7.5 | 10.5 |
+| 0 | single | 15 | 6 | 8 | 5 | 5 | 8 |
 | 0 | AoE | 1 | 60 | 75 | 0 | — | — |
-| 1 | single | 48 | 8 | 10 | 13 | 8 | 10 |
+| 1 | single | 48 | 8 | 10 | 12 | 8 | 11 |
 | 1 | AoE | 11 | 8 | 11 | 1 | 6 | 9 |
 | 2 | single | 20 | 13 | 17 | 2 | 10 | 12.5 |
 | 2 | AoE | 1 | 28 | 36 | 1 | 14 | 18 |
@@ -80,6 +80,7 @@ Non-flat block cards per class:
 | card | metric | cell | value | base med | ratio | priced-in downsides |
 |---|---|---|---|---|---|---|
 | Harvest | dmg | 0 | 3 | 6 | 0.50 |  |
+| Bag of Teeth | dmg | 0 | 3 | 6 | 0.50 |  |
 | Capture Soul | dmg | 0 | 10 | 6 | 1.67 | SelfExhaust |
 | Rattling Bottles | dmg | 3 | 10 | 19 | 0.53 | SelfExhaust |
 | Rip Soul | dmg | 0 | 11 | 6 | 1.83 |  |
@@ -95,10 +96,10 @@ A ratio far from 1.0 is a *scrutiny flag*, not a verdict — riders (debuffs, dr
 
 | mechanic | Gen | Payoff | Enabler | Token | gen:payoff |
 |---|---|---|---|---|---|
-| Potions | 18 | 7 | 6 | 0 | 2.6:1 |
-| Hex | 13 | 5 | 2 | 1 | 2.6:1 |
-| Familiars | 15 | 5 | 5 | 13 | 3.0:1 |
-| Brambles | 6 | 3 | 0 | 0 | 2.0:1 |
+| Potions | 19 | 9 | 2 | 0 | 2.1:1 |
+| Hex | 11 | 5 | 3 | 0 | 2.2:1 |
+| Familiars | 15 | 6 | 0 | 0 | 2.5:1 |
+| Brambles | 10 | 4 | 1 | 0 | 2.5:1 |
 
 ### silent
 
@@ -147,52 +148,52 @@ A ratio far from 1.0 is a *scrutiny flag*, not a verdict — riders (debuffs, dr
 
 | thread | witch | silent | necrobinder | ironclad | defect | regent | base med |
 |---|---|---|---|---|---|---|---|
-| SelfExhaust | 26 | 12 | 13 | 11 | 18 | 7 | 12 |
-| CardGen | 16 | 10 | 9 | 5 | 4 | 6 | 6 |
-| Draw | 11 | 11 | 6 | 9 | 12 | 10 | 10 |
+| SelfExhaust | 38 | 12 | 13 | 11 | 18 | 7 | 12 |
+| CardGen | 21 | 10 | 9 | 5 | 4 | 6 | 6 |
+| Draw | 12 | 11 | 6 | 9 | 12 | 10 | 10 |
 | TurnEngine | 14 | 4 | 5 | 8 | 10 | 6 | 6 |
-| AoE | 9 | 12 | 7 | 8 | 5 | 8 | 8 |
+| AoE | 11 | 12 | 7 | 8 | 5 | 8 | 8 |
 | Energy | 9 | 2 | 7 | 6 | 8 | 6 | 6 |
-| MultiHit | 8 | 6 | 3 | 9 | 6 | 7 | 6 |
-| OtherDebuff | 8 | 4 | 4 | 1 | 0 | 4 | 4 |
-| DelayedEffect | 7 | 5 | 0 | 0 | 3 | 7 | 3 |
-| Drawback | 6 | 4 | 12 | 4 | 4 | 1 | 4 |
-| CostReduction | 4 | 4 | 4 | 4 | 4 | 2 | 4 |
+| MultiHit | 7 | 6 | 3 | 9 | 6 | 7 | 6 |
+| Drawback | 8 | 4 | 12 | 4 | 4 | 1 | 4 |
+| DelayedEffect | 8 | 5 | 0 | 0 | 3 | 7 | 3 |
+| CostReduction | 5 | 4 | 4 | 4 | 4 | 2 | 4 |
+| OtherDebuff | 3 | 4 | 4 | 1 | 0 | 4 | 4 |
+| DebuffPayoff | 3 | 5 | 3 | 7 | 0 | 0 | 3 |
 | Weak | 3 | 7 | 3 | 1 | 2 | 5 | 3 |
 | Snowball | 3 | 1 | 6 | 5 | 3 | 3 | 3 |
-| DebuffPayoff | 2 | 5 | 3 | 7 | 0 | 0 | 3 |
 | Vulnerable | 2 | 2 | 3 | 8 | 1 | 5 | 3 |
 | BurstFinisher | 2 | 2 | 5 | 1 | 3 | 5 | 3 |
+| BlockEngine | 1 | 2 | 4 | 4 | 1 | 5 | 4 |
+| Retain | 4 | 3 | 9 | 0 | 0 | 1 | 1 |
+| SkillsMatter | 4 | 7 | 0 | 0 | 0 | 0 | 0 |
 | ExhaustOutlet | 4 | 0 | 0 | 10 | 0 | 0 | 0 |
 | SelfDebuff | 4 | 0 | 0 | 0 | 0 | 0 | 0 |
-| BlockEngine | 0 | 2 | 4 | 4 | 1 | 5 | 4 |
+| StatRamp | 2 | 2 | 2 | 6 | 3 | 2 | 2 |
 | HPLoss | 3 | 0 | 1 | 9 | 0 | 0 | 0 |
-| SkillsMatter | 3 | 7 | 0 | 0 | 0 | 0 | 0 |
-| StatRamp | 1 | 2 | 2 | 6 | 3 | 2 | 2 |
-| AttacksMatter | 2 | 0 | 0 | 12 | 0 | 0 | 0 |
-| Retain | 1 | 3 | 9 | 0 | 0 | 1 | 1 |
+| AttacksMatter | 3 | 0 | 0 | 12 | 0 | 0 | 0 |
+| SelfStatus | 2 | 0 | 0 | 0 | 5 | 2 | 0 |
+| AutoPlay | 2 | 0 | 0 | 6 | 0 | 0 | 0 |
+| KeywordGrant | 2 | 0 | 4 | 0 | 0 | 0 | 0 |
 | Tutor | 0 | 0 | 0 | 2 | 2 | 2 | 2 |
 | PlayVolume | 1 | 4 | 0 | 0 | 0 | 5 | 0 |
 | Transform | 1 | 0 | 0 | 0 | 0 | 3 | 0 |
-| AutoPlay | 1 | 0 | 0 | 6 | 0 | 0 | 0 |
+| DirectHPLoss | 1 | 0 | 3 | 0 | 0 | 0 | 0 |
 | Recursion | 1 | 0 | 3 | 0 | 0 | 0 | 0 |
-| Discard | 1 | 9 | 0 | 0 | 1 | 0 | 0 |
+| Discard | 0 | 9 | 0 | 0 | 1 | 0 | 0 |
 | Innate | 0 | 3 | 0 | 0 | 1 | 0 | 0 |
 | DrawPayoff | 0 | 4 | 0 | 0 | 0 | 0 | 0 |
 | ExhaustPayoff | 0 | 1 | 0 | 9 | 0 | 0 | 0 |
 | BlockPayoff | 0 | 1 | 0 | 5 | 0 | 0 | 0 |
-| KeywordGrant | 0 | 0 | 4 | 0 | 0 | 0 | 0 |
-| DirectHPLoss | 0 | 0 | 3 | 0 | 0 | 0 | 0 |
 | SelfRecursion | 0 | 0 | 1 | 0 | 0 | 5 | 0 |
 | MaxHP | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | Heal | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
-| SelfStatus | 0 | 0 | 0 | 0 | 5 | 2 | 0 |
 | ZeroCostMatters | 0 | 0 | 0 | 0 | 5 | 0 | 0 |
 | PowersMatter | 0 | 0 | 0 | 0 | 6 | 0 | 0 |
 | TopdeckControl | 0 | 0 | 0 | 0 | 0 | 5 | 0 |
 
-**Witch gaps** (0 cards where base classes typically have ≥2): BlockEngine, Tutor.
-**Witch spikes** (≥2× any base class): OtherDebuff, SelfDebuff.
+**Witch gaps** (0 cards where base classes typically have ≥2): Tutor.
+**Witch spikes** (≥2× any base class): SelfExhaust, CardGen, SelfDebuff.
 
 ## 7. Witch token layer (excluded above)
 

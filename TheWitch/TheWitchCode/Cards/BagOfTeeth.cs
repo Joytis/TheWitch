@@ -10,12 +10,12 @@ namespace TheWitch.TheWitchCode.Cards;
 public sealed class BagOfTeeth : WitchCard
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [
-        new DamageVar(2m, ValueProp.Move),
-        new RepeatVar(4)
+        new DamageVar(1m, ValueProp.Move),
+        new RepeatVar(3)
     ];
 
     public BagOfTeeth()
-        : base(1, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy)
+        : base(0, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy)
     {
     }
 
@@ -31,5 +31,5 @@ public sealed class BagOfTeeth : WitchCard
             .Execute(choiceContext);
     }
 
-    protected override void OnUpgrade() => DynamicVars.Repeat.UpgradeValueBy(1m);
+    protected override void OnUpgrade() => DynamicVars.Repeat.UpgradeValueBy(2m);
 }

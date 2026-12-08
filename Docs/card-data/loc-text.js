@@ -6,11 +6,14 @@
  *                                            var regen.js failed to parse stays visible)
  *   {Name:plural:one|many}                -> by value; `{:diff()}` inside a branch is that value
  *   {Name:energyIcons()} / (N)            -> "[E]" per point ("[E] [E]"), else "<n> [E]"
+ *   {Name:starIcons()} / (N)              -> "★" per point (Regent stars), else "<n> ★"
+ *   {Name:choose(2|3):a|b|default}        -> SmartFormat ChooseFormatter: branch of the matching value, else the last
  *   {Name:cond:>0?shown|else}             -> SmartFormat ConditionalFormatter (==, !=, >, <, >=, <=);
  *   {Name:cond:shown|hidden}              -> truthy value -> first branch, else the second;
  *                                            an unparsed var takes the else branch
  *   {IfUpgraded:show:upgraded|base}       -> the base branch ("" when there is none)
- *   {InCombat:...}                        -> dropped (combat-only line)
+ *   {InCombat:...} / {IsTargeting:...}    -> dropped (combat-only / targeting-only line)
+ *   {singleStarIcon}                      -> "★"
  *   Calculated* vars                      -> the out-of-combat value, CalculationBase
  *
  * Markup tags ([gold]...[/gold]) are stripped except the [E] energy icon; whitespace is collapsed.
@@ -58,11 +61,25 @@ function expand(src, vals, self) {
     const name = parts[0], fmt = parts[1] || "", rest = parts.slice(2).join(":");
     const v = val(name);
     if (name === "IfUpgraded" && fmt === "show") { out += expand(splitTop(rest, "|")[1] ?? "", vals, self); continue; }
-    if (name === "InCombat") continue;
+    if (name === "InCombat" || name === "IsTargeting") continue;
+    if (name === "singleStarIcon" && !fmt) { out += "★"; continue; }
     if (fmt.startsWith("energyIcons")) {
       const arg = (fmt.match(/energyIcons\((\d*)\)/) || [])[1] || "";
       const n = arg !== "" ? Number(arg) : v != null ? Number(v) : 1;
       out += Number.isInteger(n) && n >= 1 && n <= 4 ? Array(n).fill("[E]").join(" ") : `${v ?? n} [E]`;
+      continue;
+    }
+    if (fmt.startsWith("starIcons")) { // Regent stars: "★" per point, like energyIcons' [E]
+      const arg = (fmt.match(/starIcons\((\d*)\)/) || [])[1] || "";
+      const n = arg !== "" ? Number(arg) : v != null ? Number(v) : 1;
+      out += Number.isInteger(n) && n >= 1 && n <= 4 ? "★".repeat(n) : `${v ?? n} ★`;
+      continue;
+    }
+    if (fmt.startsWith("choose(")) { // SmartFormat ChooseFormatter: choose(2|3):a|b|default
+      const keys = ((fmt.match(/^choose\(([^)]*)\)/) || [])[1] || "").split("|");
+      const opts = splitTop(rest, "|");
+      const i = keys.findIndex((k) => v != null && String(v) === k.trim());
+      out += expand(i >= 0 && i < opts.length ? opts[i] : opts[opts.length - 1], vals, v);
       continue;
     }
     if (fmt === "plural") { const [one, many = one] = splitTop(rest, "|"); out += expand(v === 1 ? one : many, vals, v); continue; }

@@ -27,7 +27,6 @@ public sealed class HerbalBrew : OrientationBrewCard
         Brew<Duplicator>(1),
         Brew<RadiantTincture>(1),
         Brew<TouchOfInsanity>(1),
-        Brew<GlowwaterPotion>(1),
         Brew<GamblersBrew>(1),
     ];
 }

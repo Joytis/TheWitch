@@ -28,7 +28,7 @@ public sealed class Witchcraft : WitchCard
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [ UnstablePotions.UnstableHoverTip ];
 
     public Witchcraft()
-        : base(0, CardType.Skill, CardRarity.Rare, TargetType.Self)
+        : base(0, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
     {
     }
 

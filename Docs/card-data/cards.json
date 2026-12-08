@@ -123,6 +123,40 @@
       "threads": []
     },
     {
+      "name": "Bag of Teeth",
+      "entry": "BAG_OF_TEETH",
+      "file": "TheWitch/TheWitchCode/Cards/BagOfTeeth.cs",
+      "cost": 0,
+      "type": "Attack",
+      "rarity": "Common",
+      "target": "AnyEnemy",
+      "text": "Deal 1 damage 3 times.",
+      "numbers": {
+        "Damage": 1,
+        "Repeat": 3
+      },
+      "upgrade": "Repeat +2",
+      "multiplayer": false,
+      "note": "",
+      "tested": false,
+      "artFinal": false,
+      "vfxPass": true,
+      "sfxPass": true,
+      "mechanics": [
+        "Hex"
+      ],
+      "role": [
+        "Payoff"
+      ],
+      "sub": [
+        "Hex:Exploit"
+      ],
+      "threads": [
+        "MultiHit",
+        "DebuffPayoff"
+      ]
+    },
+    {
       "name": "Bewitching Grin",
       "entry": "BEWITCHING_GRIN",
       "file": "TheWitch/TheWitchCode/Cards/BewitchingGrin.cs",
@@ -151,6 +185,7 @@
       "sub": [],
       "threads": [
         "Weak",
+        "AoE",
         "SelfExhaust"
       ]
     },
@@ -184,7 +219,6 @@
         "Hex:Apply"
       ],
       "threads": [
-        "OtherDebuff",
         "HPLoss"
       ]
     },
@@ -346,7 +380,7 @@
         "Brambles"
       ],
       "role": [
-        "Standalone"
+        "Generator"
       ],
       "sub": [
         "Brambles:Rider"
@@ -403,10 +437,19 @@
       "artFinal": false,
       "vfxPass": false,
       "sfxPass": false,
-      "mechanics": [],
-      "role": [],
-      "sub": [],
-      "threads": []
+      "mechanics": [
+        "Familiars"
+      ],
+      "role": [
+        "Generator"
+      ],
+      "sub": [
+        "Familiars:Summon"
+      ],
+      "threads": [
+        "CardGen",
+        "TurnEngine"
+      ]
     },
     {
       "name": "Needle Whip",
@@ -531,7 +574,9 @@
       "sub": [
         "Potions:Brew"
       ],
-      "threads": []
+      "threads": [
+        "SelfExhaust"
+      ]
     },
     {
       "name": "Strike Fear",
@@ -593,37 +638,8 @@
       "threads": [
         "Energy",
         "DelayedEffect",
-        "ExhaustOutlet"
-      ]
-    },
-    {
-      "name": "Torment",
-      "entry": "TORMENT",
-      "file": "TheWitch/TheWitchCode/Cards/Torment.cs",
-      "cost": 0,
-      "type": "Attack",
-      "rarity": "Common",
-      "target": "AnyEnemy",
-      "text": "Deal 5 damage. Does not consume Hex.",
-      "numbers": {
-        "Damage": 5
-      },
-      "upgrade": "Damage +3",
-      "multiplayer": false,
-      "note": "Marker for attacks that don't burn the target's Hex — <see cref=\"HexPower\" /> skips its after-attack stack loss when the attacking card implements this.",
-      "tested": true,
-      "artFinal": true,
-      "vfxPass": false,
-      "sfxPass": false,
-      "mechanics": [
-        "Hex"
-      ],
-      "role": [
-        "Enabler"
-      ],
-      "sub": [],
-      "threads": [
-        "Draw"
+        "ExhaustOutlet",
+        "SelfStatus"
       ]
     },
     {
@@ -655,9 +671,7 @@
       "sub": [
         "Hex:Apply"
       ],
-      "threads": [
-        "OtherDebuff"
-      ]
+      "threads": []
     },
     {
       "name": "Wax and Wane",
@@ -720,6 +734,7 @@
       ],
       "sub": [],
       "threads": [
+        "AutoPlay",
         "SkillsMatter"
       ]
     },
@@ -749,7 +764,9 @@
       "sub": [
         "Potions:Brew"
       ],
-      "threads": []
+      "threads": [
+        "SelfExhaust"
+      ]
     },
     {
       "name": "Animal Handling",
@@ -770,43 +787,17 @@
       "artFinal": false,
       "vfxPass": false,
       "sfxPass": false,
-      "mechanics": [],
-      "role": [],
-      "sub": [],
-      "threads": []
-    },
-    {
-      "name": "Bag of Teeth",
-      "entry": "BAG_OF_TEETH",
-      "file": "TheWitch/TheWitchCode/Cards/BagOfTeeth.cs",
-      "cost": 1,
-      "type": "Attack",
-      "rarity": "Uncommon",
-      "target": "AnyEnemy",
-      "text": "Deal 2 damage 4 times.",
-      "numbers": {
-        "Damage": 2,
-        "Repeat": 4
-      },
-      "upgrade": "Repeat +1",
-      "multiplayer": false,
-      "note": "",
-      "tested": true,
-      "artFinal": false,
-      "vfxPass": true,
-      "sfxPass": true,
       "mechanics": [
-        "Hex"
+        "Familiars"
       ],
       "role": [
-        "Payoff"
+        "Generator"
       ],
       "sub": [
-        "Hex:Exploit"
+        "Familiars:TokenGen"
       ],
       "threads": [
-        "MultiHit",
-        "DebuffPayoff"
+        "CardGen"
       ]
     },
     {
@@ -902,11 +893,9 @@
         "Payoff"
       ],
       "sub": [
-        "Brambles:Spend"
+        "Brambles:CountPayoff"
       ],
       "threads": [
-        "AoE",
-        "MultiHit",
         "BurstFinisher"
       ]
     },
@@ -970,6 +959,7 @@
       "sub": [],
       "threads": [
         "Weak",
+        "AoE",
         "Drawback",
         "SelfDebuff"
       ]
@@ -993,10 +983,20 @@
       "artFinal": false,
       "vfxPass": false,
       "sfxPass": false,
-      "mechanics": [],
-      "role": [],
-      "sub": [],
-      "threads": []
+      "mechanics": [
+        "Potions",
+        "Familiars"
+      ],
+      "role": [
+        "Payoff"
+      ],
+      "sub": [
+        "Potions:CreatePayoff",
+        "Familiars:TokenPayoff"
+      ],
+      "threads": [
+        "OtherDebuff"
+      ]
     },
     {
       "name": "Cloak of Twilight",
@@ -1017,10 +1017,19 @@
       "artFinal": false,
       "vfxPass": false,
       "sfxPass": false,
-      "mechanics": [],
-      "role": [],
-      "sub": [],
-      "threads": []
+      "mechanics": [
+        "Hex"
+      ],
+      "role": [
+        "Payoff"
+      ],
+      "sub": [
+        "Hex:Exploit"
+      ],
+      "threads": [
+        "BlockEngine",
+        "DebuffPayoff"
+      ]
     },
     {
       "name": "Command",
@@ -1048,7 +1057,8 @@
         "Payoff"
       ],
       "sub": [
-        "Familiars:TokenGen"
+        "Familiars:TokenGen",
+        "Familiars:CountPayoff"
       ],
       "threads": [
         "CardGen"
@@ -1174,7 +1184,8 @@
         "Potions:Brew"
       ],
       "threads": [
-        "Energy"
+        "Energy",
+        "SelfExhaust"
       ]
     },
     {
@@ -1203,7 +1214,9 @@
       "sub": [
         "Potions:Brew"
       ],
-      "threads": []
+      "threads": [
+        "SelfExhaust"
+      ]
     },
     {
       "name": "Hidden in Smoke",
@@ -1258,8 +1271,7 @@
         "Potions"
       ],
       "role": [
-        "Generator",
-        "Enabler"
+        "Generator"
       ],
       "sub": [
         "Potions:Brew"
@@ -1293,7 +1305,7 @@
       ],
       "sub": [],
       "threads": [
-        "TurnEngine"
+        "OtherDebuff"
       ]
     },
     {
@@ -1322,7 +1334,9 @@
       "role": [
         "Payoff"
       ],
-      "sub": [],
+      "sub": [
+        "Familiars:TokenPayoff"
+      ],
       "threads": [
         "PlayVolume"
       ]
@@ -1422,7 +1436,8 @@
         "Familiars:TokenGen"
       ],
       "threads": [
-        "Transform"
+        "Transform",
+        "SelfExhaust"
       ]
     },
     {
@@ -1503,10 +1518,10 @@
       "type": "Skill",
       "rarity": "Uncommon",
       "target": "Self",
-      "text": "Gain 11 Block. Add 2 Rats into your Draw Pile and Discard Pile.",
+      "text": "Gain 12 Block. Add 1 Rats into your Draw Pile and Discard Pile.",
       "numbers": {
-        "Block": 11,
-        "Cards": 2
+        "Block": 12,
+        "Cards": 1
       },
       "upgrade": "Block +3",
       "multiplayer": false,
@@ -1526,43 +1541,6 @@
       ],
       "threads": [
         "CardGen"
-      ]
-    },
-    {
-      "name": "Ritual Sacrifice",
-      "entry": "RITUAL_SACRIFICE",
-      "file": "TheWitch/TheWitchCode/Cards/RitualSacrifice.cs",
-      "cost": 1,
-      "type": "Skill",
-      "rarity": "Uncommon",
-      "target": "AnyEnemy",
-      "text": "Sacrifice a random Familiar. If you did, draw 2 cards and apply 6 Hex.",
-      "numbers": {
-        "Hex": 6,
-        "Cards": 2
-      },
-      "upgrade": "Cards +1, Hex +1",
-      "multiplayer": false,
-      "note": "Only gains Block if a Familiar was actually sacrificed.",
-      "tested": true,
-      "artFinal": false,
-      "vfxPass": false,
-      "sfxPass": false,
-      "mechanics": [
-        "Familiars",
-        "Hex"
-      ],
-      "role": [
-        "Payoff",
-        "Generator"
-      ],
-      "sub": [
-        "Familiars:Sacrifice",
-        "Hex:Apply"
-      ],
-      "threads": [
-        "Draw",
-        "OtherDebuff"
       ]
     },
     {
@@ -1629,8 +1607,8 @@
       ],
       "threads": [
         "TurnEngine",
-        "OtherDebuff",
-        "AoE"
+        "AoE",
+        "DirectHPLoss"
       ]
     },
     {
@@ -1654,17 +1632,15 @@
       "vfxPass": false,
       "sfxPass": false,
       "mechanics": [
-        "Potions"
+        "None"
       ],
       "role": [
-        "Enabler"
+        "Standalone"
       ],
-      "sub": [
-        "Potions:Economy"
-      ],
+      "sub": [],
       "threads": [
         "AoE",
-        "SelfExhaust"
+        "SkillsMatter"
       ]
     },
     {
@@ -1755,7 +1731,7 @@
         "Generator"
       ],
       "sub": [
-        "Brambles:Rider"
+        "Brambles:Ramp"
       ],
       "threads": [
         "Drawback",
@@ -1822,8 +1798,41 @@
       ],
       "sub": [],
       "threads": [
-        "MultiHit"
+        "MultiHit",
+        "KeywordGrant"
       ]
+    },
+    {
+      "name": "Torment",
+      "entry": "TORMENT",
+      "file": "TheWitch/TheWitchCode/Cards/Torment.cs",
+      "cost": 0,
+      "type": "Attack",
+      "rarity": "Uncommon",
+      "target": "AnyEnemy",
+      "text": "Deal 5 damage. Apply 1 Hex. Increase this card's Hex by 1 this combat.",
+      "numbers": {
+        "Damage": 5,
+        "CalculationBase": 1,
+        "CalculationExtra": 1
+      },
+      "upgrade": "Damage +3",
+      "multiplayer": false,
+      "note": "Marker for attacks that don't burn the target's Hex — <see cref=\"HexPower\" /> skips its after-attack stack loss when the attacking card implements this.",
+      "tested": false,
+      "artFinal": true,
+      "vfxPass": false,
+      "sfxPass": false,
+      "mechanics": [
+        "Hex"
+      ],
+      "role": [
+        "Enabler"
+      ],
+      "sub": [
+        "Hex:Preserve"
+      ],
+      "threads": []
     },
     {
       "name": "Vile Renewal",
@@ -1845,10 +1854,19 @@
       "artFinal": true,
       "vfxPass": false,
       "sfxPass": false,
-      "mechanics": [],
-      "role": [],
-      "sub": [],
-      "threads": []
+      "mechanics": [
+        "Hex",
+        "Brambles"
+      ],
+      "role": [
+        "Enabler"
+      ],
+      "sub": [
+        "Hex:Preserve"
+      ],
+      "threads": [
+        "Draw"
+      ]
     },
     {
       "name": "Volatile Vapors",
@@ -1876,8 +1894,7 @@
         "Payoff"
       ],
       "sub": [
-        "Potions:UsePayoff",
-        "Potions:CreatePayoff"
+        "Potions:UsePayoff"
       ],
       "threads": []
     },
@@ -1906,10 +1923,41 @@
         "Brambles"
       ],
       "role": [
-        "Payoff"
+        "Generator"
       ],
       "sub": [
         "Brambles:Ramp"
+      ],
+      "threads": [
+        "Energy",
+        "DelayedEffect"
+      ]
+    },
+    {
+      "name": "Witchcraft",
+      "entry": "WITCHCRAFT",
+      "file": "TheWitch/TheWitchCode/Cards/Witchcraft.cs",
+      "cost": "X",
+      "type": "Skill",
+      "rarity": "Uncommon",
+      "target": "Self",
+      "text": "Create X random Unstable Potions.",
+      "numbers": {},
+      "upgrade": "custom (see code)",
+      "multiplayer": false,
+      "note": "Witchcraft: spend X Energy, create X random Unstable potions.",
+      "tested": false,
+      "artFinal": true,
+      "vfxPass": false,
+      "sfxPass": false,
+      "mechanics": [
+        "Potions"
+      ],
+      "role": [
+        "Generator"
+      ],
+      "sub": [
+        "Potions:Brew"
       ],
       "threads": [
         "SelfExhaust"
@@ -1967,16 +2015,20 @@
       "vfxPass": false,
       "sfxPass": false,
       "mechanics": [
-        "Potions"
+        "Potions",
+        "Brambles"
       ],
       "role": [
-        "Payoff"
+        "Payoff",
+        "Generator"
       ],
       "sub": [
-        "Potions:UsePayoff"
+        "Potions:UsePayoff",
+        "Brambles:Engine"
       ],
       "threads": [
-        "Draw"
+        "Draw",
+        "Drawback"
       ]
     },
     {
@@ -2006,7 +2058,7 @@
         "Payoff"
       ],
       "sub": [
-        "Brambles:Spend"
+        "Brambles:CountPayoff"
       ],
       "threads": [
         "AoE",
@@ -2038,7 +2090,9 @@
       "role": [
         "Generator"
       ],
-      "sub": [],
+      "sub": [
+        "Hex:Apply"
+      ],
       "threads": []
     },
     {
@@ -2071,7 +2125,8 @@
       "sub": [],
       "threads": [
         "Energy",
-        "ExhaustOutlet"
+        "ExhaustOutlet",
+        "SelfStatus"
       ]
     },
     {
@@ -2167,7 +2222,6 @@
         "Hex:Apply"
       ],
       "threads": [
-        "OtherDebuff",
         "SelfExhaust"
       ]
     },
@@ -2245,9 +2299,9 @@
       "numbers": {
         "CrystalBottle": 1
       },
-      "upgrade": "custom (see code)",
+      "upgrade": "CrystalBottle +1",
       "multiplayer": false,
-      "note": "Crystal Bottle: a Power — the next potion you use becomes a Buff that repeats its effect each turn.",
+      "note": "Crystal Bottle: a Power — the next potion (2 upgraded) you use becomes a Buff that repeats its effect each turn.",
       "tested": false,
       "artFinal": true,
       "vfxPass": false,
@@ -2262,7 +2316,8 @@
         "Potions:UsePayoff"
       ],
       "threads": [
-        "TurnEngine"
+        "TurnEngine",
+        "Drawback"
       ]
     },
     {
@@ -2272,16 +2327,17 @@
       "cost": 0,
       "type": "Skill",
       "rarity": "Rare",
-      "target": "Self",
-      "text": "Gain [E] [E]. Draw 2 cards. Gain 3 Hex.",
+      "target": "AnyEnemy",
+      "text": "Gain [E] [E]. Draw 3 cards. Apply 3 Hex. Gain 3 Hex.",
       "numbers": {
         "Hex": 3,
         "Energy": 2,
-        "Cards": 2
+        "Cards": 3,
+        "EnemyHex": 3
       },
       "upgrade": "Energy +1, Cards +1",
       "multiplayer": false,
-      "note": "Cursed Spellbook: a free surge of power with the curse baked in — Energy and cards now, Hex to pay for it.",
+      "note": "Cursed Spellbook: a free surge of power with the curse baked in — Energy, cards and Hex on an enemy now, Hex on yourself to pay for it.",
       "tested": false,
       "artFinal": true,
       "vfxPass": false,
@@ -2299,7 +2355,8 @@
         "Energy",
         "Draw",
         "Drawback",
-        "SelfDebuff"
+        "SelfDebuff",
+        "SelfExhaust"
       ]
     },
     {
@@ -2328,7 +2385,9 @@
       "sub": [
         "Potions:Economy"
       ],
-      "threads": []
+      "threads": [
+        "SelfExhaust"
+      ]
     },
     {
       "name": "Embrace the Wilds",
@@ -2392,7 +2451,10 @@
         "Enabler"
       ],
       "sub": [],
-      "threads": []
+      "threads": [
+        "KeywordGrant",
+        "SelfExhaust"
+      ]
     },
     {
       "name": "Eye of Newt",
@@ -2421,7 +2483,7 @@
         "Generator"
       ],
       "sub": [
-        "Potions:UsePayoff",
+        "Potions:Economy",
         "Potions:Brew"
       ],
       "threads": [
@@ -2459,7 +2521,6 @@
       ],
       "threads": [
         "AoE",
-        "OtherDebuff",
         "MultiHit"
       ]
     },
@@ -2579,8 +2640,13 @@
       "role": [
         "Generator"
       ],
-      "sub": [],
-      "threads": []
+      "sub": [
+        "Familiars:Summon"
+      ],
+      "threads": [
+        "CardGen",
+        "TurnEngine"
+      ]
     },
     {
       "name": "Plaguestorm",
@@ -2604,19 +2670,18 @@
       "vfxPass": false,
       "sfxPass": false,
       "mechanics": [
-        "Hex",
         "Familiars"
       ],
       "role": [
-        "Generator",
         "Payoff"
       ],
       "sub": [
-        "Hex:Apply"
+        "Familiars:TokenPayoff"
       ],
       "threads": [
         "AoE",
-        "MultiHit"
+        "MultiHit",
+        "Snowball"
       ]
     },
     {
@@ -2705,8 +2770,7 @@
         "Potions"
       ],
       "role": [
-        "Generator",
-        "Enabler"
+        "Generator"
       ],
       "sub": [
         "Potions:Brew"
@@ -2740,8 +2804,43 @@
       ],
       "sub": [],
       "threads": [
-        "TurnEngine",
         "CostReduction"
+      ]
+    },
+    {
+      "name": "Ritual Sacrifice",
+      "entry": "RITUAL_SACRIFICE",
+      "file": "TheWitch/TheWitchCode/Cards/RitualSacrifice.cs",
+      "cost": 1,
+      "type": "Skill",
+      "rarity": "Rare",
+      "target": "AnyEnemy",
+      "text": "Sacrifice a random Familiar. If you did, draw 2 cards and apply 6 Hex.",
+      "numbers": {
+        "Hex": 6,
+        "Cards": 2
+      },
+      "upgrade": "Cards +1, Hex +1",
+      "multiplayer": false,
+      "note": "Only gains Block if a Familiar was actually sacrificed.",
+      "tested": false,
+      "artFinal": false,
+      "vfxPass": false,
+      "sfxPass": false,
+      "mechanics": [
+        "Familiars",
+        "Hex"
+      ],
+      "role": [
+        "Payoff",
+        "Generator"
+      ],
+      "sub": [
+        "Familiars:Sacrifice",
+        "Hex:Apply"
+      ],
+      "threads": [
+        "Draw"
       ]
     },
     {
@@ -2764,38 +2863,20 @@
       "artFinal": false,
       "vfxPass": false,
       "sfxPass": false,
-      "mechanics": [],
-      "role": [],
-      "sub": [],
-      "threads": []
-    },
-    {
-      "name": "Witchcraft",
-      "entry": "WITCHCRAFT",
-      "file": "TheWitch/TheWitchCode/Cards/Witchcraft.cs",
-      "cost": "X",
-      "type": "Skill",
-      "rarity": "Rare",
-      "target": "Self",
-      "text": "Create X random Unstable Potions.",
-      "numbers": {},
-      "upgrade": "custom (see code)",
-      "multiplayer": false,
-      "note": "Witchcraft: spend X Energy, create X random Unstable potions.",
-      "tested": false,
-      "artFinal": true,
-      "vfxPass": false,
-      "sfxPass": false,
       "mechanics": [
-        "Potions"
+        "Brambles"
       ],
       "role": [
-        "Generator"
+        "Generator",
+        "Payoff"
       ],
       "sub": [
-        "Potions:Brew"
+        "Brambles:Ramp",
+        "Brambles:CountPayoff"
       ],
       "threads": [
+        "CardGen",
+        "Retain",
         "SelfExhaust"
       ]
     },
@@ -2819,10 +2900,18 @@
       "artFinal": false,
       "vfxPass": false,
       "sfxPass": false,
-      "mechanics": [],
-      "role": [],
+      "mechanics": [
+        "None"
+      ],
+      "role": [
+        "Token"
+      ],
       "sub": [],
-      "threads": []
+      "threads": [
+        "CardGen",
+        "Retain",
+        "SelfExhaust"
+      ]
     },
     {
       "name": "Wicker Consumation",
@@ -2845,10 +2934,17 @@
       "artFinal": false,
       "vfxPass": false,
       "sfxPass": false,
-      "mechanics": [],
-      "role": [],
+      "mechanics": [
+        "None"
+      ],
+      "role": [
+        "Token"
+      ],
       "sub": [],
-      "threads": []
+      "threads": [
+        "Retain",
+        "SelfExhaust"
+      ]
     },
     {
       "name": "Dark Omen",
@@ -2870,18 +2966,14 @@
       "vfxPass": true,
       "sfxPass": true,
       "mechanics": [
-        "Familiars",
-        "Hex"
+        "None"
       ],
       "role": [
         "Token"
       ],
-      "sub": [
-        "Familiars:Token",
-        "Hex:Apply"
-      ],
+      "sub": [],
       "threads": [
-        "OtherDebuff",
+        "AoE",
         "SelfExhaust"
       ]
     },
@@ -2907,17 +2999,15 @@
       "vfxPass": true,
       "sfxPass": true,
       "mechanics": [
-        "Familiars"
+        "None"
       ],
       "role": [
         "Token"
       ],
-      "sub": [
-        "Familiars:Token"
-      ],
+      "sub": [],
       "threads": [
         "MultiHit",
-        "Snowball",
+        "AttacksMatter",
         "SelfExhaust"
       ]
     },
@@ -2943,14 +3033,12 @@
       "vfxPass": true,
       "sfxPass": true,
       "mechanics": [
-        "Familiars"
+        "None"
       ],
       "role": [
         "Token"
       ],
-      "sub": [
-        "Familiars:Token"
-      ],
+      "sub": [],
       "threads": [
         "Snowball",
         "SelfExhaust"
@@ -2975,10 +3063,16 @@
       "artFinal": false,
       "vfxPass": false,
       "sfxPass": false,
-      "mechanics": [],
-      "role": [],
+      "mechanics": [
+        "None"
+      ],
+      "role": [
+        "Token"
+      ],
       "sub": [],
-      "threads": []
+      "threads": [
+        "SelfExhaust"
+      ]
     },
     {
       "name": "Hibernate",
@@ -3001,17 +3095,16 @@
       "vfxPass": true,
       "sfxPass": true,
       "mechanics": [
-        "Familiars"
+        "None"
       ],
       "role": [
         "Token"
       ],
-      "sub": [
-        "Familiars:Token"
-      ],
+      "sub": [],
       "threads": [
         "SelfExhaust",
-        "DelayedEffect"
+        "DelayedEffect",
+        "StatRamp"
       ]
     },
     {
@@ -3032,15 +3125,12 @@
       "vfxPass": true,
       "sfxPass": true,
       "mechanics": [
-        "Familiars"
+        "None"
       ],
       "role": [
-        "Token",
-        "Enabler"
+        "Token"
       ],
-      "sub": [
-        "Familiars:Token"
-      ],
+      "sub": [],
       "threads": [
         "CardGen",
         "SelfExhaust"
@@ -3067,14 +3157,12 @@
       "vfxPass": true,
       "sfxPass": true,
       "mechanics": [
-        "Familiars"
+        "None"
       ],
       "role": [
         "Token"
       ],
-      "sub": [
-        "Familiars:Token"
-      ],
+      "sub": [],
       "threads": [
         "SelfExhaust",
         "Vulnerable"
@@ -3101,15 +3189,12 @@
       "vfxPass": true,
       "sfxPass": true,
       "mechanics": [
-        "Familiars"
+        "None"
       ],
       "role": [
-        "Token",
-        "Enabler"
+        "Token"
       ],
-      "sub": [
-        "Familiars:Token"
-      ],
+      "sub": [],
       "threads": [
         "Energy",
         "SelfExhaust"
@@ -3135,14 +3220,15 @@
       "vfxPass": false,
       "sfxPass": false,
       "mechanics": [
-        "Familiars"
+        "None"
       ],
       "role": [
-        "Token",
-        "Enabler"
+        "Token"
       ],
       "sub": [],
-      "threads": []
+      "threads": [
+        "SelfExhaust"
+      ]
     },
     {
       "name": "Rats",
@@ -3165,14 +3251,12 @@
       "vfxPass": true,
       "sfxPass": true,
       "mechanics": [
-        "Familiars"
+        "None"
       ],
       "role": [
         "Token"
       ],
-      "sub": [
-        "Familiars:Token"
-      ],
+      "sub": [],
       "threads": [
         "Draw",
         "SelfExhaust"
@@ -3199,18 +3283,16 @@
       "vfxPass": true,
       "sfxPass": true,
       "mechanics": [
-        "Familiars"
+        "None"
       ],
       "role": [
-        "Token",
-        "Enabler"
+        "Token"
       ],
-      "sub": [
-        "Familiars:Token"
-      ],
+      "sub": [],
       "threads": [
-        "SelfExhaust",
-        "Recursion"
+        "Recursion",
+        "CostReduction",
+        "SelfExhaust"
       ]
     },
     {
@@ -3231,16 +3313,13 @@
       "vfxPass": true,
       "sfxPass": true,
       "mechanics": [
-        "Familiars"
+        "None"
       ],
       "role": [
         "Token"
       ],
-      "sub": [
-        "Familiars:Token"
-      ],
+      "sub": [],
       "threads": [
-        "Energy",
         "SelfExhaust"
       ]
     },
@@ -3263,10 +3342,17 @@
       "artFinal": false,
       "vfxPass": false,
       "sfxPass": false,
-      "mechanics": [],
-      "role": [],
+      "mechanics": [
+        "None"
+      ],
+      "role": [
+        "Token"
+      ],
       "sub": [],
-      "threads": []
+      "threads": [
+        "OtherDebuff",
+        "SelfExhaust"
+      ]
     },
     {
       "name": "Swarm",
@@ -3289,16 +3375,12 @@
       "vfxPass": true,
       "sfxPass": true,
       "mechanics": [
-        "Familiars"
+        "None"
       ],
       "role": [
-        "Token",
-        "Generator"
+        "Token"
       ],
-      "sub": [
-        "Familiars:Token",
-        "Familiars:TokenGen"
-      ],
+      "sub": [],
       "threads": [
         "CardGen",
         "SelfExhaust"
@@ -3324,18 +3406,14 @@
       "vfxPass": true,
       "sfxPass": true,
       "mechanics": [
-        "Familiars"
+        "None"
       ],
       "role": [
-        "Token",
-        "Enabler"
+        "Token"
       ],
-      "sub": [
-        "Familiars:Token"
-      ],
+      "sub": [],
       "threads": [
         "Draw",
-        "Discard",
         "SelfExhaust"
       ]
     },
@@ -3386,7 +3464,7 @@
         "Potions"
       ],
       "role": [
-        "Enabler"
+        "Payoff"
       ],
       "sub": [
         "Potions:UsePayoff"
@@ -3415,19 +3493,15 @@
       "vfxPass": true,
       "sfxPass": true,
       "mechanics": [
-        "Hex",
         "Potions"
       ],
       "role": [
         "Generator"
       ],
       "sub": [
-        "Potions:Brew",
-        "Hex:Apply"
+        "Potions:Brew"
       ],
-      "threads": [
-        "OtherDebuff"
-      ]
+      "threads": []
     },
     {
       "name": "Wormy",
@@ -3453,11 +3527,12 @@
         "None"
       ],
       "role": [
-        "Standalone"
+        "Token"
       ],
       "sub": [],
       "threads": [
         "HPLoss",
+        "Draw",
         "Retain",
         "SelfExhaust"
       ]

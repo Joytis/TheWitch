@@ -18,6 +18,8 @@
  */
 const fs = require("fs");
 const path = require("path");
+const { renderLocText } = require("./loc-text");                 // same flattener as regen.js
+const { parseCanonicalVars, collectConsts } = require("./card-source");
 
 const HERE = __dirname;                                  // Docs/card-data
 const ROOT = path.resolve(HERE, "..", "..");             // repo root
@@ -46,19 +48,6 @@ const num = (s) => Number(String(s).replace(/m$/, ""));
 const RAR_MAP = { Basic: "Starter" };
 const RAR_ORDER = ["Starter", "Common", "Uncommon", "Rare", "Special", "Ancient", "Token"];
 
-function parseCanonicalVars(src) {
-  const m = src.match(/CanonicalVars\s*=>([\s\S]*?);/);
-  const vars = [];
-  if (!m) return vars;
-  const body = m[1];
-  for (const pm of body.matchAll(/new\s+PowerVar<\s*(\w+)\s*>\s*\(\s*(-?\d+)m?/g))
-    vars.push({ name: stripPower(pm[1]), token: pm[1], value: num(pm[2]) });
-  for (const vm of body.matchAll(/new\s+(\w+)Var\s*\(\s*(-?\d+)m?/g)) {
-    if (vm[1] === "Power") continue;
-    vars.push({ name: vm[1], token: vm[1], value: num(vm[2]) });
-  }
-  return vars;
-}
 function parseUpgrade(src) {
   let body = null;
   const arrow = src.match(/OnUpgrade\s*\(\s*\)\s*=>\s*([^;]+);/);
@@ -73,22 +62,20 @@ function parseUpgrade(src) {
   return parts.length ? parts.join(", ") : "custom";
 }
 function renderText(desc, vars) {
-  if (!desc) return "";
-  const byKey = {}; for (const v of vars) { byKey[v.name] = v.value; if (v.token) byKey[v.token] = v.value; }
-  let t = desc;
-  t = t.replace(/\{(\w+):plural:([^|}]*)\|([^}]*)\}/g, (_, k, a, b) => (byKey[k] === 1 ? a : b));
-  t = t.replace(/\{IfUpgraded:show:[^|}]*\|([^}]*)\}/g, "$1");
-  t = t.replace(/\{(\w+)(?::[^}]*)?\}/g, (whole, k) => (k in byKey ? byKey[k] : whole));
-  t = t.replace(/\[[^\]]*\]/g, "");
-  return t.replace(/\s+/g, " ").trim();
+  const byKey = {};
+  for (const v of vars) { byKey[v.name] = v.value; if (v.token) byKey[v.token] = v.value; }
+  return renderLocText(desc, byKey);
 }
+// numeric constants the vars may reference (card + power classes)
+let CONSTS = null;
+const consts = () => CONSTS ||= collectConsts(GD, path.join(ROOT, "gamedata", "src", "Core", "Models", "Powers"));
 function parseCard(className, loc) {
   const file = path.join(GD, className + ".cs");
   if (!fs.existsSync(file)) return { className, entry: pascalToSnake(className), missing: true };
   const src = fs.readFileSync(file, "utf8");
   const ctor = src.match(/:\s*base\(\s*([^,]+?)\s*,\s*CardType\.(\w+)\s*,\s*CardRarity\.(\w+)\s*,\s*TargetType\.(\w+)\s*\)/);
   const entry = pascalToSnake(className);
-  const vars = parseCanonicalVars(src);
+  const vars = parseCanonicalVars(src, consts());
   const hasX = /HasEnergyCostX\s*=>\s*true/.test(src);
   const rarRaw = ctor ? ctor[3] : "?";
   return {

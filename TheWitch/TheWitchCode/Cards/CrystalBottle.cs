@@ -7,13 +7,10 @@ using TheWitch.TheWitchCode.Powers;
 
 namespace TheWitch.TheWitchCode.Cards;
 
-/// <summary>Crystal Bottle: a Power — the next potion you use becomes a Buff that repeats its effect each turn.</summary>
+/// <summary>Crystal Bottle: a Power — the next potion (2 upgraded) you use becomes a Buff that repeats its effect each turn.</summary>
 public sealed class CrystalBottle : WitchCard
 {
     public override Artists.Artist? ArtBy => Artists.Artist.Vuwa;
-
-
-    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Ethereal];
 
     // Surfaces the power tooltip, which carries the "Healing Potions cannot be bottled" note.
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [
@@ -35,5 +32,5 @@ public sealed class CrystalBottle : WitchCard
         await PowerCmd.Apply<CrystalBottlePower>(choiceContext, Owner.Creature, DynamicVars["CrystalBottlePower"].BaseValue, Owner.Creature, this);
     }
 
-    protected override void OnUpgrade() => RemoveKeyword(CardKeyword.Ethereal);
+    protected override void OnUpgrade() => DynamicVars["CrystalBottlePower"].UpgradeValueBy(1m);
 }

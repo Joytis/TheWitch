@@ -14,14 +14,14 @@ public sealed class WickedBrew : OrientationBrewCard
     // This list IS the card's draft pool. Weight defaults to the potion's rarity (Common 4 / Uncommon 2 /
     // Rare 1, see OrientationBrewCard.Brew); pass a number to override, e.g. Brew<FirePotion>(6).
     protected override IEnumerable<WeightedPotion> LootTable => [
-        Brew<FirePotion>(4),
-        Brew<ExplosiveAmpoule>(4),
+        Brew<CursedBottle>(6),
+        Brew<Fertilizer>(6),
+        Brew<FirePotion>(3),
+        Brew<ExplosiveAmpoule>(3),
         Brew<FlexPotion>(3),
         Brew<VulnerablePotion>(2),
         Brew<StrengthPotion>(2),
-        Brew<Fertilizer>(2),
         Brew<AttackPotion>(2),
-        Brew<CursedBottle>(2),
         Brew<PowderedDemise>(1),
         Brew<BlessingOfTheForge>(1),
     ];

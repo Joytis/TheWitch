@@ -21,7 +21,7 @@ public sealed class RitualSacrifice : WitchCard
     ];
 
     public RitualSacrifice()
-        : base(1, CardType.Skill, CardRarity.Uncommon, TargetType.AnyEnemy)
+        : base(1, CardType.Skill, CardRarity.Rare, TargetType.AnyEnemy)
     {
     }
 

@@ -24,7 +24,7 @@ Worklist = every card that is **(a)** newly added (empty `mechanics`/`role`), or
 
 `mechanics[]` — which Wicken pillar(s) the card touches:
 - `Potions` — creates, uses, upgrades, copies, or scales off potions/slots.
-- `Familiars` — summons familiars, is a familiar token, or scales off/tutors/sacrifices familiars.
+- `Familiars` — summons familiars, or scales off/tutors/sacrifices familiars. Familiar token cards are NOT Familiars (see the Token rule below).
 - `Brambles` — gains, doubles, spends, or scales off Brambles.
 - `Hex` — Hex-specific: applies Hex (to enemies or self) or pays off Hex/debuffs as the card's point (a minor rider on a pillar card does not earn the tag). Generic Weak/Vulnerable/Vigor cards with no Hex interaction are `None`.
 - `None` — no pillar interaction.
@@ -34,6 +34,8 @@ Worklist = every card that is **(a)** newly added (empty `mechanics`/`role`), or
 - `Payoff` — scales off / consumes it (damage per potion, detonate Brambles, sacrifice a familiar).
 - `Enabler` — synergy glue: tutor, discount, copy, upgrade, slots, draw that feeds the mechanic.
 - `Token` — a generated payload card (familiar tokens, Rake, Wormy).
+
+**Generated payload cards (Token and Special rarity, e.g. familiar tokens, Wicker Bones) carry no pillar tags:** `mechanics: ["None"]`, `role: ["Token"]`, `sub: []`. They are produced by archetype cards, so tagging them with the pillar would double-count it in every pillar total. Describe what the token does with `threads[]` only.
 - `Standalone` — generic stats, no pillar interaction (pairs with mechanics `None`).
 
 Multi-tagging is normal (e.g. Extract Essence = Potions + Generator; Unstable Reaction = Potions + Payoff). Keep judgments consistent with existing entries — grep `cards.json` for a similar card before inventing a new combination.

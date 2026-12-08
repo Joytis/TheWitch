@@ -20,8 +20,12 @@
       "artFinal": false,
       "vfxPass": false,
       "sfxPass": false,
-      "mechanics": [],
-      "role": [],
+      "mechanics": [
+        "None"
+      ],
+      "role": [
+        "Standalone"
+      ],
       "sub": [],
       "threads": []
     },
@@ -44,8 +48,12 @@
       "artFinal": false,
       "vfxPass": false,
       "sfxPass": false,
-      "mechanics": [],
-      "role": [],
+      "mechanics": [
+        "None"
+      ],
+      "role": [
+        "Standalone"
+      ],
       "sub": [],
       "threads": []
     },
@@ -68,10 +76,16 @@
       "artFinal": false,
       "vfxPass": false,
       "sfxPass": false,
-      "mechanics": [],
-      "role": [],
+      "mechanics": [
+        "None"
+      ],
+      "role": [
+        "Standalone"
+      ],
       "sub": [],
-      "threads": []
+      "threads": [
+        "Draw"
+      ]
     },
     {
       "name": "Strike",
@@ -92,8 +106,12 @@
       "artFinal": false,
       "vfxPass": false,
       "sfxPass": false,
-      "mechanics": [],
-      "role": [],
+      "mechanics": [
+        "None"
+      ],
+      "role": [
+        "Standalone"
+      ],
       "sub": [],
       "threads": []
     },
@@ -121,10 +139,12 @@
         "Foretell"
       ],
       "role": [
-        "Standalone"
+        "Generator"
       ],
       "sub": [],
-      "threads": []
+      "threads": [
+        "DelayedEffect"
+      ]
     },
     {
       "name": "Stub Attack (Common)",
@@ -180,7 +200,9 @@
         "Standalone"
       ],
       "sub": [],
-      "threads": []
+      "threads": [
+        "StatRamp"
+      ]
     },
     {
       "name": "Stub Skill (Common)",
@@ -264,7 +286,9 @@
         "Standalone"
       ],
       "sub": [],
-      "threads": []
+      "threads": [
+        "StatRamp"
+      ]
     },
     {
       "name": "Stub Skill (Uncommon)",
@@ -348,7 +372,9 @@
         "Standalone"
       ],
       "sub": [],
-      "threads": []
+      "threads": [
+        "StatRamp"
+      ]
     },
     {
       "name": "Stub Skill (Rare)",

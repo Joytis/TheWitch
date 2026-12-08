@@ -18,8 +18,8 @@ public sealed class RefusePile : WitchCard
     ];
 
     protected override IEnumerable<DynamicVar> CanonicalVars => [
-        new BlockVar(11m, ValueProp.Move),
-        new CardsVar(2)
+        new BlockVar(12m, ValueProp.Move),
+        new CardsVar(1)
     ];
 
     public RefusePile()
