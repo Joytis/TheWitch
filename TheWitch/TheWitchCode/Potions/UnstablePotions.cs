@@ -1,4 +1,5 @@
-using System.Runtime.CompilerServices;
+using BaseLib.Patches.Saves;
+using BaseLib.Utils;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.HoverTips;
@@ -19,11 +20,19 @@ namespace TheWitch.TheWitchCode.Potions;
 /// </code>
 /// Tooltip + belt vfx ride on the mark via Harmony patches (see UnstablePotionPatches);
 /// the combat-end explosion is driven by <see cref="UnstablePotionSweeperModel" />.
+/// <para>
+/// The mark travels with the potion however another mod copies it: a <see cref="PotionModel.MutableClone" />
+/// copies it (<see cref="SpireField{TKey,TVal}.CopyOnClone" />), and a serialize/deserialize round trip keeps it
+/// (<see cref="RegisterSaves" />: run save + net serialization). A potion rebuilt from its CANONICAL model
+/// (<c>ModelDb...ToMutable()</c>) is a brand-new potion and starts stable.
+/// </para>
 /// </summary>
 public static class UnstablePotions
 {
-    /// <summary>Marked mutable potion instances. Weak so discarded/used potions don't leak.</summary>
-    private static readonly ConditionalWeakTable<PotionModel, object> _marks = [];
+    private const string SaveId = "thewitch_unstable";
+
+    /// <summary>Per-instance mark (a weak table under the hood: discarded/used potions don't leak).</summary>
+    private static readonly SpireField<PotionModel, bool> _marks = new SpireField<PotionModel, bool>(() => false).CopyOnClone();
 
     public static HoverTip UnstableHoverTip => new(
         new LocString("static_hover_tips", "THEWITCH-UNSTABLE.title"),
@@ -32,18 +41,40 @@ public static class UnstablePotions
     public static void Mark(PotionModel potion)
     {
         potion.AssertMutable();
-        _marks.GetValue(potion, _ => new object());
+        _marks.Set(potion, true);
         Patches.UnstablePotionPatches.RefreshBeltNode(potion);
         NUnstablePotionFtue.TryShow(potion);
     }
 
     public static void Unmark(PotionModel potion)
     {
-        _marks.Remove(potion);
+        _marks.Set(potion, false);
         Patches.UnstablePotionPatches.RefreshBeltNode(potion);
     }
 
-    public static bool IsUnstable(PotionModel potion) => _marks.TryGetValue(potion, out _);
+    public static bool IsUnstable(PotionModel potion) => _marks.Get(potion);
+
+    /// <summary>
+    /// Saves the mark with the potion (run save + net serialization), for any potion, base-game included.
+    /// Stored as a string present only on marked potions, so stable potions add nothing to the save.
+    /// Loading sets the mark quietly (no FTUE, no belt refresh): the belt node syncs its vfx when it loads.
+    /// Called once from the mod initializer.
+    /// </summary>
+    internal static void RegisterSaves()
+    {
+        ExtendedSaveTypes.RegisterSavedValue<PotionModel, string>(
+            SaveId,
+            potion => potion.IsMutable && IsUnstable(potion) ? "1" : null,
+            (potion, value) =>
+            {
+                if (value != null && potion.IsMutable)
+                {
+                    _marks.Set(potion, true);
+                }
+            },
+            (value, writer) => writer.WriteString(value),
+            reader => reader.ReadString());
+    }
 }
 
 /// <summary>

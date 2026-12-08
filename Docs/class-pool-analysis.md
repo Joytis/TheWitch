@@ -7,9 +7,10 @@ shape. The point is not the raw counts — it's the **patterns** that separate a
 
 ## Where the data lives
 
-- **Interactive view:** [card-designs.html](card-designs.html) — tabs for Witch and all five
-  base classes (Silent / Necrobinder / Ironclad / Defect / Regent), each with filter chips and a
-  live Mechanic × Role matrix.
+- **Interactive view:** [card-designs.html](card-designs.html) (served at `http://localhost:7820`)
+  — Witch / Augur and all five base classes (Silent / Necrobinder / Ironclad / Defect / Regent). Its
+  **Pool** view has the Mechanic × Role and Rarity × Type matrices, sub-archetypes, the cost curve
+  and a threads-vs-every-class table; every cell links to the matching cards.
 - **Data:** `Docs/card-data/{silent,necrobinder,ironclad,defect,regent}.json` (base-game,
   read-only) and `cards.json` (Witch). Each card carries `mechanics[]` and `role[]` tags.
 - **Regen:** `node Docs/card-data/gen-basegame.js [class]` rebuilds the base-game files from the

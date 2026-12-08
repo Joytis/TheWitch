@@ -1,6 +1,6 @@
 using System.Reflection;
 using System.Reflection.Emit;
-using System.Runtime.CompilerServices;
+using BaseLib.Utils;
 using Godot;
 using HarmonyLib;
 using MegaCrit.Sts2.addons.mega_text;
@@ -36,8 +36,11 @@ namespace TheWitch.TheWitchCode.Patches;
 /// the portrait or text nodes, the face is forced back. The targets are discovered from the game's IL, so a
 /// writer added by a game update (or one that exists on only one game branch) is covered without touching this
 /// file.</item>
-/// <item><b>Clones</b> (<see cref="MushroomedClonePatch" />) — the game shows <c>MutableClone()</c>s of a card in
-/// the inspect screen, upgrade previews and card hover tips; a clone inherits its source's disguise.</item>
+/// <item><b>Clones</b> (<see cref="SpireField{TKey,TVal}.CopyOnClone" />) — the game shows <c>MutableClone()</c>s
+/// of a card in the inspect screen, upgrade previews and card hover tips, and "copy this card" effects (base game
+/// or other mods) clone it too; a clone inherits its source's disguise. BaseLib copies the field in a postfix on
+/// <c>AbstractModel.MutableClone</c>; the game's Harmony (2.4, MonoMod.Core) disables inlining of patched
+/// methods, so the postfix runs for every caller.</item>
 /// </list>
 ///
 /// Card cost-0 is handled separately by the potion via <c>CardModel.SetToFreeThisCombat()</c>; this file only
@@ -47,12 +50,24 @@ public static class MushroomedCards
 {
     public sealed record Gibberish(string Title, string Description);
 
-    private static readonly ConditionalWeakTable<CardModel, Gibberish> Store = new();
+    /// <summary>A card's disguise, stamped with the combat it belongs to (see <see cref="_epoch" />).</summary>
+    private sealed record Disguise(Gibberish Gibberish, int Epoch);
 
-    private static readonly AccessTools.FieldRef<CardModel, DynamicVarSet?> DynamicVarsField =
-        AccessTools.FieldRefAccess<CardModel, DynamicVarSet?>("_dynamicVars");
+    /// <summary>
+    /// The disguise, as a field on the card. A SpireField can't be enumerated or cleared, so "for the rest of combat"
+    /// is enforced by the epoch stamp instead: a mark from an earlier combat (on a clone that outlived it) reads as
+    /// no mark.
+    /// </summary>
+    private static readonly SpireField<CardModel, Disguise?> Store = new SpireField<CardModel, Disguise?>(() => null).CopyOnClone();
 
-    /// <summary>False whenever <see cref="Store" /> is empty — keeps the clone hook free outside a mushroomed combat.</summary>
+    /// <summary>Bumped at every combat set-up and end, which expires every mark made before.</summary>
+    private static int _epoch;
+
+    /// <summary>
+    /// False until a card is marked in the current epoch. Every card render asks <see cref="TryGet" />, and a
+    /// SpireField read registers the card in BaseLib's clone tables, so outside a mushroomed combat the field is
+    /// never touched.
+    /// </summary>
     private static volatile bool _any;
 
     private static readonly string[] Syllables =
@@ -72,11 +87,11 @@ public static class MushroomedCards
     /// <summary>Tag <paramref name="card" /> as mushroomed, generating + storing its gibberish text once.</summary>
     public static void Mark(CardModel card, Rng rng)
     {
-        if (Store.TryGetValue(card, out _))
+        if (TryGet(card, out _))
         {
             return;
         }
-        Store.Add(card, Generate(rng));
+        Store.Set(card, new Disguise(Generate(rng), _epoch));
         _any = true;
         RefreshView(card);
     }
@@ -84,38 +99,27 @@ public static class MushroomedCards
     /// <summary>Remove the disguise from <paramref name="card" /> (it was marked but never ended up mushroomed).</summary>
     public static void Unmark(CardModel card)
     {
-        if (Store.Remove(card))
+        if (TryGet(card, out _))
         {
+            Store.Set(card, null);
             RefreshView(card);
         }
     }
 
-    public static bool TryGet(CardModel card, out Gibberish gibberish) => Store.TryGetValue(card, out gibberish!);
-
-    /// <summary>
-    /// Called on a fresh clone BEFORE <c>CardModel.DeepCloneFields</c> runs: at that point the clone is still a
-    /// memberwise copy, so it shares its source's <see cref="DynamicVarSet" /> reference — the only way to tell
-    /// which card it was cloned from. If that source is mushroomed, the clone becomes mushroomed too.
-    /// </summary>
-    internal static void InheritFromCloneSource(CardModel clone)
+    public static bool TryGet(CardModel card, out Gibberish gibberish)
     {
-        if (!_any || DynamicVarsField(clone) is not { } vars)
+        if (_any && Store.Get(card) is { } mark && mark.Epoch == _epoch)
         {
-            return;
+            gibberish = mark.Gibberish;
+            return true;
         }
-        foreach ((CardModel card, Gibberish gibberish) in Store)
-        {
-            if (!ReferenceEquals(card, clone) && ReferenceEquals(DynamicVarsField(card), vars))
-            {
-                Store.AddOrUpdate(clone, gibberish);
-                return;
-            }
-        }
+        gibberish = null!;
+        return false;
     }
 
     private static void Clear()
     {
-        Store.Clear();
+        _epoch++;
         _any = false;
     }
 
@@ -143,7 +147,7 @@ public static class MushroomedCards
     /// comes from the model itself and does not depend on any Harmony patch being applied or honoured.
     /// </summary>
     public static string PortraitPathFor(CardModel card, string realPath) =>
-        Store.TryGetValue(card, out _) ? MysteryPortraitPath : realPath;
+        TryGet(card, out _) ? MysteryPortraitPath : realPath;
 
     private static Gibberish Generate(Rng rng)
     {
@@ -417,17 +421,4 @@ internal static class MushroomedCardViewPatch
             description.SetTextAutoSize(text);
         }
     }
-}
-
-/// <summary>
-/// Makes a clone of a mushroomed card mushroomed. <c>AbstractModel.MutableClone()</c> is only a few instructions
-/// long (inlinable, so not a dependable patch target); <c>CardModel.DeepCloneFields</c> is the large method it
-/// calls on the clone, and a prefix there still sees the clone's memberwise-copied fields — see
-/// <see cref="MushroomedCards.InheritFromCloneSource" />. Without this the inspect screen, the upgrade preview and
-/// "copy this card" effects showed the real card.
-/// </summary>
-[HarmonyPatch(typeof(CardModel), "DeepCloneFields")]
-internal static class MushroomedClonePatch
-{
-    private static void Prefix(CardModel __instance) => MushroomedCards.InheritFromCloneSource(__instance);
 }

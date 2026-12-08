@@ -3,6 +3,7 @@ using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
+using TheWitch.TheWitchCode.Extensions;
 using TheWitch.TheWitchCode.Powers;
 
 namespace TheWitch.TheWitchCode.Cards;
@@ -16,8 +17,8 @@ public sealed class WildGrowth : WitchCard
 
     protected override IEnumerable<DynamicVar> CanonicalVars => [
         new PowerVar<WildGrowthPower>(2m),
-        new EnergyVar(1),
-        new PowerVar<BramblesPower>(6m),
+        new EnergyVar(2),
+        new PowerVar<BramblesPower>(5m),
     ];
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [
@@ -37,5 +38,5 @@ public sealed class WildGrowth : WitchCard
             choiceContext, Owner.Creature, DynamicVars["WildGrowthPower"].BaseValue, Owner.Creature, this);
     }
 
-    protected override void OnUpgrade() => DynamicVars["WildGrowthPower"].UpgradeValueBy(1m);
+    protected override void OnUpgrade() => DynamicVars.Brambles().UpgradeValueBy(2m);
 }

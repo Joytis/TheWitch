@@ -1,5 +1,7 @@
+using System.Linq;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Entities.Potions;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
@@ -8,28 +10,26 @@ using MegaCrit.Sts2.Core.ValueProps;
 using TheWitch.TheWitchCode.Character;
 using TheWitch.TheWitchCode.Potions;
 using TheWitch.TheWitchCode.Potions.Brewing;
-using TheWitch.TheWitchCode.Powers;
 using TheWitch.TheWitchCode.Extensions;
 
 namespace TheWitch.TheWitchCode.Cards;
 
 /// <summary>
-/// Rip Soul: the Ancient (transcended) form of Extract Essence — tear the soul out of an enemy: heavy damage,
-/// Hex, and one random Unstable potion (any non-healing potion the Witch can roll, any rarity). Granted by the
-/// Archaic Tooth transcendence map (see <see cref="Patches.AncientTranscendencePatch" />).
+/// Rip Soul: the Ancient (transcended) form of Extract Essence — tear the soul out of an enemy: heavy damage, then
+/// choose 1 of <see cref="PotionCatalog.DraftChoices" /> random Rare potions (any the Witch can roll, healing
+/// excluded) to create as Unstable. Granted by the Archaic Tooth transcendence map
+/// (see <see cref="Patches.AncientTranscendencePatch" />).
 /// </summary>
 public sealed class RipSoul : WitchCard
 {
     public override Artists.Artist? ArtBy => Artists.Artist.Joytis;
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [
-        HoverTipFactory.FromPower<HexPower>(),
         UnstablePotions.UnstableHoverTip,
     ];
 
     protected override IEnumerable<DynamicVar> CanonicalVars => [
-        new DamageVar(10m, ValueProp.Move),
-        new PowerVar<HexPower>(2m),
+        new DamageVar(11m, ValueProp.Move),
     ];
 
     public RipSoul()
@@ -47,18 +47,15 @@ public sealed class RipSoul : WitchCard
             .WithHitVfxNode(WitchFx.RipSoulImpactNode)
             .Execute(choiceContext);
 
-        // Color(0.505, 1.196, 1.353)
-
-        await PowerCmd.Apply<HexPower>(choiceContext, cardPlay.Target, DynamicVars.Hex().BaseValue, Owner.Creature, this);
-
-        // Any non-healing potion the Witch can roll (Query defaults: randomizable pool, healing excluded).
-        PotionModel? created = PotionCatalog.Random(
-            PotionCatalog.Query(), Owner.RunState.Rng.CombatPotionGeneration);
+        // Uniform draft over every Rare the Witch can roll in combat (Query defaults: randomizable, no healing).
+        PotionModel? created = await PotionCatalog.Draft(
+            PotionCatalog.Query(rarity: PotionRarity.Rare).Select(p => new WeightedPotion(p, 1)),
+            choiceContext, Owner, Owner.RunState.Rng.CombatPotionGeneration);
         if (created != null)
         {
             await Witch.ProducePotion(created, Owner, Witch.PotionMode.Unstable);
         }
     }
 
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(5m);
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(7m);
 }

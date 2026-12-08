@@ -42,5 +42,5 @@ public sealed class CreepingVines : WitchCard
         }
     }
 
-    protected override void OnUpgrade() => DynamicVars.Brambles().UpgradeValueBy(1m);
+    protected override void OnUpgrade() => DynamicVars.Brambles().UpgradeValueBy(2m);
 }

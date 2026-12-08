@@ -9,7 +9,7 @@ using TheWitch.TheWitchCode.Powers;
 namespace TheWitch.TheWitchCode.Cards;
 
 /// <summary>
-/// Rat familiar token: flood the piles — Rats shuffled into BOTH the draw and discard piles
+/// Rat familiar token: flood the piles — Rats added to the draw pile, the hand AND the discard pile
 /// (Refuse Pile pattern) — and crown the Queen of the Rats: every Rats card deals more damage (<see cref="QueenOfTheRatsPower" />).
 /// </summary>
 public sealed class Swarm : WitchFamiliarCard
@@ -20,7 +20,7 @@ public sealed class Swarm : WitchFamiliarCard
     ];
 
     protected override IEnumerable<DynamicVar> CanonicalVars => [
-        new CardsVar(2),
+        new CardsVar(1),
         new PowerVar<QueenOfTheRatsPower>(1m),
     ];
 
@@ -36,16 +36,18 @@ public sealed class Swarm : WitchFamiliarCard
         await CreatureCmd.TriggerAnim(Owner.Creature, "Cast", Owner.Character.CastAnimDelay);
 
         int perPile = DynamicVars.Cards.IntValue;
-        var drawRats = FamiliarCardRegistry.CreateFamiliarCards<Rats>(Owner, perPile, CombatState, false);
+        var drawRats = FamiliarCardRegistry.CreateFamiliarCards<Rats>(Owner, perPile, CombatState, IsUpgraded);
         var generatedDraw = await CardPileCmd.AddGeneratedCardsToCombat(drawRats, PileType.Draw, Owner, CardPilePosition.Random);
         CardCmd.PreviewCardPileAdd(generatedDraw);
 
-        var discardRats = FamiliarCardRegistry.CreateFamiliarCards<Rats>(Owner, perPile, CombatState, false);
+        var handRats = FamiliarCardRegistry.CreateFamiliarCards<Rats>(Owner, perPile, CombatState, IsUpgraded);
+        var generatedHand = await CardPileCmd.AddGeneratedCardsToCombat(handRats, PileType.Hand, Owner);
+        CardCmd.PreviewCardPileAdd(generatedHand);
+
+        var discardRats = FamiliarCardRegistry.CreateFamiliarCards<Rats>(Owner, perPile, CombatState, IsUpgraded);
         var generatedDiscard = await CardPileCmd.AddGeneratedCardsToCombat(discardRats, PileType.Discard, Owner);
         CardCmd.PreviewCardPileAdd(generatedDiscard);
 
         await PowerCmd.Apply<QueenOfTheRatsPower>(choiceContext, Owner.Creature, DynamicVars["QueenOfTheRatsPower"].BaseValue, Owner.Creature, this);
     }
-
-    protected override void OnUpgrade() => DynamicVars.Cards.UpgradeValueBy(1);
 }

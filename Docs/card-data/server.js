@@ -4,13 +4,17 @@
 // (default "witch" for back-compat); GET routes take it as ?character= / ?c=.
 // Also serves the art tracker in EDIT MODE: /pages/art-tracker.html (+ the repo files it loads) and
 // /api/edit (the page's probe) + /api/asset (non-card assets); cards reuse /api/brief + /api/artfinal.
+// Read-only helpers for the card page: /loc.json?c= (raw eng card loc, for base + upgraded renders) and
+// /api/info (repo root, for vscode:// source links), /baseart/<class>/<ENTRY>.png (base-game portraits
+// from the local gamedata/ decompile). Frame renderer comes from /pages/frame-preview/.
 //   node server.js   ->  http://localhost:7820   (art tracker: http://localhost:7820/pages/art-tracker.html)
+//   PORT=7831 node server.js   runs a second copy without touching the one on 7820
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 
-const PORT = 7820;
+const PORT = Number(process.env.PORT) || 7820;
 const HERE = __dirname; // Docs/card-data
 const ROOT = path.resolve(HERE, "..", ".."); // repo root
 const DOCS_DIR = path.join(HERE, ".."); // Docs/
@@ -223,6 +227,17 @@ const server = http.createServer((req, res) => {
     });
     return;
   }
+  // --- raw English card localization (the page renders base + upgraded card text from it) ----
+  if (req.method === "GET" && req.url.startsWith("/loc.json")) {
+    try {
+      const ch = charFromUrl(req.url);
+      return send(res, 200, fs.readFileSync(path.join(ROOT, ch.loc)), "application/json; charset=utf-8");
+    } catch { return send(res, 200, "{}", "application/json"); }
+  }
+  // --- repo root (the page builds vscode:// links to card sources from it) ------------------
+  if (req.method === "GET" && req.url === "/api/info") {
+    return send(res, 200, JSON.stringify({ root: ROOT.replace(/\\/g, "/") }), "application/json");
+  }
   if (req.method === "GET" && req.url.startsWith("/briefs.json")) {
     try { return send(res, 200, JSON.stringify(readBriefs(charFromUrl(req.url))), "application/json; charset=utf-8"); }
     catch { return send(res, 200, JSON.stringify({ briefs: {} }), "application/json"); }
@@ -241,6 +256,18 @@ const server = http.createServer((req, res) => {
       res.end(fs.readFileSync(file));
     } catch { send(res, 404, "no image", "text/plain"); }
     return;
+  }
+
+  // --- base-game card art (local decompile, read-only): /baseart/<class>/<ENTRY>.png ------------------
+  // gamedata/images/packed/card_portraits/<class>/<entry>.png, else its beta/ variant; 404 when absent
+  // (gamedata/ is local-only, so a fresh clone just shows "no art").
+  if (req.method === "GET" && req.url.startsWith("/baseart/")) {
+    const m = req.url.split("?")[0].match(/^\/baseart\/(silent|necrobinder|ironclad|defect|regent)\/(\w+)\.png$/i);
+    if (!m) return send(res, 404, "Not found", "text/plain");
+    const dir = path.join(ROOT, "gamedata", "images", "packed", "card_portraits", m[1].toLowerCase());
+    const file = [path.join(dir, m[2].toLowerCase() + ".png"), path.join(dir, "beta", m[2].toLowerCase() + ".png")].find((f) => fs.existsSync(f));
+    if (!file) return send(res, 404, "no image", "text/plain");
+    return send(res, 200, fs.readFileSync(file), "image/png");
   }
 
   // --- data with live art state: /cards.json (witch), /augur.json, ... (characters.js dataFile)

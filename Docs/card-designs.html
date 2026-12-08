@@ -4,79 +4,230 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Card Designs</title>
+<!--
+  Card Designs — served by Docs/card-data/server.js (http://localhost:7820). Three views over each
+  character's Docs/card-data/*.json:
+    Cards  faceted browser (table / rendered-frame gallery) + detail drawer (Tested / VFX / SFX toggles,
+           console command, art assignment, base + upgraded render). Base-game classes show their real
+           portraits from the local gamedata/ decompile.
+    Pool   pool makeup: rarity x type, mechanic x role, sub-archetypes, cost curve, threads vs every class
+  State lives in the URL hash, so any view/filter/card is linkable and survives a reload.
+-->
 <style>
-  /* Witch-house palette — keep in sync with pages/analytics.html */
+  /* Witch-house palette — keep in sync with pages/art-tracker.html / pages/analytics.html */
   :root{
-    --bg:#2e2226; --panel:#382a2c; --panel2:#41302f; --line:#4d3b3a;
-    --ink:#e8dcc8; --muted:#9b8577; --gold:#e6c15c; --accent:#b8d48f;
-    --ok:#b8d48f; --no:#6d5a55;
-    --starter:#a08a7d; --common:#cf9a8f; --uncommon:#b8d48f; --rare:#e6c15c; --special:#c99ad6; --ancient:#e0734a; --token:#8a7f74;
+    --bg:#2e2226; --panel:#382a2c; --panel2:#41302f; --line:#4d3b3a; --deep:#2a1f22;
+    --ink:#e8dcc8; --muted:#9b8577; --gold:#e6c15c; --accent:#b8d48f; --warn:#f0a37c; --bad:#ff9b9b;
+    --starter:#a08a7d; --common:#cf9a8f; --uncommon:#b8d48f; --rare:#e6c15c; --special:#c99ad6; --ancient:#e0734a; --token:#8a7f74; --status:#8f9aa6;
+    --hdr:56px;
   }
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
-  header{padding:18px 22px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5}
-  h1{margin:0 0 4px;font-size:20px;color:var(--gold);letter-spacing:.5px}
-  .sub{color:var(--muted);font-size:12px}
-  .tabs{display:flex;gap:6px;margin-bottom:12px}
-  .tab{background:var(--panel2);border:1px solid var(--line);color:var(--muted);padding:7px 16px;border-radius:8px 8px 0 0;cursor:pointer;font-size:13px;font-weight:600;user-select:none}
-  .tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
-  .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
-  input[type=search]{background:var(--panel2);border:1px solid var(--line);color:var(--ink);padding:7px 10px;border-radius:6px;min-width:220px;font-size:13px}
-  .chip{background:var(--panel2);border:1px solid var(--line);color:var(--muted);padding:6px 11px;border-radius:14px;cursor:pointer;font-size:12px;user-select:none}
-  .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
-  .prog{margin-left:auto;color:var(--muted);font-size:12px;text-align:right}
-  .bar{width:160px;height:7px;background:var(--panel2);border-radius:4px;overflow:hidden;margin-top:4px}
-  .bar > i{display:block;height:100%;background:var(--ok);width:0}
-  main{padding:14px 22px 60px}
-  table{width:100%;border-collapse:collapse}
-  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-  th{position:sticky;top:152px;background:var(--panel);color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.6px;z-index:3;cursor:pointer}
-  tbody tr:hover{background:var(--panel2)}
-  .namecell{max-width:100px}
-  .name{font-weight:600}
-  .entry{color:var(--muted);font:11px/1.4 ui-monospace,Consolas,monospace}
-  .meta{color:var(--muted);font-size:12px;white-space:nowrap}
-  .rar{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;font-weight:600}
-  .text{max-width:340px}
-  .nums{font:11px/1.5 ui-monospace,Consolas,monospace;color:var(--gold)}
-  .up{font-size:12px;color:var(--muted)}
-  .copy{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:5px 9px;cursor:pointer;font:11px ui-monospace,Consolas,monospace;white-space:nowrap}
-  .copy:hover{border-color:var(--accent)}
-  .copy.done{border-color:var(--ok);color:var(--ok)}
-  .chip.btn{cursor:pointer}
-  .thumb{width:54px}
-  .thumb img{width:48px;height:auto;border-radius:4px;border:1px solid var(--line);background:#241a1d;display:block;cursor:zoom-in}
-  .thumb img.noart{opacity:.35;filter:grayscale(.6)}
-  .artcell{white-space:nowrap}
+  [hidden]{display:none!important}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,sans-serif;overflow:hidden}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  button{font:inherit;color:inherit}
+  code,.mono{font-family:ui-monospace,Consolas,monospace;font-size:12px}
+  code{background:var(--deep);padding:1px 5px;border-radius:4px}
+  kbd{font:11px ui-monospace,Consolas,monospace;background:var(--deep);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;color:var(--muted)}
+
+  /* ---- top bar ---- */
+  header.top{height:var(--hdr);display:flex;align-items:center;gap:14px;padding:0 18px;background:var(--panel);border-bottom:1px solid var(--line);white-space:nowrap}
+  header.top h1{margin:0;font-size:18px;color:var(--gold);letter-spacing:.3px}
+  .seg{display:inline-flex;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:3px;gap:2px}
+  .seg button{background:none;border:none;color:var(--muted);padding:4px 12px;border-radius:7px;cursor:pointer;font-weight:600;font-size:13px}
+  .seg button:hover{color:var(--ink)}
+  .seg button.on{background:var(--gold);color:#3a2a10}
+  .seg .sep{width:1px;background:var(--line);margin:3px 4px}
+  .seg .lab{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);align-self:center;padding:0 4px 0 2px}
+  .seg.ref button.on{background:var(--line);color:var(--ink)}
+  .views button.on{background:var(--ink);color:#2a1f22}
+  header.top nav{margin-left:auto;display:flex;gap:14px;font-size:13px;align-items:center}
+  .gen{color:var(--muted);font-size:11px}
+
+  /* ---- layout ---- */
+  .app{display:grid;grid-template-columns:250px 1fr;height:calc(100% - var(--hdr))}
+  .app.nofacets{grid-template-columns:1fr}
+  aside.facets{overflow:auto;border-right:1px solid var(--line);padding:12px 12px 40px;background:#2b2023}
+  main{overflow:auto;position:relative}
+  .offline{background:#5b2330;color:#ffd9df;padding:8px 18px;font-size:12px}
+
+  /* ---- facets ---- */
+  .search{position:relative;margin-bottom:10px}
+  .search input{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--ink);padding:7px 30px 7px 10px;border-radius:7px;font:inherit;font-size:13px}
+  .search input:focus{outline:none;border-color:var(--gold)}
+  .search kbd{position:absolute;right:8px;top:8px}
+  .fhead{display:flex;justify-content:space-between;align-items:center;margin:2px 0 8px;font-size:12px;color:var(--muted)}
+  .linkbtn{background:none;border:none;color:var(--accent);cursor:pointer;font-size:12px;padding:0}
+  .linkbtn:hover{text-decoration:underline}
+  .facet{border-top:1px solid var(--line);padding:8px 0 6px}
+  .facet > .ft{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:11px;text-transform:uppercase;letter-spacing:.9px;color:var(--muted);font-weight:600;user-select:none}
+  .facet > .ft::before{content:"▸";transition:transform .12s;font-size:10px}
+  .facet.open > .ft::before{transform:rotate(90deg)}
+  .facet > .ft .act{margin-left:auto;color:var(--gold);font-size:10px;letter-spacing:0;text-transform:none}
+  .facet .fv{display:none;flex-direction:column;gap:1px;margin-top:6px}
+  .facet.open .fv{display:flex}
+  .fopt{display:flex;align-items:center;gap:7px;padding:2px 6px;border-radius:6px;cursor:pointer;font-size:13px;user-select:none}
+  .fopt:hover{background:var(--panel)}
+  .fopt .bx{width:13px;height:13px;border:1px solid var(--muted);border-radius:3px;flex:none;display:grid;place-items:center;font-size:10px;line-height:1}
+  .fopt.on .bx{background:var(--gold);border-color:var(--gold);color:#3a2a10}
+  .fopt.on .bx::after{content:"✓"}
+  .fopt .n{margin-left:auto;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+  .fopt.zero{opacity:.38}
+  .fopt .sw{width:8px;height:8px;border-radius:50%;flex:none}
+
+  /* ---- toolbar ---- */
+  .toolbar{position:sticky;top:0;z-index:4;background:var(--bg);display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 18px;border-bottom:1px solid var(--line)}
+  .count{color:var(--muted);font-size:12px}
+  .actchips{display:flex;gap:6px;flex-wrap:wrap}
+  .achip{background:#e6c15c1a;border:1px solid #e6c15c66;color:var(--ink);border-radius:12px;padding:1px 6px 1px 10px;font-size:12px;display:inline-flex;gap:4px;align-items:center}
+  .achip small{color:var(--muted)}
+  .achip button{background:none;border:none;cursor:pointer;color:var(--muted);padding:0 3px}
+  .achip button:hover{color:var(--ink)}
+  .tright{margin-left:auto;display:flex;gap:10px;align-items:center}
+  select,.ein{background:var(--panel2);border:1px solid var(--line);color:var(--ink);padding:5px 8px;border-radius:7px;font:inherit;font-size:12px}
+  select:focus,.ein:focus{outline:none;border-color:var(--gold)}
+  .seg.small button{font-size:12px;padding:3px 10px;font-weight:500}
+  .seg.small button.on{background:var(--line);color:var(--ink)}
+
+  /* ---- table ---- */
+  table.cards{width:100%;border-collapse:collapse}
+  table.cards th{position:sticky;top:var(--tbh,49px);z-index:3;background:var(--bg);text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.6px;font-weight:600;white-space:nowrap}
+  table.cards th[data-sort]{cursor:pointer}
+  table.cards th[data-sort]:hover{color:var(--ink)}
+  table.cards th .arr{color:var(--gold)}
+  table.cards td{padding:6px 8px;border-bottom:1px solid #4d3b3a99;vertical-align:middle}
+  table.cards tbody tr{cursor:pointer}
+  table.cards tbody tr:hover{background:var(--panel)}
+  table.cards tbody tr.sel{background:#e6c15c14;box-shadow:inset 3px 0 0 var(--gold)}
+  td.th{width:60px}
+  td.th img,td.th .none{width:52px;height:40px;border-radius:4px;border:1px solid var(--line);display:block;background:var(--deep);object-fit:cover}
+  td.th .none{border-style:dashed}
+  .nm{font-weight:600}
+  .en{color:var(--muted);font:10px/1.3 ui-monospace,Consolas,monospace}
+  .cost{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:50%;background:var(--deep);border:1px solid var(--line);font-weight:700;font-size:12px}
+  td.m{color:var(--muted);font-size:12px;white-space:nowrap}
+  .clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px;color:#d9c9b4;max-width:520px}
+  .up{font-size:11.5px;color:var(--accent);white-space:nowrap}
+  .up.none{color:var(--muted)}
+  .rar{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600;white-space:nowrap}
+  .tag{display:inline-block;padding:0 7px;border-radius:9px;font-size:10.5px;font-weight:600;margin:1px 3px 1px 0;white-space:nowrap;background:var(--panel2);color:var(--muted);border:1px solid transparent}
+  button.tag{cursor:pointer}
+  button.tag:hover{border-color:var(--gold)}
+  .tag.sub{font-weight:500;font-style:italic}
+  .tag.th{font-weight:500;background:none;border-color:var(--line)}
+  .mp{font-size:10px;color:#74c6d6;border:1px solid #74c6d666;border-radius:8px;padding:0 5px;margin-left:5px;vertical-align:1px}
+  .qa{display:flex;gap:3px}
+  .qa i{width:20px;height:20px;border-radius:5px;display:grid;place-items:center;font-style:normal;font-size:10px;font-weight:700;background:var(--deep);color:#6d5a55;border:1px solid var(--line)}
+  .qa i.on{background:#b8d48f2a;color:var(--accent);border-color:#b8d48f66}
+  .qa i.art-placeholder{background:#e6c15c22;color:var(--gold);border-color:#e6c15c55}
+  .empty{color:var(--muted);text-align:center;padding:60px 0}
+
+  /* ---- gallery ---- */
+  .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:18px 14px;padding:16px 18px 60px}
+  .tile{cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;border-radius:10px;padding:4px 2px 8px;transition:background .12s}
+  .tile:hover{background:var(--panel)}
+  .tile.sel{background:#e6c15c14;outline:1px solid #e6c15c66}
+  .tile canvas{width:100%;height:auto;aspect-ratio:340/456;display:block}
+  .tile .cap{font-size:11px;color:var(--muted);display:flex;gap:6px;align-items:center}
+  .section-h{grid-column:1/-1;margin:8px 0 -6px;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:4px}
+
+  /* ---- pool / qa dashboards ---- */
+  .dash{padding:16px 18px 70px;display:grid;grid-template-columns:repeat(12,1fr);gap:14px;max-width:1600px;align-items:start}
+  .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+  .box h3{margin:0 0 10px;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);font-weight:600;display:flex;gap:10px;align-items:baseline}
+  .box h3 .r{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:400}
+  .box p.hint{margin:8px 0 0;font-size:11.5px;color:var(--muted)}
+  .s3{grid-column:span 3}.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:span 12}
+  @media (max-width:1300px){.s3{grid-column:span 6}.s4,.s5,.s7,.s8{grid-column:span 12}.s6{grid-column:span 12}}
+  .kpi b{display:block;font-size:28px;line-height:1.1;color:var(--ink)}
+  .kpi small{color:var(--muted);font-size:12px}
+  .kpi .cmp{margin-top:6px;font-size:12px;color:var(--muted)}
+  .delta-up{color:var(--accent)} .delta-dn{color:var(--warn)}
+  table.mx{border-collapse:collapse;font-size:12.5px;width:100%}
+  table.mx th,table.mx td{border:1px solid var(--line);padding:5px 8px;text-align:center}
+  table.mx th{color:var(--muted);font-weight:600;font-size:11px;background:var(--deep)}
+  table.mx td.lab{text-align:left;font-weight:600;white-space:nowrap}
+  table.mx td.c{cursor:pointer;font-variant-numeric:tabular-nums}
+  table.mx td.c:hover{outline:2px solid var(--gold);outline-offset:-2px}
+  table.mx td.z{color:#6d5a55}
+  table.mx tr.hole td.lab{color:var(--bad)}
+  table.mx tr.hole td.c.payoff{background:#ff9b9b22}
+  table.mx tfoot td{color:var(--muted);font-weight:600}
+  table.mx td.me{font-weight:700;color:var(--ink)}
+  table.mx th.me{color:var(--gold)}
+  .flag{font-size:10px;font-weight:700;border-radius:6px;padding:0 5px;margin-left:4px}
+  .flag.miss{background:#ff9b9b26;color:var(--bad)}
+  .flag.heavy{background:#e6c15c26;color:var(--gold)}
+  .hbars{display:flex;flex-direction:column;gap:4px}
+  .hb{display:grid;grid-template-columns:150px 1fr 34px;gap:10px;align-items:center;font-size:12.5px;cursor:pointer;border-radius:6px;padding:1px 4px;margin:0 -4px}
+  .hb:hover{background:var(--panel2)}
+  .hb .track{height:10px;background:var(--deep);border-radius:5px;overflow:hidden;position:relative}
+  .hb .track span{display:block;height:100%;border-radius:5px}
+  .hb .track em{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink);opacity:.7}
+  .hb .n{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+  .pillar{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin:8px 0 3px}
+  .pillar:first-child{margin-top:0}
+  .curve{display:flex;gap:10px;align-items:flex-end;height:150px;padding-top:10px}
+  .curve .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;height:100%;justify-content:flex-end}
+  .curve .bars2{display:flex;gap:3px;align-items:flex-end;height:100%;width:100%;justify-content:center}
+  .curve .bars2 span{width:40%;max-width:26px;border-radius:4px 4px 0 0;min-height:2px}
+  .curve .lab{font-size:12px;color:var(--muted)}
+  .curve .col:hover .lab{color:var(--ink)}
+  .legend{display:flex;gap:14px;font-size:11px;color:var(--muted);margin-top:8px}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+  .btn{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:7px;padding:5px 11px;cursor:pointer;font-size:12px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+  .btn:hover{border-color:var(--gold);text-decoration:none}
+  .btn.on{border-color:#b8d48f88;background:#b8d48f22;color:var(--accent)}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+
+  /* ---- drawer ---- */
+  .scrim{position:fixed;inset:0;background:#0007;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
+  .scrim.on{opacity:1;pointer-events:auto}
+  aside.drawer{position:fixed;top:0;right:0;bottom:0;width:min(660px,100vw);background:var(--panel);border-left:1px solid var(--line);z-index:21;transform:translateX(100%);transition:transform .2s ease;display:flex;flex-direction:column}
+  aside.drawer.on{transform:none}
+  .dhead{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line)}
+  .dhead h2{margin:0;font-size:17px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dhead .pos{color:var(--muted);font-size:12px}
+  .iconbtn{background:var(--panel2);border:1px solid var(--line);width:30px;height:30px;border-radius:7px;cursor:pointer;display:grid;place-items:center}
+  .iconbtn:hover{border-color:var(--gold)}
+  .dbody{overflow:auto;padding:14px 18px 50px}
+  .dart{display:flex;gap:14px;justify-content:center;padding:14px;border-radius:12px;background:radial-gradient(ellipse at 50% 30%,#4a3a3c 0%,var(--deep) 75%)}
+  .dart figure{margin:0;text-align:center}
+  .dart canvas{width:270px;height:auto;aspect-ratio:340/456;display:block}
+  .dart figcaption{font-size:11px;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:.8px}
+  .dactions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 2px}
+  .dsec{margin-top:16px}
+  .dsec h4{margin:0 0 6px;font-size:11px;letter-spacing:1.1px;text-transform:uppercase;color:var(--muted);font-weight:600;display:flex;gap:8px;align-items:center}
+  .facts{display:grid;grid-template-columns:110px 1fr;gap:5px 12px;font-size:13px;margin:0}
+  .facts dt{color:var(--muted)}
+  .facts dd{margin:0}
+  .nums{border-collapse:collapse;font-size:12.5px}
+  .nums td{padding:2px 14px 2px 0}
+  .nums td.k{color:var(--muted)}
+  .nums td.v{font-variant-numeric:tabular-nums}
+  .nums .arrow{color:var(--accent)}
+  .note{padding:9px 12px;background:var(--deep);border-left:3px solid var(--gold);border-radius:6px;white-space:pre-wrap;font-size:13px}
+  .text{padding:9px 12px;background:var(--deep);border-radius:6px;font-size:13px}
+  .artgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .artgrid label{font-size:11px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+  textarea.ebrief{width:100%;min-height:90px;resize:vertical;font-size:13px;line-height:1.45;padding:8px 10px;grid-column:1/-1}
+  .ein.saved{border-color:var(--accent)}
   .artbadge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600}
   .art-none{background:#6d5a5533;color:#a08a7d}
   .art-placeholder{background:#e6c15c33;color:#e6c15c}
   .art-final{background:#b8d48f33;color:#cfe3a8}
-  .afinal{margin-left:6px;cursor:pointer;background:none;border:1px solid var(--line);border-radius:5px;color:var(--muted);font-size:11px;padding:2px 6px}
-  .afinal:hover:not(:disabled){border-color:var(--ok);color:var(--ok)}
-  .afinal:disabled{opacity:.3;cursor:not-allowed}
-  .afinal.on{border-color:var(--ok);color:var(--ok)}
-  .tcell{text-align:center;white-space:nowrap}
-  .bfield{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:5px 8px;font:12px "Segoe UI",system-ui,sans-serif}
-  .bfield:focus{outline:none;border-color:var(--accent)}
-  .bfield.saved{border-color:var(--ok)}
-  input.aartist{width:90px}
-  select.astage{width:90px;margin-top:4px;font-size:11px}
-  textarea.abrief{width:620px;min-height:80px;resize:vertical;line-height:1.35}
-  .tog{cursor:pointer;font-size:18px;background:none;border:none;color:var(--no)}
-  .tog.on{color:var(--ok)}
-  .badge{font-size:10px;color:var(--muted);display:block}
-  .makeup{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:11px;font-size:12px;color:var(--muted)}
-  .makeup .grp{display:flex;gap:8px;align-items:baseline}
-  .makeup .glab{color:var(--accent);font-weight:600;text-transform:uppercase;letter-spacing:.5px;font-size:11px}
-  .makeup b{color:var(--ink);font-weight:600}
-  .makeup .z{opacity:.45}
-  /* mechanic + role tag pills (colors shared across classes; one class shown at a time) */
-  .tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:10px;font-weight:600;margin:1px 2px 1px 0;white-space:nowrap}
+  .keys{margin-top:22px;font-size:11px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 14px}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--accent);color:#26301a;padding:8px 16px;border-radius:8px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
+  .toast.err{background:#d9707a;color:#2a0f12}
+  .toast.show{opacity:1}
+
+  /* mechanic + role colours (shared across classes; one class shown at a time) */
   .m-Brambles,.m-Poison{background:#3a6b3a33;color:#7fd17f}
   .m-Potions,.m-Soul{background:#3a5a7b33;color:#74b6e6}
   .m-Familiars,.m-Osty{background:#7b4a8a33;color:#d28fe6}
-  .m-Debuff\/Buff{background:#8a2a3a33;color:#ff8fa8}
+  .m-Hex{background:#8a2a3a33;color:#ff8fa8}
   .m-Status{background:#4a4a2a33;color:#c6c67f}
   .m-Colorless{background:#55555533;color:#cfcfcf}
   .m-Shivs{background:#5a5f6b33;color:#b9c4d6}
@@ -101,480 +252,724 @@
   .r-Enabler{background:#5a4a8a33;color:#a99fff}
   .r-Token{background:#6b3a5a33;color:#e68fc0}
   .r-Standalone{background:#6d5a5533;color:#a08a7d}
-  .matrix{margin-top:12px;border-collapse:collapse;font-size:12px}
-  .matrix th,.matrix td{border:1px solid var(--line);padding:4px 10px;text-align:center;position:static;background:none;text-transform:none;letter-spacing:0}
-  .matrix th{color:var(--accent);font-weight:600}
-  .matrix td.lab{color:var(--muted);text-align:left;font-weight:600}
-  .matrix td b{color:var(--ink)}
-  .matrix td.z{opacity:.3}
-  .matrix tr.hole td{color:#ff9b9b}
-  details.mwrap{margin-top:10px}
-  details.mwrap summary{cursor:pointer;color:var(--accent);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
-  .offline{display:none;background:#5b2330;color:#ffd9df;padding:8px 22px;font-size:12px}
-  body.nosrv.devmode .offline{display:block}
+
+  @media (max-width:900px){
+    .app{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+    aside.facets{max-height:35vh;border-right:none;border-bottom:1px solid var(--line)}
+    header.top{overflow-x:auto}
+  }
 </style>
 </head>
 <body>
-<header>
-  <div class="tabs" id="tabs"></div>
-  <h1 id="title">Card Designs</h1>
-  <div class="sub" id="subline"></div>
-  <div class="controls">
-    <input type="search" id="q" placeholder="search name / text / entry…" />
-    <span id="rarities"></span>
-    <span id="mechanics"></span>
-    <span id="roles"></span>
-    <span class="chip onlyDev" data-t="untested">untested only</span>
-    <span class="chip onlyDev" data-t="noart">no-art only</span>
-    <button class="chip btn onlyDev" id="exportUnfinished" title="Copy png filename + name, type/rarity, and description for every card whose big art is still a card.png duplicate — art direction reference">⧉ export no-art names</button>
-    <div class="prog">
-      <span id="count"></span>
-      <div class="bar onlyDev"><i id="barfill"></i></div>
-    </div>
-  </div>
-  <div class="makeup" id="makeup"></div>
-  <details class="mwrap"><summary>Mechanic × Role matrix</summary><div id="matrix"></div></details>
-  <details class="mwrap"><summary>Rarity × Type matrix</summary><div id="rtmatrix"></div></details>
+<header class="top">
+  <h1>🃏 Card Designs</h1>
+  <div class="seg" id="chars"></div>
+  <div class="seg ref" id="refs"><span class="lab">Base</span></div>
+  <div class="seg views" id="views"></div>
+  <nav>
+    <span class="gen" id="gen"></span>
+    <a href="/pages/art-tracker.html" id="trackerLink" target="_blank">🎨 Art Tracker</a>
+    <a href="/pages/frame-preview.html" target="_blank">Frame Previewer</a>
+  </nav>
 </header>
-<div class="offline">⚠ Loaded without the local server — copy buttons work, but TESTED toggles will <b>not</b> save. Run <code>node Docs/card-data/server.js</code> and open <code>http://localhost:7820</code>.</div>
-<main>
-  <table>
-    <thead><tr id="head"></tr></thead>
-    <tbody id="rows"></tbody>
-  </table>
-</main>
+<div class="offline" id="offline" hidden></div>
+<div class="app" id="app">
+  <aside class="facets" id="facets"></aside>
+  <main id="main"></main>
+</div>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="dhead">
+    <button class="iconbtn" id="dPrev" title="Previous (←)">‹</button>
+    <button class="iconbtn" id="dNext" title="Next (→)">›</button>
+    <h2 id="dTitle"></h2>
+    <span class="pos" id="dPos"></span>
+    <button class="iconbtn" id="dClose" title="Close (Esc)">✕</button>
+  </div>
+  <div class="dbody" id="dBody"></div>
+</aside>
+<div class="toast" id="toast"></div>
+
+<script src="/pages/frame-preview/assets.js"></script>
+<script src="/pages/frame-preview/renderer.js"></script>
 <script>
-const RAR_ORDER = ["Starter","Common","Uncommon","Rare","Special","Ancient","Token"];
-const RAR_COLOR = {Starter:"--starter",Common:"--common",Uncommon:"--uncommon",Rare:"--rare",Special:"--special",Ancient:"--ancient",Token:"--token"};
-const ART_RANK = { none:0, placeholder:1, final:2 };
-const ROLES = ["Generator","Payoff","Enabler","Token","Standalone"];
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
 
-// Per-tab config. `dev` = one of this repo's own character mods (browser-side mirror of
-// card-data/characters.js: file / prefix / mechanics — keep in sync) with art/tested tooling + server
-// writes keyed by `character`. `ref` = read-only base-game reference pulled from decompiled source.
+// ---- classes ---------------------------------------------------------------------------------
+// `dev` = one of this repo's character mods (browser-side mirror of card-data/characters.js: data
+// file / prefix / mechanics — keep in sync); server writes are keyed by `character`.
+// `ref` = read-only base-game reference generated from gamedata/ by gen-basegame.js.
 const CLASSES = {
-  witch:      { label:"Witch",      file:"cards.json",       mode:"dev", character:"witch",   prefix:"THEWITCH-",   mechanics:["Brambles","Potions","Familiars","Hex","None"], note:"Living design doc — toggle TESTED only after verifying a card in-game." },
-  augur:    { label:"Augur",    file:"augur.json",     mode:"dev", character:"augur", prefix:"THEAUGUR-", mechanics:["Foretell","Omen","Augury","None"],        note:"Living design doc — toggle TESTED only after verifying a card in-game. Pillars: Suspend · Paradox (Split) · DeckManip." },
-  silent:      { label:"Silent",      file:"silent.json",      mode:"ref", mechanics:["Poison","Shivs","Discard","None"],       note:"Base-game reference (decompiled). Pillars: Poison · Shivs · Discard." },
-  necrobinder: { label:"Necrobinder", file:"necrobinder.json", mode:"ref", mechanics:["Osty","Soul","Doom","Ethereal","None"], note:"Base-game reference (decompiled). Pillars: Osty (summons) · Soul · Doom · Ethereal." },
-  ironclad:    { label:"Ironclad",    file:"ironclad.json",    mode:"ref", mechanics:["Strength","Exhaust","Self-Harm","Vulnerable","None"], note:"Base-game reference (decompiled). Pillars: Strength · Exhaust · Self-Harm · Vulnerable." },
-  defect:      { label:"Defect",      file:"defect.json",      mode:"ref", mechanics:["Orbs","Focus","Status","None"],              note:"Base-game reference (decompiled). Pillars: Orbs (Channel/Evoke) · Focus (amplifier) · Status (self-inflict + convert)." },
-  regent:      { label:"Regent",      file:"regent.json",      mode:"ref", mechanics:["Stars","Forge","Colorless","Vigor","None"], note:"Base-game reference (decompiled). Pillars: Stars · Forge (incl. Sovereign Blade cards) · Colorless (Vigor is vestigial, 2 cards)." },
+  witch:       { label: 'Witch',       file: 'cards.json',       dev: true, prefix: 'THEWITCH-', mechanics: ['Brambles', 'Potions', 'Familiars', 'Hex', 'None'] },
+  augur:       { label: 'Augur',       file: 'augur.json',       dev: true, prefix: 'THEAUGUR-', mechanics: ['Foretell', 'Omen', 'Augury', 'None'] },
+  silent:      { label: 'Silent',      file: 'silent.json',      mechanics: ['Poison', 'Shivs', 'Discard', 'None'] },
+  necrobinder: { label: 'Necrobinder', file: 'necrobinder.json', mechanics: ['Osty', 'Soul', 'Doom', 'Ethereal', 'None'] },
+  ironclad:    { label: 'Ironclad',    file: 'ironclad.json',    mechanics: ['Strength', 'Exhaust', 'Self-Harm', 'Vulnerable', 'None'] },
+  defect:      { label: 'Defect',      file: 'defect.json',      mechanics: ['Orbs', 'Focus', 'Status', 'None'] },
+  regent:      { label: 'Regent',      file: 'regent.json',      mechanics: ['Stars', 'Forge', 'Colorless', 'Vigor', 'None'] },
 };
+const KEYS = Object.keys(CLASSES);
+const BASE = KEYS.filter(k => !CLASSES[k].dev);
 
-let CARDS = [];
-let BRIEFS = {};
-let CLS = "witch";
-let MECH = CLASSES.witch.mechanics;
-let MODE = "dev";
-let SERVER = false;
-let imgver = 0;
-const state = { q:"", rar:new Set(), mech:new Set(), role:new Set(), untested:false, noart:false, sort:"rarity", dir:1 };
+const RAR_ORDER = ['Starter', 'Common', 'Uncommon', 'Rare', 'Ancient', 'Special', 'Token', 'Status'];
+const RAR_COLOR = { Starter: '--starter', Common: '--common', Uncommon: '--uncommon', Rare: '--rare', Special: '--special', Ancient: '--ancient', Token: '--token', Status: '--status' };
+const TYPE_ORDER = ['Attack', 'Skill', 'Power', 'Status', 'Curse'];
+const ROLES = ['Generator', 'Payoff', 'Enabler', 'Token', 'Standalone'];
+const COST_ORDER = ['0', '1', '2', '3+', 'X', 'Unplayable'];
+const POOL_ORDER = ['Draftable', 'Token', 'Spawned', 'Status', 'MP-only'];
+const ART_LABEL = { none: 'No art', placeholder: 'Placeholder', final: 'Final' };
+const rcol = r => `var(${RAR_COLOR[r] || '--muted'})`;
+const rank = (arr, v) => { const i = arr.indexOf(v); return i < 0 ? 99 : i; };
 
-function buildTabs(){
-  const host = document.getElementById("tabs");
-  host.innerHTML = "";
-  Object.entries(CLASSES).forEach(([key,cfg])=>{
-    const el = document.createElement("span");
-    el.className = "tab"+(key===CLS?" on":""); el.textContent = cfg.label; el.dataset.cls = key;
-    el.onclick = ()=> switchClass(key);
-    host.appendChild(el);
-  });
+// ---- card helpers ----------------------------------------------------------------------------
+const mechOf = c => c.mechanics?.length ? c.mechanics : ['None'];
+const roleOf = c => c.role?.length ? c.role : ['Standalone'];
+const costKey = c => {
+  const v = String(c.cost);
+  if (v === 'X') return 'X';
+  const n = Number(v);
+  if (!Number.isFinite(n) || n < 0) return 'Unplayable';
+  return n >= 3 ? '3+' : String(n);
+};
+const costNum = c => { const n = Number(c.cost); return c.cost === 'X' ? 98 : (!Number.isFinite(n) || n < 0) ? 99 : n; };
+const costLabel = c => { const k = costKey(c); return k === 'Unplayable' ? '—' : String(c.cost); };
+const poolOf = c => c.multiplayer ? 'MP-only' : c.rarity === 'Token' ? 'Token' : c.rarity === 'Special' ? 'Spawned' : c.rarity === 'Status' ? 'Status' : 'Draftable';
+const isDraft = c => poolOf(c) === 'Draftable';
+// Display text. Dev classes resolve their raw loc (cards.json `text` can keep a token regen.js's
+// flattener misses, e.g. a nested {:diff()} inside a plural); base-game text can carry raw SmartFormat
+// tokens from the decompile. Both go through the Frame Previewer's loc subset; markup tags are stripped.
+const TEXT = new Map();
+function rawDesc(c, cls = S.cls) { return LOC[cls]?.[`${CLASSES[cls].prefix}${c.entry}.description`]; }
+function textOf(c) {
+  if (TEXT.has(c)) return TEXT.get(c);
+  let t = rawDesc(c) || c.text || '';
+  if (t.includes('{') && window.FramePreview) t = window.FramePreview.locToMarkup(t, c.numbers, false);
+  t = t.replace(/\[(?!E\])\/?[a-z]+\]/gi, '').replace(/\s*\n\s*/g, ' ').trim();
+  TEXT.set(c, t);
+  return t;
 }
-
-function switchClass(key){
-  if(key===CLS) return;
-  CLS = key;
-  const cfg = CLASSES[key];
-  MECH = cfg.mechanics; MODE = cfg.mode;
-  // reset filters
-  state.q=""; state.rar.clear(); state.mech.clear(); state.role.clear(); state.untested=false; state.noart=false; state.sort="rarity"; state.dir=1;
-  document.getElementById("q").value="";
-  document.body.classList.toggle("devmode", MODE==="dev");
-  document.querySelectorAll(".onlyDev").forEach(e=> e.style.display = MODE==="dev" ? "" : "none");
-  load();
-  buildTabs();
-}
-
-async function load(){
-  const cfg = CLASSES[CLS];
-  try{
-    const r = await fetch(cfg.file+"?_="+Date.now());
-    const d = await r.json();
-    CARDS = d.cards;
-    imgver++;
-    document.getElementById("title").textContent = MODE==="dev" ? cfg.label+" Card Designs" : cfg.label+" — Class Makeup";
-    document.getElementById("subline").innerHTML = cfg.note + (d.generated ? ` <span class="muted">· ${d.generated}</span>` : "");
-    SERVER = (location.protocol === "http:" || location.protocol === "https:");
-    if(MODE==="dev" && !SERVER) document.body.classList.add("nosrv");
-    if(MODE==="dev" && SERVER){
-      try{ BRIEFS = (await (await fetch("/briefs.json?character="+cfg.character+"&_="+Date.now())).json()).briefs || {}; }
-      catch(e){ BRIEFS = {}; }
-    }
-    buildHead();
-    buildRarityChips();
-    buildTagChips();
-    renderMakeup();
-    renderMatrix();
-    renderRarityTypeMatrix();
-    render();
-  }catch(e){
-    document.getElementById("rows").innerHTML =
-      `<tr><td colspan="12" style="color:#ffb3b3">Could not load ${cfg.file}. ${MODE==="dev"?"Start the server: <code>node Docs/card-data/server.js</code>":"Run the generator to produce it."}</td></tr>`;
+// "Damage +2, Hex +1" / "Cost -1" -> { numbers, cost } after upgrade; null when not mechanical.
+function upgraded(c) {
+  if (!c.upgrade || c.upgrade === 'none' || /custom/i.test(c.upgrade)) return null;
+  const nums = { ...(c.numbers || {}) }; let cost = c.cost, any = false;
+  for (const m of c.upgrade.matchAll(/(\w+)\s*([+-]\d+)/g)) {
+    const d = Number(m[2]); any = true;
+    if (m[1] === 'Cost') { if (Number.isFinite(Number(cost))) cost = Number(cost) + d; }
+    else nums[m[1]] = (Number(nums[m[1]]) || 0) + d;
   }
+  return any ? { numbers: nums, cost } : null;
 }
 
-function buildHead(){
-  const dev = MODE==="dev";
-  const cols = [];
-  if(dev) cols.push(`<th>Art</th>`);
-  cols.push(`<th data-k="name">Card</th>`,`<th data-k="cost">Cost</th>`,`<th data-k="type">Type</th>`,`<th data-k="rarity">Rarity</th>`,`<th>Category</th>`,`<th>Text</th>`,`<th>Numbers</th>`,`<th>Upgrade</th>`);
-  if(dev) cols.push(`<th>Artist</th>`,`<th>Art Brief</th>`,`<th>Add</th>`,`<th data-k="art">Art State</th>`,`<th data-k="tested">Tested</th>`,`<th>VFX</th>`,`<th>SFX</th>`);
-  document.getElementById("head").innerHTML = cols.join("");
-  document.querySelectorAll("th[data-k]").forEach(th=>{
-    th.onclick=()=>{ const k=th.dataset.k; state.dir = (state.sort===k)? -state.dir : 1; state.sort=k; render(); };
-  });
+// ---- facets ----------------------------------------------------------------------------------
+const FACETS = [
+  { k: 'pool',   label: 'Pool',          get: c => [poolOf(c)], order: () => POOL_ORDER, open: true },
+  { k: 'rarity', label: 'Rarity',        get: c => [c.rarity], order: () => RAR_ORDER, open: true, color: v => rcol(v) },
+  { k: 'type',   label: 'Type',          get: c => [c.type], order: () => TYPE_ORDER, open: true },
+  { k: 'cost',   label: 'Cost',          get: c => [costKey(c)], order: () => COST_ORDER, open: true },
+  { k: 'mech',   label: 'Mechanic',      get: mechOf, order: () => CLASSES[S.cls].mechanics, open: true, cls: v => 'm-' + v },
+  { k: 'role',   label: 'Role',          get: roleOf, order: () => ROLES, open: true, cls: v => 'r-' + v },
+  { k: 'sub',    label: 'Sub-archetype', get: c => c.sub || [] },
+  { k: 'thread', label: 'Thread',        get: c => c.threads || [] },
+  { k: 'qa',     label: 'QA',            dev: true, open: true, get: c => [c.tested ? 'Tested' : 'Untested', c.vfxPass ? 'VFX done' : 'VFX todo', c.sfxPass ? 'SFX done' : 'SFX todo'], order: () => ['Untested', 'Tested', 'VFX todo', 'VFX done', 'SFX todo', 'SFX done'] },
+  { k: 'art',    label: 'Art',           dev: true, get: c => [ART_LABEL[c.art || 'none']], order: () => ['No art', 'Placeholder', 'Final'] },
+];
+const FBY = Object.fromEntries(FACETS.map(f => [f.k, f]));
+const facetsFor = () => FACETS.filter(f => !f.dev || CLASSES[S.cls].dev);
+
+// ---- state (mirrored into the URL hash) ------------------------------------------------------
+const S = { cls: 'witch', view: 'cards', layout: 'table', q: '', sort: 'rarity', dir: 1, f: {}, card: '' };
+const openFacets = new Set(FACETS.filter(f => f.open).map(f => f.k));
+function readHash() {
+  const p = new URLSearchParams(location.hash.slice(1));
+  if (CLASSES[p.get('c')]) S.cls = p.get('c');
+  S.view = p.get('v') === 'pool' ? 'pool' : 'cards';
+  S.layout = p.get('l') === 'gallery' ? 'gallery' : 'table';
+  S.sort = 'rarity'; S.dir = 1;
+  S.q = p.get('q') || '';
+  if (p.get('sort')) { const [k, d] = p.get('sort').split('.'); S.sort = k; S.dir = d === 'desc' ? -1 : 1; }
+  S.f = {};
+  for (const f of FACETS) if (p.get(f.k)) S.f[f.k] = new Set(p.get(f.k).split('|'));
+  S.card = p.get('card') || '';
+}
+function writeHash() {
+  const p = new URLSearchParams();
+  p.set('c', S.cls);
+  if (S.view !== 'cards') p.set('v', S.view);
+  if (S.layout !== 'table') p.set('l', S.layout);
+  if (S.q) p.set('q', S.q);
+  if (S.sort !== 'rarity' || S.dir !== 1) p.set('sort', S.sort + (S.dir < 0 ? '.desc' : ''));
+  for (const [k, set] of Object.entries(S.f)) if (set.size) p.set(k, [...set].join('|'));
+  if (S.card) p.set('card', S.card);
+  history.replaceState(null, '', '#' + p.toString().replace(/%7C/g, '|'));
 }
 
-function buildRarityChips(){
-  const present = RAR_ORDER.filter(r => CARDS.some(c => c.rarity===r));
-  const extra = [...new Set(CARDS.map(c=>c.rarity))].filter(r=>!RAR_ORDER.includes(r));
-  const host = document.getElementById("rarities"); host.innerHTML="";
-  [...present,...extra].forEach(r=>{
-    const el = document.createElement("span");
-    el.className="chip"; el.textContent=r; el.dataset.rar=r;
-    el.onclick=()=>{ el.classList.toggle("on"); state.rar.has(r)?state.rar.delete(r):state.rar.add(r); render(); };
-    host.appendChild(el);
-  });
+// ---- data ------------------------------------------------------------------------------------
+const DATA = {};      // cls -> { cards, generated }
+const LOC = {};       // cls -> raw eng cards loc (dev classes)
+let BRIEFS = {};      // name -> { artist, brief, stage } for the current dev class
+let ROOT = '';        // repo root for vscode:// links
+const SERVED = location.protocol.startsWith('http');
+let imgver = Date.now();
+const cards = () => DATA[S.cls]?.cards || [];
+
+async function getJson(url) { const r = await fetch(url, { cache: 'no-store' }); if (!r.ok) throw new Error(`${url}: ${r.status}`); return r.json(); }
+async function loadAll() {
+  await Promise.all(KEYS.map(async k => {
+    try { DATA[k] = await getJson('/' + CLASSES[k].file); }
+    catch (e) { DATA[k] = { cards: [], error: String(e.message || e) }; }
+  }));
+  await Promise.all(KEYS.filter(k => CLASSES[k].dev).map(async k => {
+    try { LOC[k] = await getJson('/loc.json?c=' + k); } catch { LOC[k] = {}; }
+  }));
+  try { ROOT = (await getJson('/api/info')).root || ''; } catch { ROOT = ''; }
+}
+async function loadBriefs() {
+  BRIEFS = {};
+  if (!CLASSES[S.cls].dev) return;
+  try { BRIEFS = (await getJson('/briefs.json?character=' + S.cls)).briefs || {}; } catch { BRIEFS = {}; }
+}
+async function reloadClass() {
+  try { DATA[S.cls] = await getJson('/' + CLASSES[S.cls].file); imgver = Date.now(); TEXT.clear(); } catch {}
+  await loadBriefs();
 }
 
-function buildTagChips(){
-  const mk = (host, vals, set, cls) => {
-    host.innerHTML="";
-    vals.forEach(v=>{
-      const el=document.createElement("span");
-      el.className="chip "+cls+v; el.textContent=v; el.dataset.val=v;
-      el.onclick=()=>{ el.classList.toggle("on"); set.has(v)?set.delete(v):set.add(v); render(); };
-      host.appendChild(el);
-    });
-  };
-  // only show role values actually present (Token only appears for Witch)
-  const rolesPresent = ROLES.filter(r => CARDS.some(c => (c.role||[]).includes(r)));
-  mk(document.getElementById("mechanics"), MECH, state.mech, "m-");
-  mk(document.getElementById("roles"), rolesPresent, state.role, "r-");
-}
-
-// Draftable in a solo run: not a familiar payload (Token), not a spawned chain card (Special), not multiplayer-only.
-const isDraft = c => c.rarity!=="Token" && c.rarity!=="Special" && !c.multiplayer;
-
-function renderMatrix(){
-  // Familiar payloads (Token), spawned chain cards (Special) and multiplayer-only cards aren't part of the solo draft — exclude from the makeup matrix.
-  const MAT = CARDS.filter(isDraft);
-  const roles = ROLES.filter(r => MAT.some(c => (c.role||[]).includes(r)));
-  const grid = {}; MECH.forEach(m=>{ grid[m]={}; roles.forEach(r=>grid[m][r]=0); });
-  const mTot = {}, rTot = {};
-  MAT.forEach(c=>{
-    (c.mechanics||["None"]).forEach(m=>{
-      mTot[m]=(mTot[m]||0)+1;
-      (c.role||["Standalone"]).forEach(r=>{ if(grid[m]&&r in grid[m]) grid[m][r]++; });
-    });
-    (c.role||["Standalone"]).forEach(r=>{ rTot[r]=(rTot[r]||0)+1; });
-  });
-  const head = `<tr><th>↓mech \\ role→</th>${roles.map(r=>`<th>${r}</th>`).join("")}<th>Σ</th></tr>`;
-  const body = MECH.map(m=>{
-    const hole = m!=="None" && (grid[m].Payoff||0)===0;
-    const cells = roles.map(r=>{ const n=grid[m][r]; return `<td class="${n?'':'z'}"><b>${n||0}</b></td>`; }).join("");
-    return `<tr class="${hole?'hole':''}"><td class="lab m-${m}" style="background:none">${m}</td>${cells}<td><b>${mTot[m]||0}</b></td></tr>`;
-  }).join("");
-  const foot = `<tr><td class="lab">Σ</td>${roles.map(r=>`<td><b>${rTot[r]||0}</b></td>`).join("")}<td></td></tr>`;
-  document.getElementById("matrix").innerHTML =
-    `<table class="matrix"><thead>${head}</thead><tbody>${body}${foot}</tbody></table>` +
-    `<div class="sub" style="margin-top:6px">Cards with multiple tags count in each cell they span, so rows/columns may exceed the card total. Token payloads, Special (spawned) cards and multiplayer-only cards are excluded. Red row = core mechanic with no Payoff.</div>`;
-}
-
-function renderRarityTypeMatrix(){
-  // Same draftable filter as the mechanic matrix.
-  const MAT = CARDS.filter(isDraft);
-  const TYPE_ORDER = ["Attack","Skill","Power","Potion","Status","Curse"];
-  const types = [...new Set([...TYPE_ORDER, ...MAT.map(c=>c.type)])].filter(t => MAT.some(c=>c.type===t));
-  const rars = [...new Set([...RAR_ORDER, ...MAT.map(c=>c.rarity)])].filter(r => r!=="Token" && r!=="Special" && MAT.some(c=>c.rarity===r));
-  const grid = {}, rTot = {}, tTot = {};
-  rars.forEach(r=>{ grid[r]={}; types.forEach(t=>grid[r][t]=0); });
-  MAT.forEach(c=>{
-    if(grid[c.rarity] && c.type in grid[c.rarity]) grid[c.rarity][c.type]++;
-    rTot[c.rarity]=(rTot[c.rarity]||0)+1;
-    tTot[c.type]=(tTot[c.type]||0)+1;
-  });
-  const head = `<tr><th>↓rarity \\ type→</th>${types.map(t=>`<th>${t}</th>`).join("")}<th>Σ</th></tr>`;
-  const body = rars.map(r=>{
-    const cells = types.map(t=>{ const n=grid[r][t]; return `<td class="${n?'':'z'}"><b>${n||0}</b></td>`; }).join("");
-    return `<tr><td class="lab" style="color:var(${RAR_COLOR[r]||'--muted'})">${r}</td>${cells}<td><b>${rTot[r]||0}</b></td></tr>`;
-  }).join("");
-  const foot = `<tr><td class="lab">Σ</td>${types.map(t=>{
-    const n = tTot[t]||0, pct = MAT.length ? Math.round(n*100/MAT.length) : 0;
-    return `<td><b>${n}</b> <span class="z">${pct}%</span></td>`;
-  }).join("")}<td><b>${MAT.length}</b></td></tr>`;
-  document.getElementById("rtmatrix").innerHTML =
-    `<table class="matrix"><thead>${head}</thead><tbody>${body}${foot}</tbody></table>` +
-    `<div class="sub" style="margin-top:6px">Token payloads, Special (spawned) cards and multiplayer-only cards are excluded. Σ row shows each type's share of the solo draftable pool.</div>`;
-}
-
-function renderMakeup(){
-  // Token-rarity cards (familiar payloads) aren't part of the draftable pool — count them separately.
-  // Multiplayer-only cards are counted separately and shown as a "(+n MP)" parenthetical.
-  const byRar = {}, byRarMp = {}, byTypeCore = {}, byTypeTok = {};
-  let mpCount = 0;
-  CARDS.forEach(c=>{
-    if(c.multiplayer){ mpCount++; byRarMp[c.rarity]=(byRarMp[c.rarity]||0)+1; return; }
-    byRar[c.rarity]=(byRar[c.rarity]||0)+1;
-    const bucket = c.rarity==="Token" ? byTypeTok : byTypeCore;
-    bucket[c.type]=(bucket[c.type]||0)+1;
-  });
-  const rarWanted = RAR_ORDER;
-  const typeWanted = ["Attack","Skill","Power","Potion"];
-  const rars = [...new Set([...rarWanted, ...Object.keys(byRar), ...Object.keys(byRarMp)])].filter(r => byRar[r] || byRarMp[r]);
-  const typesOf = (m) => [...new Set([...typeWanted, ...Object.keys(m)])].filter(t => m[t]);
-  const cell = (lab,n,mp) => `<span class="${n?'':'z'}">${lab} <b>${n||0}</b>${mp?` <span class="z" title="multiplayer-only, not in the solo draft">(+${mp} MP)</span>`:''}</span>`;
-  const tokenCount = byRar["Token"] || 0;
-  const totalCells = (tokenCount || mpCount)
-    ? `${cell('core', CARDS.length - tokenCount - mpCount)}${tokenCount?cell('+ tokens', tokenCount):''}${mpCount?cell('+ MP-only', mpCount):''}`
-    : cell('cards', CARDS.length);
-  const coreTypes = typesOf(byTypeCore);
-  let html =
-    `<span class="grp"><span class="glab">Total</span>${totalCells}</span>` +
-    `<span class="grp"><span class="glab">Rarity</span>${rars.map(r=>cell(r,byRar[r],byRarMp[r])).join("")}</span>` +
-    `<span class="grp"><span class="glab">${tokenCount?'Type (core)':'Type'}</span>${coreTypes.map(t=>cell(t,byTypeCore[t])).join("")}</span>`;
-  if(tokenCount)
-    html += `<span class="grp"><span class="glab">Token Type</span>${typesOf(byTypeTok).map(t=>cell(t,byTypeTok[t])).join("")}</span>`;
-  if(MODE==="dev"){
-    const byArt = { none:0, placeholder:0, final:0 };
-    CARDS.forEach(c=>{ byArt[c.art||"none"] = (byArt[c.art||"none"]||0)+1; });
-    html += `<span class="grp"><span class="glab">Big Art</span>${cell('No Art',byArt.none)}${cell('Placeholder',byArt.placeholder)}${cell('Final',byArt.final)}</span>`;
+// ---- filtering -------------------------------------------------------------------------------
+function matches(c, skip) {
+  for (const f of facetsFor()) {
+    if (f.k === skip) continue;
+    const set = S.f[f.k];
+    if (set?.size && !f.get(c).some(v => set.has(v))) return false;
   }
-  document.getElementById("makeup").innerHTML = html;
+  if (S.q) {
+    const hay = [c.name, c.entry, textOf(c), c.note, c.upgrade, ...(c.mechanics || []), ...(c.role || []), ...(c.sub || []), ...(c.threads || []),
+      CLASSES[S.cls].dev ? (BRIEFS[c.name]?.artist || '') : ''].join(' ').toLowerCase();
+    if (!S.q.toLowerCase().split(/\s+/).filter(Boolean).every(t => hay.includes(t))) return false;
+  }
+  return true;
+}
+const SORTS = {
+  rarity: (a, b) => rank(RAR_ORDER, a.rarity) - rank(RAR_ORDER, b.rarity),
+  name: () => 0,
+  cost: (a, b) => costNum(a) - costNum(b),
+  type: (a, b) => rank(TYPE_ORDER, a.type) - rank(TYPE_ORDER, b.type),
+  mech: (a, b) => rank(CLASSES[S.cls].mechanics, mechOf(a)[0]) - rank(CLASSES[S.cls].mechanics, mechOf(b)[0]),
+  qa: (a, b) => qaScore(a) - qaScore(b),
+  art: (a, b) => rank(['none', 'placeholder', 'final'], a.art || 'none') - rank(['none', 'placeholder', 'final'], b.art || 'none'),
+};
+const qaScore = c => (c.tested ? 1 : 0) + (c.vfxPass ? 1 : 0) + (c.sfxPass ? 1 : 0);
+let LIST = [];
+function visible() {
+  const cmp = SORTS[S.sort] || SORTS.rarity;
+  LIST = cards().filter(c => matches(c)).sort((a, b) => (cmp(a, b) || a.name.localeCompare(b.name)) * S.dir);
+  return LIST;
+}
+function setFilter(k, vals, toCards = true) {
+  S.f[k] = new Set(vals);
+  if (toCards && S.view !== 'cards') S.view = 'cards';
+  openFacets.add(k);
+}
+function toggleFilter(k, v) {
+  const set = S.f[k] ||= new Set();
+  set.has(v) ? set.delete(v) : set.add(v);
+}
+const activeCount = () => Object.values(S.f).reduce((n, s) => n + s.size, 0) + (S.q ? 1 : 0);
+
+// ---- rendering: shell ------------------------------------------------------------------------
+function renderShell() {
+  $('chars').innerHTML = KEYS.filter(k => CLASSES[k].dev).map(k =>
+    `<button data-cls="${k}" class="${k === S.cls ? 'on' : ''}">${esc(CLASSES[k].label)}</button>`).join('');
+  $('refs').innerHTML = `<span class="lab">Base</span>` + BASE.map(k =>
+    `<button data-cls="${k}" class="${k === S.cls ? 'on' : ''}" title="Base-game reference (decompiled, read-only)">${esc(CLASSES[k].label)}</button>`).join('');
+  const views = [['cards', 'Cards'], ['pool', 'Pool']];
+  $('views').innerHTML = views.map(([v, l]) => `<button data-view="${v}" class="${v === S.view ? 'on' : ''}">${l}</button>`).join('');
+  const d = DATA[S.cls];
+  $('gen').textContent = d?.generated ? `data ${d.generated}` : '';
+  $('trackerLink').hidden = !CLASSES[S.cls].dev;
+  $('trackerLink').href = `/pages/art-tracker.html#char=${S.cls}`;
+  $('app').classList.toggle('nofacets', S.view !== 'cards');
+  $('facets').hidden = S.view !== 'cards';
+  document.title = `${CLASSES[S.cls].label} · Card Designs`;
+}
+function render() {
+  renderShell();
+  if (S.view === 'cards') { renderFacets(); renderCards(); }
+  else renderPool();
+  writeHash();
 }
 
-function visible(){
-  const q = state.q.toLowerCase();
-  let list = CARDS.filter(c=>{
-    if(MODE==="dev" && state.untested && c.tested) return false;
-    if(MODE==="dev" && state.noart && (c.art||"none")!=="none") return false;
-    if(state.rar.size && !state.rar.has(c.rarity)) return false;
-    if(state.mech.size && !(c.mechanics||["None"]).some(m=>state.mech.has(m))) return false;
-    if(state.role.size && !(c.role||["Standalone"]).some(r=>state.role.has(r))) return false;
-    if(q){
-      const hay = (c.name+" "+c.entry+" "+c.text+" "+(c.note||"")).toLowerCase();
-      if(!hay.includes(q)) return false;
-    }
-    return true;
-  });
-  const rk = c => { const i=RAR_ORDER.indexOf(c.rarity); return i<0?99:i; };
-  list.sort((a,b)=>{
-    let r=0;
-    if(state.sort==="rarity") r = rk(a)-rk(b) || a.name.localeCompare(b.name);
-    else if(state.sort==="cost") r = (parseInt(a.cost)||0)-(parseInt(b.cost)||0) || a.name.localeCompare(b.name);
-    else if(state.sort==="type") r = String(a.type).localeCompare(String(b.type)) || a.name.localeCompare(b.name);
-    else if(state.sort==="tested") r = (a.tested?1:0)-(b.tested?1:0) || a.name.localeCompare(b.name);
-    else if(state.sort==="art") r = (ART_RANK[a.art||"none"]-ART_RANK[b.art||"none"]) || a.name.localeCompare(b.name);
-    else r = String(a[state.sort]).localeCompare(String(b[state.sort]));
-    return r*state.dir;
-  });
-  return list;
+// ---- rendering: facets sidebar ---------------------------------------------------------------
+function renderFacets() {
+  const all = cards();
+  let h = `<div class="search"><input id="q" type="search" placeholder="Search name, text, note, tag…" value="${esc(S.q)}" autocomplete="off"><kbd>/</kbd></div>`;
+  h += `<div class="fhead"><span>${all.length} cards</span>${activeCount() ? `<button class="linkbtn" data-clear="all">Clear all filters</button>` : ''}</div>`;
+  for (const f of facetsFor()) {
+    const base = all.filter(c => matches(c, f.k));
+    const cnt = {};
+    for (const c of base) for (const v of f.get(c)) cnt[v] = (cnt[v] || 0) + 1;
+    const present = new Set(all.flatMap(f.get));
+    const order = f.order ? f.order().filter(v => present.has(v)) : [];
+    const rest = [...present].filter(v => !order.includes(v)).sort((a, b) => (cnt[b] || 0) - (cnt[a] || 0) || a.localeCompare(b));
+    const vals = [...order, ...rest];
+    if (!vals.length) continue;
+    const set = S.f[f.k] || new Set();
+    const open = openFacets.has(f.k) || set.size;
+    h += `<div class="facet ${open ? 'open' : ''}" data-facet="${f.k}"><div class="ft">${f.label}${set.size ? `<span class="act">${set.size} on · <button class="linkbtn" data-clear="${f.k}">clear</button></span>` : ''}</div><div class="fv">` +
+      vals.map(v => {
+        const n = cnt[v] || 0, on = set.has(v);
+        const sw = f.color ? `<span class="sw" style="background:${f.color(v)}"></span>` : f.cls ? `<span class="sw ${f.cls(v)}" style="background:currentColor"></span>` : '';
+        return `<div class="fopt ${on ? 'on' : ''} ${n || on ? '' : 'zero'}" data-f="${f.k}" data-v="${esc(v)}"><span class="bx"></span>${sw}<span>${esc(v)}</span><span class="n">${n}</span></div>`;
+      }).join('') + `</div></div>`;
+  }
+  $('facets').innerHTML = h;
 }
 
-// Art stage for the art tracker (Docs/art-tracker/regen-art-tracker.js STAGES). Empty = auto:
-// "Assigned" once an artist is set, else "Unassigned". Final is the ★ final flag, not a stage.
-const STAGE_OPTS = [["","stage: auto"],["assigned","Assigned"],["sketching","Sketching"]];
+// ---- rendering: cards ------------------------------------------------------------------------
+const tagsHtml = (c, withSub) =>
+  mechOf(c).map(m => `<span class="tag m-${esc(m)}">${esc(m)}</span>`).join('') +
+  roleOf(c).map(r => `<span class="tag r-${esc(r)}">${esc(r)}</span>`).join('') +
+  (withSub ? (c.sub || []).map(s => `<span class="tag sub">${esc(s.split(':').pop())}</span>`).join('') : '');
+const qaHtml = c => `<span class="qa">
+  <i class="${c.tested ? 'on' : ''}" title="Tested: ${c.tested ? 'yes' : 'no'}">T</i>
+  <i class="${c.vfxPass ? 'on' : ''}" title="VFX pass: ${c.vfxPass ? 'done' : 'todo'}">V</i>
+  <i class="${c.sfxPass ? 'on' : ''}" title="SFX pass: ${c.sfxPass ? 'done' : 'todo'}">S</i>
+  <i class="${c.art === 'final' ? 'on' : c.art === 'placeholder' ? 'art-placeholder' : ''}" title="Art: ${ART_LABEL[c.art || 'none']}">A</i></span>`;
+// Mod classes: the server's /art route (art state known from cards.json). Base classes: the local
+// gamedata/ portrait; existence is only known once it loads, so thumbnails hide themselves on error.
+const artSrc = c => CLASSES[S.cls].dev ? `/art/${encodeURIComponent(c.entry)}.png?c=${S.cls}&v=${imgver}`
+  : `/baseart/${S.cls}/${encodeURIComponent(c.entry)}.png`;
+const hasArt = c => CLASSES[S.cls].dev ? (c.art || 'none') !== 'none' : true;
 
-function numsHtml(n){
-  const ks = Object.keys(n||{});
-  if(!ks.length) return '<span class="up">—</span>';
-  return ks.map(k=>`${k} ${n[k]}`).join("<br>");
+function toolbarHtml(n) {
+  const chips = [];
+  if (S.q) chips.push(`<span class="achip"><small>search</small> “${esc(S.q)}”<button data-clear="q" title="Remove">✕</button></span>`);
+  for (const [k, set] of Object.entries(S.f)) for (const v of set)
+    chips.push(`<span class="achip"><small>${esc(FBY[k]?.label || k)}</small> ${esc(v)}<button data-unf="${k}" data-v="${esc(v)}" title="Remove">✕</button></span>`);
+  const sorts = [['rarity', 'Rarity'], ['name', 'Name'], ['cost', 'Cost'], ['type', 'Type'], ['mech', 'Mechanic'], ...(CLASSES[S.cls].dev ? [['qa', 'QA progress'], ['art', 'Art state']] : [])];
+  return `<div class="toolbar" id="toolbar"><span class="count"><b style="color:var(--ink)">${n}</b> of ${cards().length}</span>
+    <span class="actchips">${chips.join('')}</span>
+    <span class="tright">
+      ${CLASSES[S.cls].dev && n ? `<button class="btn" data-copycmds="1" title="Console command for every card listed, one per line (filter QA: Untested first for a test pass)">⧉ Commands</button>
+      <button class="btn" data-copyart="1" title="png filename — name (type, rarity) — text for every card listed: art-direction handoff">⧉ Art list</button>` : ''}
+      <select id="sortSel">${sorts.map(([k, l]) => `<option value="${k}" ${S.sort === k ? 'selected' : ''}>Sort: ${l}</option>`).join('')}</select>
+      <button class="btn" id="dirBtn" title="Reverse order">${S.dir > 0 ? '↑' : '↓'}</button>
+      <span class="seg small" id="layoutSeg"><button data-l="table" class="${S.layout === 'table' ? 'on' : ''}">☰ Table</button><button data-l="gallery" class="${S.layout === 'gallery' ? 'on' : ''}">▦ Gallery</button></span>
+    </span></div>`;
 }
-
-function catHtml(c){
-  return (c.mechanics||["None"]).map(m=>`<span class="tag m-${esc(m)}">${esc(m)}</span>`).join("")
-    + "<br>" + (c.role||["Standalone"]).map(r=>`<span class="tag r-${esc(r)}">${esc(r)}</span>`).join("");
-}
-
-function render(){
-  const tb = document.getElementById("rows");
+function renderCards() {
   const list = visible();
-  const dev = MODE==="dev";
-  tb.innerHTML = "";
-  list.forEach(c=>{
-    const tr = document.createElement("tr");
-    const color = `var(${RAR_COLOR[c.rarity]||"--muted"})`;
-    let html = "";
-    if(dev){
-      const art = c.art || "none";
-      const isNone = art === "none";
-      const artLabel = {none:"No Art", placeholder:"Placeholder", final:"Final"}[art];
-      html += `<td class="thumb"><img loading="lazy" src="art/${esc(c.entry)}.png?c=${esc(CLASSES[CLS].character)}&v=${imgver}" class="${isNone?"noart":""}" alt="" title="${esc(c.entry.toLowerCase())}.png — click to open"></td>`;
-      const bf = BRIEFS[c.name] || {};
-      var devTail = `
-        <td><input class="bfield aartist" data-name="${esc(c.name)}" value="${esc(bf.artist||"")}" placeholder="—" title="Artist working on this card (saved on change)">
-          <select class="bfield astage" data-name="${esc(c.name)}" title="Art stage shown on the art tracker (Final comes from the ★ final flag)">${STAGE_OPTS.map(([v,l])=>`<option value="${v}" ${(bf.stage||"")===v?"selected":""}>${l}</option>`).join("")}</select></td>
-        <td><textarea class="bfield abrief" data-name="${esc(c.name)}" rows="4" placeholder="notes for the artist…" title="Art brief (saved on change)">${esc(bf.brief||"")}</textarea></td>
-        <td><button class="copy" data-cmd="card ${esc(CLASSES[CLS].prefix)}${esc(c.entry)}" title="copy console command">card ${esc(CLASSES[CLS].prefix)}${esc(c.entry)}</button></td>
-        <td class="artcell">
-          <span class="artbadge art-${art}">${artLabel}</span>
-          <button class="afinal ${art==="final"?"on":""}" data-entry="${esc(c.entry)}" ${isNone?"disabled":""}
-            title="${isNone?"Add real art first (still a card.png duplicate)":(art==="final"?"Flagged Final — click to unflag":"Flag art as Final")}">${art==="final"?"★ final":"☆ final"}</button>
-        </td>
-        <td class="tcell">
-          <button class="tog ${c.tested?"on":""}" data-entry="${esc(c.entry)}" title="${c.tested?"Tested — click to clear":"Not tested — click to mark tested"}">${c.tested?"✅":"❌"}</button>
-        </td>
-        <td class="tcell">
-          <button class="tog ${c.vfxPass?"on":""}" data-field="vfxPass" data-entry="${esc(c.entry)}" title="${c.vfxPass?"VFX pass done — click to clear":"VFX pass not done — click to mark done"}">${c.vfxPass?"✨":"❌"}</button>
-        </td>
-        <td class="tcell">
-          <button class="tog ${c.sfxPass?"on":""}" data-field="sfxPass" data-entry="${esc(c.entry)}" title="${c.sfxPass?"SFX pass done — click to clear":"SFX pass not done — click to mark done"}">${c.sfxPass?"🔊":"❌"}</button>
-        </td>`;
-    } else { var devTail = ""; }
-    html += `
-      <td class="namecell">
-        <span class="name">${esc(c.name)}</span>
-        <span class="entry">${esc(c.entry)}</span>
-      </td>
-      <td class="meta">${esc(String(c.cost))}</td>
-      <td class="meta">${esc(c.type)}<br><span class="badge">${esc(c.target)}</span></td>
-      <td><span class="rar" style="background:${color}33;color:${color}">${esc(c.rarity)}</span></td>
-      <td>${catHtml(c)}</td>
-      <td class="text">${esc(c.text)}</td>
-      <td class="nums">${numsHtml(c.numbers)}</td>
-      <td class="up">${esc(c.upgrade||"none")}</td>` + devTail;
-    tr.innerHTML = html;
-    tb.appendChild(tr);
-  });
-  if(dev){
-    // Tested progress tracks the core (draftable) pool; Token-rarity familiar payloads are noted separately.
-    const core = CARDS.filter(c=>c.rarity!=="Token");
-    const tokenN = CARDS.length - core.length;
-    const tested = core.filter(c=>c.tested).length;
-    document.getElementById("count").textContent =
-      `${tested}/${core.length} core tested${tokenN?` (+${tokenN} tokens)`:""} · showing ${list.length}`;
-    document.getElementById("barfill").style.width = (core.length? (tested/core.length*100):0)+"%";
+  const dev = CLASSES[S.cls].dev;
+  const err = DATA[S.cls]?.error;
+  let h = toolbarHtml(list.length);
+  if (err) h += `<div class="empty">Could not load <code>${esc(CLASSES[S.cls].file)}</code> (${esc(err)}).<br>${dev ? `Run <code>node Docs/card-data/regen.js --character ${S.cls}</code>.` : 'Run <code>node Docs/card-data/gen-basegame.js</code>.'}</div>`;
+  else if (!list.length) h += `<div class="empty">No cards match. <button class="linkbtn" data-clear="all">Clear filters</button></div>`;
+  else if (S.layout === 'table') {
+    const th = (k, l) => `<th${k ? ` data-sort="${k}"` : ''}>${l}${S.sort === k ? ` <span class="arr">${S.dir > 0 ? '▲' : '▼'}</span>` : ''}</th>`;
+    h += `<table class="cards"><thead><tr><th></th>${th('name', 'Card')}${th('cost', 'Cost')}${th('type', 'Type')}${th('rarity', 'Rarity')}${th('', 'Text')}${th('', 'Upgrade')}${th('mech', 'Tags')}${dev ? th('qa', 'QA') : ''}</tr></thead><tbody>` +
+      list.map(c => `<tr data-card="${esc(c.entry)}" class="${c.entry === S.card ? 'sel' : ''}">
+        <td class="th">${hasArt(c) ? `<img loading="lazy" src="${artSrc(c)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'none'}))">` : '<span class="none"></span>'}</td>
+        <td><div class="nm">${esc(c.name)}${c.multiplayer ? '<span class="mp">MP</span>' : ''}</div><div class="en">${esc(c.entry)}</div></td>
+        <td><span class="cost">${esc(costLabel(c))}</span></td>
+        <td class="m">${esc(c.type)}<div class="en">${esc(c.target)}</div></td>
+        <td><span class="rar" style="background:color-mix(in srgb, ${rcol(c.rarity)} 20%, transparent);color:${rcol(c.rarity)}">${esc(c.rarity)}</span></td>
+        <td><div class="clamp" title="${esc(textOf(c))}">${esc(textOf(c))}</div></td>
+        <td><span class="up ${!c.upgrade || c.upgrade === 'none' ? 'none' : ''}">${esc(c.upgrade || 'none')}</span></td>
+        <td>${tagsHtml(c, true)}</td>
+        ${dev ? `<td>${qaHtml(c)}</td>` : ''}</tr>`).join('') + `</tbody></table>`;
   } else {
-    document.getElementById("count").textContent = `${CARDS.length} cards · showing ${list.length}`;
+    // gallery, grouped by the sort key when it is categorical
+    const groupOf = { rarity: c => c.rarity, type: c => c.type, mech: c => mechOf(c)[0], cost: c => 'Cost ' + costLabel(c), art: c => ART_LABEL[c.art || 'none'] }[S.sort];
+    let last = null;
+    h += `<div class="gallery">` + list.map(c => {
+      let sec = '';
+      if (groupOf) { const g = groupOf(c); if (g !== last) { last = g; sec = `<div class="section-h">${esc(g)} · ${list.filter(x => groupOf(x) === g).length}</div>`; } }
+      return sec + `<div class="tile ${c.entry === S.card ? 'sel' : ''}" data-card="${esc(c.entry)}"><canvas data-k="${esc(c.entry)}"></canvas>
+        <div class="cap">${dev ? qaHtml(c) : esc(c.entry)}</div></div>`;
+    }).join('') + `</div>`;
+  }
+  const main = $('main');
+  const keepScroll = main.dataset.shown === 'cards' ? main.scrollTop : 0;
+  main.innerHTML = h;
+  main.dataset.shown = 'cards';
+  main.scrollTop = keepScroll;
+  const tb = $('toolbar');
+  if (tb) main.style.setProperty('--tbh', tb.offsetHeight + 'px');
+  if (S.layout === 'gallery') main.querySelectorAll('canvas[data-k]').forEach(cv => io.observe(cv));
+}
+
+// ---- card frame rendering (pages/frame-preview renderer) -------------------------------------
+const FP = window.FramePreview;
+const fpReady = FP ? FP.ready().catch(() => null) : Promise.resolve(null);
+const FRAME_RARITY = { Starter: 'common', Common: 'common', Token: 'common', Uncommon: 'uncommon', Rare: 'rare', Special: 'rare', Ancient: 'ancient', Status: 'status', Curse: 'curse' };
+const imgCache = new Map();
+function loadImg(src) {
+  if (!imgCache.has(src)) imgCache.set(src, new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }));
+  return imgCache.get(src);
+}
+function styleOf(c) {
+  if (S.cls === 'augur') return 'augur';
+  if (S.cls !== 'witch') return 'status';               // base-game classes: neutral frame
+  if (c.rarity === 'Status') return 'status';
+  return /[\\/]Familiar[\\/]/.test(c.file || '') ? 'familiar' : 'witch';
+}
+async function drawCard(canvas, c, cssWidth, up) {
+  if (!FP) return;
+  await fpReady;
+  const art = hasArt(c) ? await loadImg(artSrc(c)) : null;
+  const u = up ? upgraded(c) : null;
+  const raw = rawDesc(c) || c.text || '';
+  const desc = FP.locToMarkup(raw, u ? u.numbers : c.numbers, !!up);
+  const type = String(c.type).toLowerCase();
+  FP.renderCard(canvas, {
+    style: styleOf(c), type: ['attack', 'skill', 'power', 'status', 'curse'].includes(type) ? type : 'skill',
+    rarity: FRAME_RARITY[c.rarity] || 'common', title: c.name, upgraded: !!up,
+    cost: costKey(c) === 'Unplayable' ? '' : String(u ? u.cost : c.cost), desc, art, ingame: true,
+    scale: cssWidth / 340 * Math.min(window.devicePixelRatio || 1, 2),
+    emptyText: CLASSES[S.cls].dev ? ['No art yet', c.entry.toLowerCase() + '.png'] : ['No art', 'not in gamedata/'],
+  });
+}
+const io = new IntersectionObserver(entries => {
+  for (const e of entries) if (e.isIntersecting) {
+    io.unobserve(e.target);
+    const c = cards().find(x => x.entry === e.target.dataset.k);
+    if (c) drawCard(e.target, c, e.target.getBoundingClientRect().width || 190, false);
+  }
+}, { root: null, rootMargin: '500px' });
+
+// ---- rendering: pool ------------------------------------------------------------------------
+const pct = (n, d) => d ? 100 * n / d : 0;
+const fmtP = p => (p >= 9.95 ? Math.round(p) : p.toFixed(1)) + '%';
+const draftOf = k => (DATA[k]?.cards || []).filter(isDraft);
+const median = a => { const s = [...a].sort((x, y) => x - y); const m = s.length >> 1; return s.length ? (s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) : 0; };
+const filt = (pairs) => `data-filter="${esc(JSON.stringify(pairs))}"`;
+
+function renderPool() {
+  const all = cards(), D = all.filter(isDraft);
+  const cfg = CLASSES[S.cls];
+  const others = BASE.filter(k => k !== S.cls && draftOf(k).length);
+  const share = (k, pred) => { const d = draftOf(k); return pct(d.filter(pred).length, d.length); };
+  const baseShare = pred => median(others.map(k => share(k, pred)));
+  const cmp = (mine, base, unit = '%') => {
+    const d = mine - base;
+    const cls = Math.abs(d) < 3 ? '' : d > 0 ? 'delta-up' : 'delta-dn';
+    return `<span class="${cls}">${d >= 0 ? '+' : ''}${unit === '%' ? Math.round(d) + ' pts' : d.toFixed(2)}</span> vs base median ${unit === '%' ? fmtP(base) : base.toFixed(2)}`;
+  };
+  let h = `<div class="dash">`;
+
+  // KPI tiles
+  const byPool = {}; for (const c of all) byPool[poolOf(c)] = (byPool[poolOf(c)] || 0) + 1;
+  const extra = POOL_ORDER.slice(1).filter(p => byPool[p]).map(p => `+${byPool[p]} ${p}`).join(' · ');
+  const avgCost = arr => { const n = arr.filter(c => /^\d+$/.test(String(c.cost))); return n.length ? n.reduce((s, c) => s + Number(c.cost), 0) / n.length : 0; };
+  const baseCost = median(others.map(k => avgCost(draftOf(k))));
+  const baseN = median(others.map(k => draftOf(k).length));
+  h += `<div class="box s3 kpi"><h3>Draftable pool</h3><b>${D.length}</b><small>${extra || 'no tokens / spawned / MP-only'}</small><div class="cmp">base-class median ${Math.round(baseN)}</div></div>`;
+  for (const t of ['Attack', 'Skill', 'Power']) {
+    const p = pct(D.filter(c => c.type === t).length, D.length);
+    h += `<div class="box s3 kpi"><h3>${t}s</h3><b>${fmtP(p)}</b><small>${D.filter(c => c.type === t).length} cards</small><div class="cmp">${cmp(p, baseShare(c => c.type === t))}</div></div>`;
+  }
+
+  // Rarity x type
+  const types = TYPE_ORDER.filter(t => D.some(c => c.type === t)).concat([...new Set(D.map(c => c.type))].filter(t => !TYPE_ORDER.includes(t)));
+  const rars = RAR_ORDER.filter(r => D.some(c => c.rarity === r));
+  h += `<div class="box s5"><h3>Rarity × type <span class="r">draftable · click a cell to list it</span></h3><table class="mx"><thead><tr><th></th>${types.map(t => `<th>${t}</th>`).join('')}<th>Σ</th></tr></thead><tbody>` +
+    rars.map(r => `<tr><td class="lab" style="color:${rcol(r)}">${r}</td>${types.map(t => {
+      const n = D.filter(c => c.rarity === r && c.type === t).length;
+      return `<td class="c ${n ? '' : 'z'}" ${filt({ pool: ['Draftable'], rarity: [r], type: [t] })}>${n}</td>`;
+    }).join('')}<td class="c" ${filt({ pool: ['Draftable'], rarity: [r] })}><b>${D.filter(c => c.rarity === r).length}</b></td></tr>`).join('') +
+    `</tbody><tfoot><tr><td class="lab">Σ</td>${types.map(t => { const n = D.filter(c => c.type === t).length; return `<td class="c" ${filt({ pool: ['Draftable'], type: [t] })}>${n} <span style="font-weight:400">${fmtP(pct(n, D.length))}</span></td>`; }).join('')}<td>${D.length}</td></tr></tfoot></table></div>`;
+
+  // Mechanic x role
+  const roles = ROLES.filter(r => D.some(c => roleOf(c).includes(r)));
+  h += `<div class="box s7"><h3>Mechanic × role <span class="r">draftable · multi-tag cards count in every cell they span</span></h3><table class="mx"><thead><tr><th></th>${roles.map(r => `<th>${r}</th>`).join('')}<th>Σ</th></tr></thead><tbody>` +
+    cfg.mechanics.map(m => {
+      const inM = D.filter(c => mechOf(c).includes(m));
+      const hole = m !== 'None' && !inM.some(c => roleOf(c).includes('Payoff'));
+      return `<tr class="${hole ? 'hole' : ''}"><td class="lab"><span class="tag m-${m}">${m}</span>${hole ? '<span class="flag miss" title="Pillar with no Payoff card">no payoff</span>' : ''}</td>` +
+        roles.map(r => { const n = inM.filter(c => roleOf(c).includes(r)).length; return `<td class="c ${n ? '' : 'z'} ${r === 'Payoff' ? 'payoff' : ''}" ${filt({ pool: ['Draftable'], mech: [m], role: [r] })}>${n}</td>`; }).join('') +
+        `<td class="c" ${filt({ pool: ['Draftable'], mech: [m] })}><b>${inM.length}</b></td></tr>`;
+    }).join('') + `</tbody><tfoot><tr><td class="lab">Σ</td>${roles.map(r => `<td>${D.filter(c => roleOf(c).includes(r)).length}</td>`).join('')}<td></td></tr></tfoot></table>
+    <p class="hint">Payoff-cluster test (Docs/class-pool-analysis.md): a pillar needs payoffs to be a pillar. A red row is a mechanic with no Payoff card.</p></div>`;
+
+  // Cost curve vs base
+  const buckets = ['0', '1', '2', '3+', 'X'];
+  const mine = buckets.map(b => pct(D.filter(c => costKey(c) === b).length, D.length));
+  const base = buckets.map(b => median(others.map(k => share(k, c => costKey(c) === b))));
+  const mx = Math.max(...mine, ...base, 1);
+  h += `<div class="box s5"><h3>Cost curve <span class="r">avg ${avgCost(D).toFixed(2)} · base median ${baseCost.toFixed(2)}</span></h3><div class="curve">` +
+    buckets.map((b, i) => `<div class="col" ${filt({ pool: ['Draftable'], cost: [b] })} title="${cfg.label} ${fmtP(mine[i])} · base median ${fmtP(base[i])}"><div class="bars2"><span style="height:${100 * mine[i] / mx}%;background:var(--gold)"></span><span style="height:${100 * base[i] / mx}%;background:var(--line)"></span></div><span class="lab">${b} · ${fmtP(mine[i])}</span></div>`).join('') +
+    `</div><div class="legend"><span><i style="background:var(--gold)"></i>${cfg.label}</span><span><i style="background:var(--line)"></i>Base-class median</span></div></div>`;
+
+  // Sub-archetypes by pillar
+  const subs = {};
+  for (const c of D) for (const s of c.sub || []) { const [p, n] = s.includes(':') ? s.split(':') : ['Other', s]; ((subs[p] ||= {})[s] ||= []).push(c); }
+  const smax = Math.max(1, ...Object.values(subs).flatMap(o => Object.values(o).map(a => a.length)));
+  const pillars = Object.keys(subs).sort((a, b) => rank(cfg.mechanics, a) - rank(cfg.mechanics, b) || a.localeCompare(b));
+  h += `<div class="box s7"><h3>Sub-archetypes <span class="r">draftable · click to list</span></h3>` + (pillars.length ? pillars.map(p =>
+    `<div class="pillar">${esc(p)}</div><div class="hbars">` + Object.entries(subs[p]).sort((a, b) => b[1].length - a[1].length).map(([s, arr]) =>
+      `<div class="hb" ${filt({ pool: ['Draftable'], sub: [s] })}><span>${esc(s.split(':').pop())}</span><span class="track"><span class="m-${esc(p)}" style="width:${100 * arr.length / smax}%;background:currentColor;opacity:.75"></span></span><span class="n">${arr.length}</span></div>`).join('') + `</div>`).join('')
+    : `<p class="hint">No sub-archetype tags yet. Tag cards with the <code>card-db-update</code> skill (vocabulary: Docs/card-data/taxonomy.md).</p>`) + `</div>`;
+
+  // Threads vs every class
+  const tagged = k => draftOf(k).some(c => (c.threads || []).length);
+  const cols = [S.cls, ...KEYS.filter(k => k !== S.cls && tagged(k))];
+  const threadSet = [...new Set(KEYS.flatMap(k => draftOf(k).flatMap(c => c.threads || [])))];
+  const tShare = (k, t) => share(k, c => (c.threads || []).includes(t));
+  const tBase = t => median(others.map(k => tShare(k, t)));
+  threadSet.sort((a, b) => tBase(b) - tBase(a) || a.localeCompare(b));
+  const heat = p => `background:color-mix(in srgb, var(--gold) ${Math.min(60, p * 2.2)}%, transparent)`;
+  h += `<div class="box s12"><h3>Functional threads vs every class <span class="r">% of each draftable pool · click a row to list ${esc(cfg.label)}'s cards</span></h3><div style="overflow:auto"><table class="mx"><thead><tr><th style="text-align:left">Thread</th>` +
+    cols.map(k => `<th class="${k === S.cls ? 'me' : ''}">${esc(CLASSES[k].label)}</th>`).join('') + `<th>Base median</th></tr></thead><tbody>` +
+    threadSet.map(t => {
+      const me = tShare(S.cls, t), b = tBase(t), n = D.filter(c => (c.threads || []).includes(t)).length;
+      const flag = !tagged(S.cls) ? '' : b >= 4 && n === 0 ? '<span class="flag miss" title="Base classes carry this; this pool has none">missing</span>'
+        : n >= 3 && me >= 2 * b ? '<span class="flag heavy" title="At least twice the base median">heavy</span>' : '';
+      return `<tr><td class="lab c" ${filt({ pool: ['Draftable'], thread: [t] })}>${esc(t)}${flag}</td>` +
+        cols.map(k => { const p = tShare(k, t), cnt = draftOf(k).filter(c => (c.threads || []).includes(t)).length; return `<td class="${k === S.cls ? 'me' : ''} ${cnt ? '' : 'z'}" style="${cnt ? heat(p) : ''}" title="${cnt} cards">${cnt ? fmtP(p) : '·'}</td>`; }).join('') +
+        `<td>${fmtP(b)}</td></tr>`;
+    }).join('') + `</tbody></table></div><p class="hint">${tagged(S.cls) ? '' : `<b class="warn" style="color:var(--warn)">${esc(cfg.label)} has no thread tags yet</b> (tag them with the <code>card-db-update</code> skill), so its column is empty. `}Vocabulary + definitions: Docs/card-data/taxonomy.md. “missing” = base median ≥ 4% and this pool has none; “heavy” = ≥ 2× the base median (3+ cards).</p></div>`;
+
+  h += `</div>`;
+  $('main').innerHTML = h;
+  $('main').dataset.shown = 'pool';
+}
+
+// ---- drawer ---------------------------------------------------------------------------------
+const STAGE_OPTS = [['', 'auto (from artist)'], ['assigned', 'Assigned'], ['sketching', 'Sketching']];
+function drawerList() { return S.view === 'cards' && LIST.length ? LIST : cards(); }
+function openCard(entry) {
+  S.card = entry;
+  renderDrawer();
+  document.querySelectorAll('[data-card].sel').forEach(e => e.classList.remove('sel'));
+  document.querySelectorAll(`#main [data-card="${CSS.escape(entry)}"]`).forEach(e => { e.classList.add('sel'); e.scrollIntoView({ block: 'nearest' }); });
+  writeHash();
+}
+function closeCard() {
+  S.card = '';
+  $('drawer').classList.remove('on'); $('scrim').classList.remove('on');
+  $('drawer').setAttribute('aria-hidden', 'true');
+  writeHash();
+}
+function step(d) {
+  const list = drawerList(); if (!list.length) return;
+  const i = list.findIndex(c => c.entry === S.card);
+  openCard(list[(i + d + list.length) % list.length].entry);
+}
+function renderDrawer() {
+  const c = cards().find(x => x.entry === S.card);
+  if (!c) { closeCard(); return; }
+  const cfg = CLASSES[S.cls], dev = cfg.dev;
+  const list = drawerList(), i = list.findIndex(x => x.entry === c.entry);
+  $('dTitle').innerHTML = `${esc(c.name)} <span class="rar" style="background:color-mix(in srgb, ${rcol(c.rarity)} 20%, transparent);color:${rcol(c.rarity)};vertical-align:2px">${esc(c.rarity)}</span>`;
+  $('dPos').textContent = i >= 0 ? `${i + 1} / ${list.length}` : '';
+  const u = upgraded(c);
+  const cmd = `card ${cfg.prefix || ''}${c.entry}`;
+  // The upgraded render needs the raw loc (base-game text is pre-flattened, so it could not show the
+  // new numbers); a "custom" upgrade still renders, flagged, since IfUpgraded text may differ.
+  const showUp = !!rawDesc(c) && (u || (c.upgrade && c.upgrade !== 'none'));
+  let h = `<div class="dart"><figure><canvas id="cvBase"></canvas><figcaption>Base</figcaption></figure>${showUp ? `<figure><canvas id="cvUp"></canvas><figcaption>Upgraded${u ? '' : ' (custom: numbers not modelled)'}</figcaption></figure>` : ''}</div>`;
+  if (dev) {
+    h += `<div class="dactions">
+      <button class="btn ${c.tested ? 'on' : ''}" data-toggle="tested" title="Toggle (t)">${c.tested ? '✓ Tested' : '○ Untested'}</button>
+      <button class="btn ${c.vfxPass ? 'on' : ''}" data-toggle="vfxPass" title="Toggle (v)">${c.vfxPass ? '✓' : '○'} VFX pass</button>
+      <button class="btn ${c.sfxPass ? 'on' : ''}" data-toggle="sfxPass" title="Toggle (s)">${c.sfxPass ? '✓' : '○'} SFX pass</button>
+      <button class="btn" data-copy="${esc(cmd)}" title="Copy console command (c)">⧉ <span class="mono">${esc(cmd)}</span></button>
+      ${ROOT && c.file ? `<a class="btn" href="vscode://file/${esc(ROOT)}/${esc(c.file)}" title="${esc(c.file)}">Open source ↗</a>` : ''}
+    </div>`;
+  } else if (c.file) h += `<div class="dactions"><span class="btn" style="cursor:default" title="Decompiled base-game source">${esc(c.file.split('/').pop())}</span>${ROOT ? `<a class="btn" href="vscode://file/${esc(ROOT)}/${esc(c.file)}">Open decompile ↗</a>` : ''}</div>`;
+  h += `<div class="dsec"><h4>Card</h4><dl class="facts">
+    <dt>Entry</dt><dd class="mono">${esc(c.entry)}</dd>
+    <dt>Cost · type</dt><dd>${esc(costLabel(c))} · ${esc(c.type)} → ${esc(c.target)}</dd>
+    <dt>Pool</dt><dd>${esc(poolOf(c))}${c.multiplayer ? ' (multiplayer only)' : ''}</dd>
+    <dt>Upgrade</dt><dd>${esc(c.upgrade || 'none')}</dd></dl></div>`;
+  const ks = Object.keys(c.numbers || {});
+  if (ks.length) h += `<div class="dsec"><h4>Numbers</h4><table class="nums">${ks.map(k => {
+    const a = c.numbers[k], b = u?.numbers[k];
+    return `<tr><td class="k">${esc(k)}</td><td class="v">${esc(a)}${b != null && b !== a ? ` <span class="arrow">→ ${esc(b)}</span>` : ''}</td></tr>`;
+  }).join('')}${u && String(u.cost) !== String(c.cost) ? `<tr><td class="k">Cost</td><td class="v">${esc(c.cost)} <span class="arrow">→ ${esc(u.cost)}</span></td></tr>` : ''}</table></div>`;
+  h += `<div class="dsec"><h4>Text</h4><div class="text">${esc(textOf(c)) || '<i style="color:var(--muted)">no text</i>'}</div></div>`;
+  // notes are lifted from the card's XML doc comment: show <see cref="X" /> as X
+  if (c.note) h += `<div class="dsec"><h4>Design note</h4><div class="note">${esc(c.note.replace(/<see\s+cref="([^"]+)"\s*\/>/g, '$1'))}</div></div>`;
+  const tagBtns = (k, vals, cls) => vals.map(v => `<button class="tag ${cls(v)}" data-tagf="${k}" data-v="${esc(v)}" title="Show all ${esc(v)} cards">${esc(v)}</button>`).join('');
+  h += `<div class="dsec"><h4>Tags <span style="text-transform:none;letter-spacing:0;font-weight:400">click to filter</span></h4>
+    ${tagBtns('mech', mechOf(c), v => 'm-' + v)}${tagBtns('role', roleOf(c), v => 'r-' + v)}<br>
+    ${tagBtns('sub', c.sub || [], () => 'sub')}${tagBtns('thread', c.threads || [], () => 'th')}
+    ${!(c.sub || []).length && !(c.threads || []).length ? '<span style="color:var(--muted);font-size:12px">no sub-archetype / thread tags</span>' : ''}</div>`;
+  if (dev) {
+    const bf = BRIEFS[c.name] || {};
+    const art = c.art || 'none';
+    h += `<div class="dsec"><h4>Art <span class="artbadge art-${art}">${ART_LABEL[art]}</span>
+        <button class="btn ${art === 'final' ? 'on' : ''}" data-artfinal="1" ${art === 'none' ? 'disabled title="Add real art first (still a card.png duplicate)"' : ''} style="padding:2px 9px">${art === 'final' ? '★ Final' : '☆ Mark final'}</button>
+        <a href="/pages/art-tracker.html#char=${S.cls}&item=${encodeURIComponent(c.entry)}" target="_blank" style="margin-left:auto;text-transform:none;letter-spacing:0;font-weight:400">Art tracker ↗</a></h4>
+      <div class="artgrid">
+        <label>Artist<input class="ein" id="eArtist" value="${esc(bf.artist || '')}" placeholder="—"></label>
+        <label>Stage<select class="ein" id="eStage">${STAGE_OPTS.map(([v, l]) => `<option value="${v}" ${(bf.stage || '') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+        <label style="grid-column:1/-1">Brief<textarea class="ein ebrief" id="eBrief" placeholder="Notes for the artist…">${esc(bf.brief || '')}</textarea></label>
+      </div><div class="en" style="margin-top:4px">source: ${esc(c.entry.toLowerCase())}.png · saves on change</div></div>`;
+  }
+  h += `<div class="keys"><span><kbd>←</kbd><kbd>→</kbd> prev / next</span>${dev ? '<span><kbd>t</kbd> tested</span><span><kbd>v</kbd> VFX</span><span><kbd>s</kbd> SFX</span><span><kbd>c</kbd> copy command</span>' : ''}<span><kbd>Esc</kbd> close</span></div>`;
+  $('dBody').innerHTML = h;
+  $('drawer').classList.add('on'); $('scrim').classList.add('on');
+  $('drawer').setAttribute('aria-hidden', 'false');
+  drawCard($('cvBase'), c, 270, false);
+  if ($('cvUp')) drawCard($('cvUp'), c, 270, true);
+}
+
+// ---- writes ---------------------------------------------------------------------------------
+let toastT;
+function toast(msg, err) {
+  const t = $('toast'); t.textContent = msg; t.classList.toggle('err', !!err); t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), err ? 4000 : 1400);
+}
+function offline(msg) { $('offline').hidden = false; $('offline').innerHTML = msg; }
+let PENDING = 0, LAST_WRITE = 0;   // in-flight saves: a background reload must never race them
+async function post(url, body) {
+  PENDING++;
+  try {
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, character: S.cls }) });
+    if (!r.ok) throw new Error(await r.text());
+    return r.json();
+  } finally { PENDING--; LAST_WRITE = Date.now(); }
+}
+const TOGGLE_API = { tested: '/api/tested', vfxPass: '/api/vfxpass', sfxPass: '/api/sfxpass' };
+const TOGGLE_LABEL = { tested: 'Tested', vfxPass: 'VFX pass', sfxPass: 'SFX pass' };
+async function toggle(field) {
+  const c = cards().find(x => x.entry === S.card); if (!c || !CLASSES[S.cls].dev) return;
+  const next = !c[field];
+  c[field] = next; refreshAfterWrite();
+  try { await post(TOGGLE_API[field], { entry: c.entry, [field]: next }); toast(`${c.name}: ${TOGGLE_LABEL[field]} ${next ? '✓' : 'cleared'}`); }
+  catch (e) { c[field] = !next; refreshAfterWrite(); toast('Save failed — is the server running?', true); }
+}
+async function toggleArtFinal() {
+  const c = cards().find(x => x.entry === S.card); if (!c || (c.art || 'none') === 'none') return;
+  const next = !c.artFinal, prev = c.art;
+  c.artFinal = next; c.art = next ? 'final' : 'placeholder'; refreshAfterWrite();
+  try { const j = await post('/api/artfinal', { entry: c.entry, artFinal: next }); c.art = j.art; refreshAfterWrite(); toast(`${c.name}: art ${next ? 'Final ★' : 'unflagged'}`); }
+  catch (e) { c.artFinal = !next; c.art = prev; refreshAfterWrite(); toast('Save failed — is the server running?', true); }
+}
+async function saveBrief() {
+  const c = cards().find(x => x.entry === S.card); if (!c) return;
+  const artist = $('eArtist').value.trim(), stage = $('eStage').value, brief = $('eBrief').value.trim();
+  try {
+    await post('/api/brief', { name: c.name, artist, brief, stage });
+    if (artist || brief || stage) BRIEFS[c.name] = { artist, brief, ...(stage ? { stage } : {}) }; else delete BRIEFS[c.name];
+    for (const id of ['eArtist', 'eStage', 'eBrief']) { $(id).classList.add('saved'); setTimeout(() => $(id)?.classList.remove('saved'), 800); }
+  } catch (e) { toast('Could not save artist / brief — is the server running?', true); }
+}
+function refreshAfterWrite() {
+  // re-render the current view but keep drawer + scroll; the drawer re-renders its action buttons
+  if (S.view === 'cards') { renderFacets(); renderCards(); }
+  if (S.card) {
+    const ta = $('eBrief'), keep = ta && document.activeElement === ta;
+    if (!keep) renderDrawer();
+  }
+}
+async function copyText(txt) {
+  try { await navigator.clipboard.writeText(txt); return true; }
+  catch {
+    const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch {}
+    ta.remove(); return ok;
   }
 }
 
-function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m])); }
-
-async function copyText(txt){
-  try{ await navigator.clipboard.writeText(txt); return true; }
-  catch(e){
-    const ta=document.createElement("textarea"); ta.value=txt; ta.style.position="fixed"; ta.style.opacity="0";
-    document.body.appendChild(ta); ta.select();
-    let ok=false; try{ ok=document.execCommand("copy"); }catch(_){}
-    document.body.removeChild(ta); return ok;
-  }
+// ---- events ---------------------------------------------------------------------------------
+async function switchClass(k) {
+  if (k === S.cls) return;
+  S.cls = k; S.f = {}; S.q = ''; S.card = ''; S.sort = 'rarity'; S.dir = 1;
+  closeCard();
+  await loadBriefs();
+  $('main').dataset.shown = '';
+  render();
 }
+document.addEventListener('click', async e => {
+  const t = e.target;
+  const cls = t.closest('[data-cls]'); if (cls) return switchClass(cls.dataset.cls);
+  const v = t.closest('[data-view]'); if (v) { S.view = v.dataset.view; render(); return; }
+  const clr = t.closest('[data-clear]');
+  if (clr) { const k = clr.dataset.clear; if (k === 'all') { S.f = {}; S.q = ''; } else if (k === 'q') S.q = ''; else delete S.f[k]; render(); return; }
+  const un = t.closest('[data-unf]'); if (un) { S.f[un.dataset.unf]?.delete(un.dataset.v); render(); return; }
+  const fo = t.closest('.fopt'); if (fo) { toggleFilter(fo.dataset.f, fo.dataset.v); render(); return; }
+  const ft = t.closest('.facet > .ft'); if (ft) { const k = ft.parentElement.dataset.facet; openFacets.has(k) ? openFacets.delete(k) : openFacets.add(k); ft.parentElement.classList.toggle('open'); return; }
+  const lay = t.closest('[data-l]'); if (lay) { S.layout = lay.dataset.l; $('main').scrollTop = 0; render(); return; }
+  const srt = t.closest('th[data-sort]'); if (srt) { const k = srt.dataset.sort; S.dir = S.sort === k ? -S.dir : 1; S.sort = k; render(); return; }
+  if (t.closest('#dirBtn')) { S.dir = -S.dir; render(); return; }
+  const fc = t.closest('[data-filter]');
+  if (fc) { S.f = {}; S.q = ''; for (const [k, vals] of Object.entries(JSON.parse(fc.dataset.filter))) setFilter(k, vals); render(); return; }
+  const tf = t.closest('[data-tagf]'); if (tf) { S.f = {}; S.q = ''; setFilter(tf.dataset.tagf, [tf.dataset.v]); closeCard(); render(); return; }
+  const tg = t.closest('[data-toggle]'); if (tg) return toggle(tg.dataset.toggle);
+  if (t.closest('[data-artfinal]')) return toggleArtFinal();
+  const cp = t.closest('[data-copy]'); if (cp) { toast(await copyText(cp.dataset.copy) ? 'Copied: ' + cp.dataset.copy : 'Copy failed', false); return; }
+  if (t.closest('[data-copycmds]')) {
+    const lines = LIST.map(c => `card ${CLASSES[S.cls].prefix}${c.entry}`);
+    toast(await copyText(lines.join('\n')) ? `Copied ${lines.length} commands` : 'Copy failed'); return;
+  }
+  if (t.closest('[data-copyart]')) {
+    const rows = [...LIST].sort((a, b) => a.entry.localeCompare(b.entry))
+      .map(c => `${c.entry.toLowerCase()}.png — ${c.name} (${c.type}, ${c.rarity})${textOf(c) ? ' — ' + textOf(c) : ''}`);
+    toast(await copyText(rows.join('\n')) ? `Copied ${rows.length} cards` : 'Copy failed'); return;
+  }
+  if (t.closest('#dClose') || t.closest('#scrim')) return closeCard();
+  if (t.closest('#dPrev')) return step(-1);
+  if (t.closest('#dNext')) return step(1);
+  const card = t.closest('#main [data-card]'); if (card) return openCard(card.dataset.card);
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'q') {
+    S.q = e.target.value;
+    const pos = e.target.selectionStart;
+    renderFacets(); renderCards(); writeHash();
+    const q = $('q'); q.focus(); q.setSelectionRange(pos, pos);
+  }
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'sortSel') { S.sort = e.target.value; S.dir = 1; render(); }
+  if (['eArtist', 'eStage', 'eBrief'].includes(e.target.id)) saveBrief();
+});
+document.addEventListener('keydown', e => {
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
+  if (e.key === 'Escape') { if (typing) { document.activeElement.blur(); return; } if (S.card) closeCard(); return; }
+  if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === '/') { e.preventDefault(); if (S.view !== 'cards') { S.view = 'cards'; render(); } $('q')?.focus(); return; }
+  if (S.card) {
+    if (e.key === 'ArrowRight' || e.key === 'j') { e.preventDefault(); step(1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'k') { e.preventDefault(); step(-1); }
+    else if (CLASSES[S.cls].dev && e.key === 't') toggle('tested');
+    else if (CLASSES[S.cls].dev && e.key === 'v') toggle('vfxPass');
+    else if (CLASSES[S.cls].dev && e.key === 's') toggle('sfxPass');
+    else if (e.key === 'c') document.querySelector('#dBody [data-copy]')?.click();
+  } else if (S.view === 'cards' && (e.key === 'j' || e.key === 'ArrowDown' || e.key === 'Enter') && LIST.length) {
+    e.preventDefault(); openCard(LIST[0].entry);
+  }
+});
+window.addEventListener('hashchange', () => { readHash(); render(); if (S.card) renderDrawer(); else closeCard(); });
+document.addEventListener('visibilitychange', async () => {
+  // back to this tab: pick up regen.js / other-tab writes without a manual reload. Skipped while a save
+  // is in flight or just landed (the reload could read the file before the write), or a field is focused.
+  if (document.visibilityState !== 'visible' || !SERVED || PENDING || Date.now() - LAST_WRITE < 3000) return;
+  if (document.activeElement?.closest?.('#drawer') || document.activeElement?.id === 'q') return;
+  await reloadClass();
+  if (PENDING) return;
+  render(); if (S.card) renderDrawer();
+});
 
-document.addEventListener("click", async (e)=>{
-  const cp = e.target.closest(".copy");
-  if(cp){
-    const ok = await copyText(cp.dataset.cmd);
-    const old = cp.textContent;
-    cp.classList.add("done"); cp.textContent = ok?"copied!":"copy failed";
-    setTimeout(()=>{ cp.classList.remove("done"); cp.textContent=old; }, 900);
+// ---- boot -----------------------------------------------------------------------------------
+(async () => {
+  readHash();
+  if (!SERVED) {
+    offline('Opened from disk. Start the server and use <code>http://localhost:7820</code>: VS Code task <b>Card Designs: Serve</b>, <code>Docs/card-designs.cmd</code>, or <code>node Docs/card-data/server.js</code>.');
+    $('main').innerHTML = '';
     return;
   }
-  if(MODE==="dev"){
-    const tg = e.target.closest(".tog");
-    if(tg){
-      const field = tg.dataset.field || "tested";
-      const api = {tested:"/api/tested", vfxPass:"/api/vfxpass", sfxPass:"/api/sfxpass"}[field];
-      const entry = tg.dataset.entry;
-      const card = CARDS.find(c=>c.entry===entry);
-      const next = !card[field];
-      card[field] = next;
-      render();
-      if(SERVER){
-        try{
-          const r = await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({entry,[field]:next,character:CLASSES[CLS].character})});
-          if(!r.ok) throw new Error(await r.text());
-        }catch(err){
-          card[field] = !next; render();
-          document.body.classList.add("nosrv");
-          alert(`Could not save ${field} change — is the server running?\n`+err);
-        }
-      } else { document.body.classList.add("nosrv"); }
-      return;
-    }
-    const af = e.target.closest(".afinal");
-    if(af && !af.disabled){
-      const entry = af.dataset.entry;
-      const card = CARDS.find(c=>c.entry===entry);
-      const next = !card.artFinal;
-      card.artFinal = next;
-      card.art = next ? "final" : "placeholder";
-      render(); renderMakeup();
-      if(SERVER){
-        try{
-          const r = await fetch("/api/artfinal",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({entry,artFinal:next,character:CLASSES[CLS].character})});
-          if(!r.ok) throw new Error(await r.text());
-          const j = await r.json();
-          card.art = j.art; render(); renderMakeup();
-        }catch(err){
-          card.artFinal = !next; card.art = next ? "placeholder" : "final"; render(); renderMakeup();
-          document.body.classList.add("nosrv");
-          alert("Could not save Art-Final change — is the server running?\n"+err);
-        }
-      } else { document.body.classList.add("nosrv"); }
-      return;
-    }
-    if(e.target.closest("#exportUnfinished")){
-      const rows = CARDS.filter(c=>(c.art||"none")==="none")
-        .sort((a,b)=>a.entry.localeCompare(b.entry))
-        .map(c=>{
-          const desc = (c.text||"").replace(/\s*\n\s*/g," ").trim();
-          return `${c.entry.toLowerCase()}.png — ${c.name} (${c.type}, ${c.rarity})${desc?` — ${desc}`:""}`;
-        });
-      const ok = await copyText(rows.join("\n"));
-      const btn = document.getElementById("exportUnfinished");
-      const old = btn.textContent;
-      btn.textContent = ok ? `copied ${rows.length} cards!` : "copy failed";
-      setTimeout(()=>{ btn.textContent = old; }, 1200);
-      return;
-    }
-  }
-  const img = e.target.closest(".thumb img");
-  if(img){ window.open(img.src, "_blank"); return; }
-  const untested = e.target.closest('[data-t="untested"]');
-  if(untested){ untested.classList.toggle("on"); state.untested=!state.untested; render(); }
-  const noart = e.target.closest('[data-t="noart"]');
-  if(noart){ noart.classList.toggle("on"); state.noart=!state.noart; render(); }
-});
-
-document.getElementById("q").addEventListener("input", e=>{ state.q=e.target.value; render(); });
-
-// Artist / Art-Brief fields: save both values for the row whenever either changes.
-document.addEventListener("change", async (e)=>{
-  const f = e.target.closest(".bfield");
-  if(!f || MODE!=="dev") return;
-  const name = f.dataset.name;
-  const tr = f.closest("tr");
-  const artist = (tr.querySelector(".aartist")?.value || "").trim();
-  const brief = (tr.querySelector(".abrief")?.value || "").trim();
-  const stage = tr.querySelector(".astage")?.value || "";
-  if(artist || brief || stage) BRIEFS[name] = { artist, brief, ...(stage ? { stage } : {}) }; else delete BRIEFS[name];
-  if(SERVER){
-    try{
-      const r = await fetch("/api/brief",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,artist,brief,stage,character:CLASSES[CLS].character})});
-      if(!r.ok) throw new Error(await r.text());
-      f.classList.add("saved"); setTimeout(()=>f.classList.remove("saved"), 800);
-    }catch(err){
-      document.body.classList.add("nosrv");
-      alert("Could not save Artist/Brief change — is the server running?\n"+err);
-    }
-  } else { document.body.classList.add("nosrv"); }
-});
-
-document.body.classList.add("devmode");
-buildTabs();
-load();
+  $('main').innerHTML = '<div class="empty">Loading…</div>';
+  await loadAll();
+  await loadBriefs();
+  if (!FP) offline('Card frames unavailable: <code>/pages/frame-preview/renderer.js</code> did not load. The table still works.');
+  render();
+  if (S.card) renderDrawer();
+})();
+})();
 </script>
 </body>
 </html>

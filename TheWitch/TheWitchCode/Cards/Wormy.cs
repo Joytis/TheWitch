@@ -12,8 +12,9 @@ using MegaCrit.Sts2.Core.ValueProps;
 namespace TheWitch.TheWitchCode.Cards;
 
 /// <summary>
-/// Wormy: a playable nuisance status (from Wormy Apple). Pay 1 energy to clear one, but it bites — lose 1 life.
-/// Retain keeps it clinging to your hand; Exhaust removes it once played. Lives in the base-game StatusCardPool
+/// Wormy: a playable nuisance status (from Wormy's Apple, which turns your first Statuses each combat into it).
+/// Free to play: it bites (lose 1 HP) but draws a card. Retain keeps it clinging to your hand; Exhaust removes it
+/// once played. Lives in the base-game StatusCardPool
 /// (own [Pool] overrides WitchCard's, same as Ash) so it renders with the default grey status styling.
 /// </summary>
 [Pool(typeof(StatusCardPool))]
@@ -28,11 +29,12 @@ public sealed class Wormy : WitchCard
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Retain, CardKeyword.Exhaust];
 
     protected override IEnumerable<DynamicVar> CanonicalVars => [
-        new HpLossVar(1m)
+        new HpLossVar(1m),
+        new CardsVar(1),
     ];
 
     public Wormy()
-        : base(1, CardType.Status, CardRarity.Status, TargetType.Self)
+        : base(0, CardType.Status, CardRarity.Status, TargetType.Self)
     {
     }
 
@@ -41,5 +43,6 @@ public sealed class Wormy : WitchCard
         // Base-game wormy squirm on the player (globally preloaded).
         NCombatRoom.Instance?.CombatVfxContainer.AddChildSafely(NWormyImpactVfx.Create(Owner.Creature));
         await CreatureCmd.Damage(choiceContext, Owner.Creature, DynamicVars.HpLoss.BaseValue, ValueProp.Unblockable | ValueProp.Unpowered | ValueProp.Move, this, cardPlay);
+        await CardPileCmd.Draw(choiceContext, DynamicVars.Cards.IntValue, Owner);
     }
 }

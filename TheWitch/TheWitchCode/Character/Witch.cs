@@ -56,6 +56,8 @@ public class Witch : PlaceholderCharacterModel
     // Preload the non-globally-preloaded vfx scenes used by WitchFx signatures (powers have no
     // ExtraRunAssetPaths hook, so power-spawned vfx like the Bramble slice must preload here).
     protected override IEnumerable<string> ExtraAssetPaths => [
+        // The game reads the icon outline through the preload cache but never lists it itself.
+        CustomIconOutlineTexturePath,
         .. MegaCrit.Sts2.Core.Nodes.Vfx.NPowerUpVfx.AssetPaths,
         .. MegaCrit.Sts2.Core.Nodes.Vfx.NThinSliceVfx.AssetPaths,
         .. MegaCrit.Sts2.Core.Nodes.Vfx.NGroundFireVfx.AssetPaths,
@@ -108,7 +110,9 @@ public class Witch : PlaceholderCharacterModel
         return result;
     }
 
+    // 88x88 icon + its outline, both generated from charui/source/ by tools/gen-image-sizes.py (charicon pass).
     public override string CustomIconTexturePath => "character_icon_char_name.png".CharacterUiPath();
+    public override string CustomIconOutlineTexturePath => "character_icon_char_name_outline.png".CharacterUiPath();
     public override string CustomCharacterSelectIconPath => "char_select_char_name.png".CharacterUiPath();
     public override string CustomCharacterSelectLockedIconPath => "char_select_char_name_locked.png".CharacterUiPath();
     public override string CustomMapMarkerPath => "map_marker_char_name.png".CharacterUiPath();

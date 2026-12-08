@@ -28,6 +28,14 @@ Usage:
     py tools/gen-image-sizes.py --category powers   # seed-only category
     py tools/gen-image-sizes.py --nearest       # nearest-neighbour (pixel art)
 
+Character icon (top bar / run history / multiplayer / ancient dialogue): the
+source art ``charui/source/character_icon_char_name.png`` (any size,
+.gdignore'd) is fitted into the base-game 88x88 frame as
+``charui/character_icon_char_name.png``, and its white outline
+``charui/character_icon_char_name_outline.png`` is generated from it (the
+game tints it behind the icon). Always regenerated in bulk mode, or alone with
+``--category charicon``.
+
 Single-image mode (a big-image path argument) downscales just that one file to
 its small counterpart — the same path with the 'big/' folder removed, reusing
 the existing small's exact dimensions (falls back to 1/scale when new).
@@ -58,6 +66,20 @@ CATEGORIES = {
                "big": IMAGES_ROOT / "charui" / "big",
                "no_upscale": True,
                "derived": {"text_energy.png": "big_energy.png"}},
+}
+
+# Character icon: source art -> base-game-sized icon + outline (see module doc).
+# Base-game top_panel icons are 88x88 with ~4 px of transparent margin; the
+# outline matches theirs (fitted against ironclad/silent/necrobinder/regent/
+# defect: dilate 2.5 px, no blur).
+CHAR_ICON = {
+    "source": IMAGES_ROOT / "charui" / "source" / "character_icon_char_name.png",
+    "icon": IMAGES_ROOT / "charui" / "character_icon_char_name.png",
+    "outline": IMAGES_ROOT / "charui" / "character_icon_char_name_outline.png",
+    "size": 88,
+    "margin": 5,
+    "outline_radius": 2.5,
+    "outline_blur": 0.0,
 }
 
 # Localization files are the authoritative content lists for powers/potions
@@ -170,6 +192,54 @@ def scale_one_big(arg: str, scale: float, resample, dry_run: bool) -> int:
     return 1
 
 
+def _white_outline():
+    """pack-atlases.py's outline generator (the relic/potion one), so the two
+    can never drift apart. Loaded by path: the file name has a hyphen."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "pack_atlases", REPO_ROOT / "tools" / "pack-atlases.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.white_outline
+
+
+def process_char_icon(cfg: dict, resample, dry_run: bool) -> int:
+    """Fit the source art (cropped to its visible pixels, aspect kept) into a
+    size x size canvas with margin px free on every side, centered, then write
+    its outline. Both files are rewritten only when their bytes change."""
+    import io
+    src: Path = cfg["source"]
+    if not src.exists():
+        print(f"[charicon] source missing: {src.relative_to(REPO_ROOT)} (skipped)")
+        return 0
+    size, margin = cfg["size"], cfg["margin"]
+    with Image.open(src) as img:
+        art = img.convert("RGBA")
+    bbox = art.getchannel("A").point(lambda a: 255 if a >= 8 else 0).getbbox()
+    if bbox:
+        art = art.crop(bbox)
+    inner = size - 2 * margin
+    factor = min(inner / art.width, inner / art.height)
+    fitted = art.resize((max(1, round(art.width * factor)),
+                         max(1, round(art.height * factor))), resample)
+    icon = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    icon.paste(fitted, ((size - fitted.width) // 2, (size - fitted.height) // 2))
+    outline = _white_outline()(icon, cfg["outline_radius"], cfg["outline_blur"])
+
+    written = 0
+    for img, dst in ((icon, cfg["icon"]), (outline, cfg["outline"])):
+        buf = io.BytesIO()
+        img.save(buf, format="PNG", optimize=True)
+        data = buf.getvalue()
+        changed = not dst.exists() or dst.read_bytes() != data
+        print(f"[charicon] {'write' if changed else 'same '} {size}x{size}  "
+              f"{src.relative_to(REPO_ROOT)}  ->  {dst.relative_to(REPO_ROOT)}")
+        if changed and not dry_run:
+            dst.write_bytes(data)
+        written += changed
+    return written
+
+
 def process_category(name: str, cfg: dict, scale: float,
                      resample, force: bool, dry_run: bool) -> int:
     small_dir, big_dir = cfg["small"], cfg["big"]
@@ -243,9 +313,10 @@ def main() -> int:
                         help="Scale a single big image down to its small variant "
                              "and exit (e.g. 'big/big_energy.png'). Without this, "
                              "runs seeding + the charui pass.")
-    parser.add_argument("--category", choices=sorted(CATEGORIES) + ["powers", "potions"],
+    parser.add_argument("--category", choices=sorted(CATEGORIES) + ["charicon", "powers", "potions"],
                         help="Only process this category (default: all). "
-                             "'powers' and 'potions' are seed-only.")
+                             "'powers' and 'potions' are seed-only; 'charicon' "
+                             "is the character icon + outline.")
     parser.add_argument("--scale", type=float, default=4.0,
                         help="big = small * scale (default: 4).")
     parser.add_argument("--force", action="store_true",
@@ -289,6 +360,9 @@ def main() -> int:
             print()
 
     total = 0
+    if args.category in (None, "charicon"):
+        total += process_char_icon(CHAR_ICON, resample, args.dry_run)
+        print()
     for name, cfg in cats.items():
         total += process_category(name, cfg, args.scale, resample,
                                   args.force, args.dry_run)

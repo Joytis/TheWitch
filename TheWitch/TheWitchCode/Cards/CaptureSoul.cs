@@ -12,13 +12,17 @@ using TheWitch.TheWitchCode.Powers;
 namespace TheWitch.TheWitchCode.Cards;
 
 /// <summary>
-/// Capture Soul: each kill is bottled forever — this copy permanently applies +1 Hex per enemy it has
-/// killed, across combats and save/load (<c>[SavedProperty]</c> + DeckVersion propagation, the base-game
+/// Capture Soul: each kill is bottled forever — this copy permanently applies +<see cref="HexPerKill" /> Hex per
+/// enemy it has killed (on top of <see cref="BaseHex" />), across combats and save/load (<c>[SavedProperty]</c> + DeckVersion propagation, the base-game
 /// GeneticAlgorithm pattern — the setter mutates the var's BaseValue so deck previews render it too).
 /// </summary>
 public sealed class CaptureSoul : WitchCard
 {
     public override Artists.Artist? ArtBy => Artists.Artist.Joytis;
+
+    private const int BaseHex = 2;
+
+    private const string HexPerKillKey = "HexPerKill";
 
     private int _bonusHex;
 
@@ -30,7 +34,7 @@ public sealed class CaptureSoul : WitchCard
         {
             AssertMutable();
             _bonusHex = value;
-            DynamicVars.Hex().BaseValue = 1 + _bonusHex;
+            DynamicVars.Hex().BaseValue = BaseHex + _bonusHex;
         }
     }
 
@@ -43,7 +47,8 @@ public sealed class CaptureSoul : WitchCard
 
     protected override IEnumerable<DynamicVar> CanonicalVars => [
         new DamageVar(10m, ValueProp.Move),
-        new PowerVar<HexPower>(1 + BonusHex)
+        new PowerVar<HexPower>(BaseHex + BonusHex),
+        new DynamicVar(HexPerKillKey, 2m),
     ];
 
     public CaptureSoul()
@@ -71,10 +76,11 @@ public sealed class CaptureSoul : WitchCard
         {
             // Kill: this copy grows permanently — buff the combat instance AND its deck version so the
             // bonus survives the combat and the run save (GeneticAlgorithm pattern).
-            BonusHex++;
+            int perKill = DynamicVars[HexPerKillKey].IntValue;
+            BonusHex += perKill;
             if (DeckVersion is CaptureSoul deckCopy)
             {
-                deckCopy.BonusHex++;
+                deckCopy.BonusHex += perKill;
             }
         }
     }

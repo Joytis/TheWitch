@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-06",
+  "generated": "2026-12-08",
   "cards": [
     {
       "name": "Defend",
@@ -42,10 +42,10 @@
         "Damage": 3,
         "Potions": 1
       },
-      "upgrade": "Damage +2",
+      "upgrade": "Damage +3",
       "multiplayer": false,
       "note": "Harvest: deal damage and create small potions from a HARD-CODED loot table (hand-tuned — trim/add freely).",
-      "tested": true,
+      "tested": false,
       "artFinal": true,
       "vfxPass": true,
       "sfxPass": true,
@@ -162,9 +162,9 @@
       "type": "Skill",
       "rarity": "Common",
       "target": "AnyEnemy",
-      "text": "Lose 1 HP. Apply 2 Hex.",
+      "text": "Lose 1 HP. Apply 3 Hex.",
       "numbers": {
-        "Hex": 2,
+        "Hex": 3,
         "HpLoss": 1
       },
       "upgrade": "Hex +1",
@@ -228,14 +228,14 @@
       "type": "Skill",
       "rarity": "Common",
       "target": "Self",
-      "text": "Gain 7 Block. Shuffle 2 Gnash into your Draw Pile.",
+      "text": "Gain 7 Block. Add 1 Gnash into your Hand.",
       "numbers": {
         "Block": 7,
-        "Cards": 2
+        "Cards": 1
       },
-      "upgrade": "Block +3",
+      "upgrade": "Block +2",
       "multiplayer": false,
-      "note": "Call the Pack: hunker down behind the wolves — gain Block, shuffle Gnash tokens into the Draw Pile.",
+      "note": "Call the Pack: hunker down behind the wolves — gain Block, add a Gnash token to your Hand.",
       "tested": false,
       "artFinal": true,
       "vfxPass": false,
@@ -480,7 +480,7 @@
       "type": "Skill",
       "rarity": "Common",
       "target": "Self",
-      "text": "Gain 4 Block. At the start of the next {:diff() turns}, create an Unstable Ember Jar.",
+      "text": "Gain 4 Block. At the start of the next 2 turns, create an Unstable Ember Jar.",
       "numbers": {
         "Smolder": 2,
         "Block": 4
@@ -759,7 +759,7 @@
       "type": "Skill",
       "rarity": "Uncommon",
       "target": "Self",
-      "text": "Add 3 random{IfUpgraded:show: Upgraded} Familiar cards into your Hand.",
+      "text": "Add 3 random Familiar cards into your Hand.",
       "numbers": {
         "Cards": 3
       },
@@ -848,7 +848,7 @@
       "type": "Attack",
       "rarity": "Uncommon",
       "target": "AnyEnemy",
-      "text": "Deal 6 damage for each Potion you have created this combat.{InCombat: (Hits {CalculatedHits:diff()} times)|}",
+      "text": "Deal 6 damage for each Potion you have created this combat.",
       "numbers": {
         "Damage": 6,
         "CalculationBase": 0,
@@ -883,7 +883,7 @@
       "type": "Attack",
       "rarity": "Uncommon",
       "target": "AnyEnemy",
-      "text": "Deal {CalculatedDamage:diff()} damage. Deals 1 additional damage for each of your Brambles.",
+      "text": "Deal 12 damage. Deals 1 additional damage for each of your Brambles.",
       "numbers": {
         "CalculationBase": 12,
         "ExtraDamage": 1
@@ -1889,13 +1889,13 @@
       "type": "Skill",
       "rarity": "Uncommon",
       "target": "Self",
-      "text": "At the start of the next {:diff() turns}, gain [E] and 6 Brambles.",
+      "text": "At the start of the next 2 turns, gain [E] [E] and 5 Brambles.",
       "numbers": {
         "WildGrowth": 2,
-        "Brambles": 6,
-        "Energy": 1
+        "Brambles": 5,
+        "Energy": 2
       },
-      "upgrade": "WildGrowth +1",
+      "upgrade": "Brambles +2",
       "multiplayer": false,
       "note": "Wild Growth: for the next N turns, gain Energy and Brambles at turn start (via <see cref=\"WildGrowthPower\" />).",
       "tested": false,
@@ -1954,9 +1954,10 @@
       "type": "Power",
       "rarity": "Rare",
       "target": "Self",
-      "text": "Whenever you use a Potion, gain {BramblesPower:diff()} Brambles and draw a card.",
+      "text": "Whenever you use a Potion, gain 1 Brambles and draw a card.",
       "numbers": {
-        "ALittleSip": 1
+        "ALittleSip": 1,
+        "Brambles": 1
       },
       "upgrade": "custom (see code)",
       "multiplayer": false,
@@ -1986,7 +1987,7 @@
       "type": "Attack",
       "rarity": "Rare",
       "target": "AllEnemies",
-      "text": "Deal {CalculatedDamage:diff()} damage to ALL enemies. Deals 1 additional damage for each of your Brambles. Whenever you draw this card, play it for free.",
+      "text": "Deal 5 damage to ALL enemies. Deals 1 additional damage for each of your Brambles. Whenever you draw this card, play it for free.",
       "numbers": {
         "CalculationBase": 5,
         "ExtraDamage": 1
@@ -2143,15 +2144,16 @@
       "type": "Attack",
       "rarity": "Rare",
       "target": "AnyEnemy",
-      "text": "Deal 10 damage. Apply 1 Hex. If Fatal, Permanently increase this card's Hex by 1.",
+      "text": "Deal 10 damage. Apply 2 Hex. If Fatal, permanently increase this card's Hex by 2.",
       "numbers": {
-        "Hex": 1,
-        "Damage": 10
+        "Hex": 2,
+        "Damage": 10,
+        "HexPerKill": 2
       },
       "upgrade": "Damage +3",
       "multiplayer": false,
-      "note": "Capture Soul: each kill is bottled forever — this copy permanently applies +1 Hex per enemy it has killed, across combats and save/load (<c>[SavedProperty]</c> + DeckVersion propagation, the base-game GeneticAlgorithm pattern — the setter mutates the var's BaseValue so deck previews render it too).",
-      "tested": true,
+      "note": "Capture Soul: each kill is bottled forever — this copy permanently applies +<see cref=\"HexPerKill\" /> Hex per enemy it has killed (on top of <see cref=\"BaseHex\" />), across combats and save/load (<c>[SavedProperty]</c> + DeckVersion propagation, the base-game GeneticAlgorithm pattern — the setter mutates the var's BaseValue so deck previews render it too).",
+      "tested": false,
       "artFinal": true,
       "vfxPass": false,
       "sfxPass": false,
@@ -2211,7 +2213,7 @@
       "numbers": {
         "Brambles": 5
       },
-      "upgrade": "Brambles +1",
+      "upgrade": "Brambles +2",
       "multiplayer": false,
       "note": "Spend X energy to pile Brambles on yourself, 7 at a time, X times — a fast way to stack a big Bramble count.",
       "tested": false,
@@ -2588,7 +2590,7 @@
       "type": "Attack",
       "rarity": "Rare",
       "target": "AllEnemies",
-      "text": "Deal 5 damage to ALL enemies for each Rats played this combat.{InCombat: (Hits {CalculatedHits:diff()} times)|}",
+      "text": "Deal 5 damage to ALL enemies for each Rats played this combat.",
       "numbers": {
         "Damage": 5,
         "CalculationBase": 0,
@@ -2891,7 +2893,7 @@
       "type": "Attack",
       "rarity": "Token",
       "target": "AnyEnemy",
-      "text": "Deal 6 damage for each Attack played this turn.{InCombat: (Hits {CalculatedHits:diff()} times)|}",
+      "text": "Deal 6 damage for each Attack played this turn.",
       "numbers": {
         "Damage": 6,
         "CalculationBase": 0,
@@ -2927,7 +2929,7 @@
       "type": "Attack",
       "rarity": "Token",
       "target": "AnyEnemy",
-      "text": "Deal {CalculatedDamage:diff()} damage. Increase the damage of ALL Gnash cards by 3 this combat.",
+      "text": "Deal 3 damage. Increase the damage of ALL Gnash cards by 3 this combat.",
       "numbers": {
         "CalculationBase": 3,
         "ExtraDamage": 3,
@@ -3020,7 +3022,7 @@
       "type": "Skill",
       "rarity": "Token",
       "target": "Self",
-      "text": "Choose a non-Knowledge card in your Hand. Add a copy of that card into your Hand.{IfUpgraded:show: It costs [E] less.|}",
+      "text": "Choose a non-Knowledge card in your Hand. Add a copy of that card into your Hand.",
       "numbers": {},
       "upgrade": "custom (see code)",
       "multiplayer": false,
@@ -3086,7 +3088,7 @@
       "type": "Skill",
       "rarity": "Token",
       "target": "Self",
-      "text": "Gain [E].{GainsBlock:cond: Gain {Block:diff()} Block.|}",
+      "text": "Gain [E].",
       "numbers": {
         "Energy": 1,
         "Block": 0
@@ -3274,14 +3276,14 @@
       "type": "Skill",
       "rarity": "Token",
       "target": "Self",
-      "text": "Add 2 Rats into your Draw Pile and Discard Pile. Rats deal 1 additional damage.",
+      "text": "Add 1 Rats into your Draw Pile, Hand, and Discard Pile. Rats deal 1 additional damage.",
       "numbers": {
         "QueenOfTheRats": 1,
-        "Cards": 2
+        "Cards": 1
       },
-      "upgrade": "Cards +1",
+      "upgrade": "none",
       "multiplayer": false,
-      "note": "Rat familiar token: flood the piles — Rats shuffled into BOTH the draw and discard piles (Refuse Pile pattern) — and crown the Queen of the Rats: every Rats card deals more damage (<see cref=\"QueenOfTheRatsPower\" />).",
+      "note": "Rat familiar token: flood the piles — Rats added to the draw pile, the hand AND the discard pile (Refuse Pile pattern) — and crown the Queen of the Rats: every Rats card deals more damage (<see cref=\"QueenOfTheRatsPower\" />).",
       "tested": false,
       "artFinal": false,
       "vfxPass": true,
@@ -3401,15 +3403,14 @@
       "type": "Attack",
       "rarity": "Ancient",
       "target": "AnyEnemy",
-      "text": "Deal 10 damage. Apply 2 Hex. Create a random Unstable Potion.",
+      "text": "Deal 11 damage. Choose 1 of 2 random Unstable Rare Potions to create.",
       "numbers": {
-        "Hex": 2,
-        "Damage": 10
+        "Damage": 11
       },
-      "upgrade": "Damage +5",
+      "upgrade": "Damage +7",
       "multiplayer": false,
-      "note": "Rip Soul: the Ancient (transcended) form of Extract Essence — tear the soul out of an enemy: heavy damage, Hex, and one random Unstable potion (any non-healing potion the Witch can roll, any rarity).",
-      "tested": true,
+      "note": "Rip Soul: the Ancient (transcended) form of Extract Essence — tear the soul out of an enemy: heavy damage, then choose 1 of <see cref=\"PotionCatalog.DraftChoices\" /> random Rare potions (any the Witch can roll, healing excluded) to create as Unstable.",
+      "tested": false,
       "artFinal": true,
       "vfxPass": true,
       "sfxPass": true,
@@ -3432,18 +3433,19 @@
       "name": "Wormy",
       "entry": "WORMY",
       "file": "TheWitch/TheWitchCode/Cards/Wormy.cs",
-      "cost": 1,
+      "cost": 0,
       "type": "Status",
       "rarity": "Status",
       "target": "Self",
-      "text": "Lose 1 HP.",
+      "text": "Lose 1 HP. Draw 1 card.",
       "numbers": {
-        "HpLoss": 1
+        "HpLoss": 1,
+        "Cards": 1
       },
       "upgrade": "none",
       "multiplayer": false,
-      "note": "Wormy: a playable nuisance status (from Wormy Apple).",
-      "tested": true,
+      "note": "Wormy: a playable nuisance status (from Wormy's Apple, which turns your first Statuses each combat into it).",
+      "tested": false,
       "artFinal": false,
       "vfxPass": true,
       "sfxPass": true,

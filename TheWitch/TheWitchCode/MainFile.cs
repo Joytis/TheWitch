@@ -28,10 +28,10 @@ public partial class MainFile : Node
         // Bottled Message's card rides in the run save and the potion's net serialization.
         Potions.BottledCard.RegisterSaves();
 
-        // Unstable potions: combat-end sweeper rides the run's hook iteration. No save persistence
-        // needed — run saves are written at room entry / post-victory (after the sweep), so a save
-        // can never contain a marked potion.
+        // Unstable potions: combat-end sweeper rides the run's hook iteration. The mark is also saved with
+        // the potion so serialize/deserialize copies (other mods, MP sync) keep it.
         Potions.UnstablePotionSweeperModel.Register();
+        Potions.UnstablePotions.RegisterSaves();
 
         // Shared Common/ services (source-included): run analytics via the game's official
         // OnMetricsUpload hook (+ our AnalyticsEnabled toggle) and the Workshop self-update check.

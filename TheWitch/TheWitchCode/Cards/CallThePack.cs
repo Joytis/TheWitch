@@ -7,7 +7,7 @@ using MegaCrit.Sts2.Core.ValueProps;
 
 namespace TheWitch.TheWitchCode.Cards;
 
-/// <summary>Call the Pack: hunker down behind the wolves — gain Block, shuffle Gnash tokens into the Draw Pile.</summary>
+/// <summary>Call the Pack: hunker down behind the wolves — gain Block, add a Gnash token to your Hand.</summary>
 public sealed class CallThePack : WitchCard
 {
     public override Artists.Artist? ArtBy => Artists.Artist.Vuwa;
@@ -20,7 +20,7 @@ public sealed class CallThePack : WitchCard
 
     protected override IEnumerable<DynamicVar> CanonicalVars => [
         new BlockVar(7m, ValueProp.Move),
-        new CardsVar(2)
+        new CardsVar(1)
     ];
 
     public CallThePack()
@@ -33,12 +33,12 @@ public sealed class CallThePack : WitchCard
         await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block.BaseValue, ValueProp.Move, cardPlay);
 
         var gnashes = FamiliarCardRegistry.CreateFamiliarCards<Gnash>(Owner, DynamicVars.Cards.IntValue, CombatState, IsUpgraded);
-        var generated = await CardPileCmd.AddGeneratedCardsToCombat(gnashes, PileType.Draw, Owner, CardPilePosition.Random);
+        var generated = await CardPileCmd.AddGeneratedCardsToCombat(gnashes, PileType.Hand, Owner);
         CardCmd.PreviewCardPileAdd(generated);
     }
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Block.UpgradeValueBy(3m);
+        DynamicVars.Block.UpgradeValueBy(2m);
     }
 }
