@@ -73,7 +73,7 @@
         "Hex": 1,
         "Block": 7
       },
-      "upgrade": "Block +3",
+      "upgrade": "Hex +1",
       "multiplayer": false,
       "note": "Incant (starter): block, plus Hex if you have already drunk a potion this turn — the second half of the starting deck's potion loop (Harvest generates, Incant pays off).",
       "tested": false,
@@ -1816,7 +1816,7 @@
         "CalculationBase": 1,
         "CalculationExtra": 1
       },
-      "upgrade": "Damage +3",
+      "upgrade": "CalculationExtra +1",
       "multiplayer": false,
       "note": "Marker for attacks that don't burn the target's Hex — <see cref=\"HexPower\" /> skips its after-attack stack loss when the attacking card implements this.",
       "tested": false,

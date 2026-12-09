@@ -40,7 +40,7 @@ Effective damage = per-hit × hits. Cells: energy cost × single-target/AoE. Bas
 
 | cost | shape | base n | base med | base med+ | witch n | witch med | witch med+ |
 |---|---|---|---|---|---|---|---|
-| 0 | single | 15 | 6 | 8 | 5 | 5 | 8 |
+| 0 | single | 15 | 6 | 8 | 5 | 5 | 6 |
 | 0 | AoE | 1 | 60 | 75 | 0 | — | — |
 | 1 | single | 48 | 8 | 10 | 12 | 8 | 11 |
 | 1 | AoE | 11 | 8 | 11 | 1 | 6 | 9 |
@@ -63,7 +63,7 @@ Non-flat damage cards per class (not averaged — counted):
 | cost | base n | base med | base med+ | witch n | witch med | witch med+ |
 |---|---|---|---|---|---|---|
 | 0 | 5 | 6 | 9 | 1 | 4 | 6 |
-| 1 | 35 | 6 | 8 | 9 | 7 | 9 |
+| 1 | 35 | 6 | 8 | 9 | 7 | 8 |
 | 2 | 12 | 11 | 13.5 | 3 | 10 | 13 |
 | 3 | 1 | 13 | 17 | 0 | — | — |
 

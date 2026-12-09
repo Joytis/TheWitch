@@ -25,7 +25,7 @@ public sealed class WildGrowthPower : WitchPower
     public override PowerInstanceType InstanceType => PowerInstanceType.Instanced;
 
     protected override IEnumerable<DynamicVar> CanonicalVars => [
-        new EnergyVar(1),
+        new EnergyVar(2),
         new PowerVar<BramblesPower>(6m),
     ];
 

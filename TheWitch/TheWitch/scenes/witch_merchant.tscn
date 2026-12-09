@@ -1,16 +1,24 @@
-[gd_scene load_steps=2 format=3 uid="uid://dt14luwusxnb5"]
+[gd_scene load_steps=5 format=3 uid="uid://dt14luwusxnb5"]
 
-[ext_resource type="Texture2D" path="res://TheWitch/animation/shop/witch_shop_static.png" id="1_pose"]
+[ext_resource type="Script" uid="uid://b2ww8leotjikm" path="res://src/Core/Nodes/Screens/Shops/NMerchantCharacter.cs" id="1_merch"]
+[ext_resource type="SpineSkeletonDataResource" path="res://TheWitch/animation/shop/witch_shop_skel_data.tres" id="2_skel"]
+[ext_resource type="Shader" path="res://TheWitch/Shaders/spine_multiply.gdshader" id="3_mul"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mul"]
+shader = ExtResource("3_mul")
 
 [node name="WitchMerchant" type="Node2D"]
+script = ExtResource("1_merch")
 
-[node name="StaticPose" type="Sprite2D" parent="."]
-position = Vector2(-29.5, 61.7)
-scale = Vector2(0.3554, 0.3554)
-texture = ExtResource("1_pose")
-centered = false
-offset = Vector2(-450, -1300)
-metadata/witch_static_pose = true
+[node name="SpineSprite" type="SpineSprite" parent="."]
+skeleton_data_res = ExtResource("2_skel")
+multiply_material = SubResource("ShaderMaterial_mul")
+preview_skin = "Default"
+preview_animation = "relaxed_loop"
+preview_frame = false
+preview_time = 0.0
+position = Vector2(-37, -166.6)
+scale = Vector2(0.165, 0.165)
 
 [node name="Control" type="Control" parent="."]
 layout_mode = 3

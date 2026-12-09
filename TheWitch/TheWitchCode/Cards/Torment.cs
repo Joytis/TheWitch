@@ -66,5 +66,5 @@ public sealed class Torment : WitchCard
         }
     }
 
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(3m);
+    protected override void OnUpgrade() => DynamicVars.CalculationExtra.UpgradeValueBy(1m);
 }

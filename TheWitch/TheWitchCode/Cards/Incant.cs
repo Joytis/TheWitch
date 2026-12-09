@@ -60,8 +60,5 @@ public sealed class Incant : WitchCard
         }
     }
 
-    protected override void OnUpgrade() 
-    {
-        DynamicVars.Block.UpgradeValueBy(3m);
-    }
+    protected override void OnUpgrade() => DynamicVars.Hex().UpgradeValueBy(1m);
 }
