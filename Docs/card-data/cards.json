@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-08",
+  "generated": "2026-12-09",
   "cards": [
     {
       "name": "Defend",
@@ -1872,13 +1872,13 @@
       "name": "Volatile Vapors",
       "entry": "VOLATILE_VAPORS",
       "file": "TheWitch/TheWitchCode/Cards/VolatileVapors.cs",
-      "cost": 1,
+      "cost": 2,
       "type": "Power",
       "rarity": "Uncommon",
       "target": "Self",
-      "text": "Whenever you use a Potion, deal 6 damage to a random enemy.",
+      "text": "Whenever you use a Potion, deal 8 damage to a random enemy.",
       "numbers": {
-        "VolatileVapors": 6
+        "VolatileVapors": 8
       },
       "upgrade": "VolatileVapors +2",
       "multiplayer": false,
