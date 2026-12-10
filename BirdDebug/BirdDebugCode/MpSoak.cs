@@ -68,7 +68,9 @@ namespace Bird.BirdDebug;
 /// Flags (all instances): <c>-bird-mpsoak</c>; <c>-bird-mpsoak-players=N</c> (host waits for N players
 /// before readying); <c>-bird-mpsoak-character=KEY</c> (this instance's pick: any character's type name or
 /// id entry; default the <c>-bird-character</c> one); <c>-bird-mpsoak-log=PATH</c> (bot log);
-/// <c>-bird-mpsoak-god</c> (see <see cref="MpSoakGodMode"/>; must be on every instance or off on every
+/// <c>-bird-mpsoak-start-room=TYPE</c> (the host jumps the party into a room type at run start, e.g.
+/// Treasure; see <c>StartRoomAsync</c>; add <c>-bird-mpsoak-stop-after-start-room</c> to end the run, exit 0,
+/// once the party leaves it); <c>-bird-mpsoak-god</c> (see <see cref="MpSoakGodMode"/>; must be on every instance or off on every
 /// instance); <c>-bird-mpsoak-minutes=M</c> (run cap, default 90); <c>-seed=S</c> (host: run seed;
 /// everyone: bot decisions).
 /// Exit code: 0 = the run reached the game over screen (victory or defeat); 1 = the bot failed, stalled,
@@ -200,8 +202,42 @@ public static class MpSoak
              $"[{string.Join(", ", run.Players.Select(p => $"{p.NetId}:{p.Character.Id.Entry}"))}] me={me.NetId}");
         RunManager.Instance.ActionExecutor.AfterActionExecuted += _ => Interlocked.Increment(ref _actionsExecuted);
 
+        await StartRoomAsync(run, ct);
         return await RunLoopAsync(ct);
     }
+
+    // -bird-mpsoak-start-room=TYPE (a RoomType name, e.g. Treasure): the host jumps the whole party into that
+    // room right after the run starts, through the networked dev-console `room` command (a
+    // ConsoleCmdGameAction, so every seat enters it in lockstep). Every seat waits here, acting on nothing,
+    // until the room is entered; the normal loop takes over from there.
+    private static async Task StartRoomAsync(RunState run, CancellationToken ct)
+    {
+        string? arg = CommandLineHelper.GetValue("bird-mpsoak-start-room");
+        if (string.IsNullOrWhiteSpace(arg))
+        {
+            return;
+        }
+        if (!Enum.TryParse(arg.Trim(), ignoreCase: true, out RoomType type))
+        {
+            throw new InvalidOperationException($"-bird-mpsoak-start-room={arg}: unknown room type; known: {string.Join(", ", Enum.GetNames<RoomType>())}");
+        }
+        if (RunManager.Instance.NetService.Type == NetGameType.Host)
+        {
+            // Give every client a moment to finish loading into the run before the action reaches it.
+            await Task.Delay(3000, ct);
+            var console = new MegaCrit.Sts2.Core.DevConsole.DevConsole(shouldAllowDebugCommands: true);
+            var result = console.ProcessCommand($"room {type}");
+            Info($"start room: host issued 'room {type}' ({(result.success ? "ok" : "failed")}: {result.msg})");
+        }
+        await WaitHelper.Until(() => run.CurrentRoom?.RoomType == type, ct, TimeSpan.FromSeconds(60),
+            $"start room {type} was never entered");
+        _startRoom = run.CurrentRoom;
+        Info($"start room: in {type}");
+    }
+
+    // The room entered by -bird-mpsoak-start-room; with -bird-mpsoak-stop-after-start-room the run ends
+    // (outcome "start room done", exit 0) as soon as the party moves on from it.
+    private static object? _startRoom;
 
     // ---------------------------------------------------------------- lobby
 
@@ -290,6 +326,10 @@ public static class MpSoak
 
             if (!ReferenceEquals(run.CurrentRoom, _room))
             {
+                if (_startRoom != null && ReferenceEquals(_room, _startRoom) && CommandLineHelper.HasArg("bird-mpsoak-stop-after-start-room"))
+                {
+                    return "start room done";
+                }
                 _room = run.CurrentRoom;
                 _roomActed = false;
                 _clicked.Clear();

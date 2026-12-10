@@ -411,14 +411,6 @@
           "path": "TheWitch/TheWitch/images/charui/multiplayer_hand_witch_scissors.png"
         },
         {
-          "name": "Multiplayer Hand (Clasp)",
-          "artist": "Vuwa",
-          "done": true,
-          "brief": "",
-          "effect": "Witch arm sprite shown while the hand pulls a won treasure relic back (Patches/WitchHandClaspPatch.cs; replaces Rock while holding the relic).",
-          "path": "TheWitch/TheWitch/images/charui/multiplayer_hand_witch_clasp.png"
-        },
-        {
           "name": "Yummy Cookie (Witch variant)",
           "artist": "",
           "done": false,

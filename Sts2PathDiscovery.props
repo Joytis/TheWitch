@@ -1,7 +1,7 @@
 <Project>
     <!--
-      Fills Sts2Path and Sts2DataDir when not set (e.g. no local.props).
-      Override via local.props or MSBuild /p:Sts2Path=...
+      Fills Sts2Path and Sts2DataDir. The Steam auto-discovery below only runs when no branch install
+      resolved (a non-public/beta Sts2Branch value); see the branch block for what builds target.
 
       Limitation: only the primary Steam library is scanned (registry + default path);
       secondary libraries (libraryfolders.vdf) are not parsed. If the game lives in one,
@@ -12,17 +12,21 @@
       -Branch) picks the install to compile against and deploy into:
           1. local.props <Sts2PublicPath> / <Sts2BetaPath>, else
           2. the repo's cached copy game-installs/<branch>/ (tools/setup-game-install.ps1), else
-          3. public only: the Steam install (auto-discovery below).
+          3. public only: an Sts2Path set explicitly (local.props or /p:Sts2Path=...).
+      No Sts2Branch = public, so a plain `dotnet build` / `dotnet publish` also deploys into the
+      isolated copy. The Steam install is never a build target: it stays on whatever branch Steam
+      has selected, running the Workshop versions of the mods.
       beta also defines STS2_BETA, so API differences live behind #if STS2_BETA in one source tree.
-      A beta build with no install gets a path that cannot exist, so it fails in
-      CheckDependencyPaths instead of silently compiling against the Steam install.
-      No Sts2Branch at all = the Steam install, no define (plain `dotnet build`, as always).
+      A branch with no install gets a path that cannot exist, so it fails in CheckDependencyPaths
+      instead of silently compiling against (and deploying into) the Steam install.
     -->
     <PropertyGroup>
+        <Sts2Branch Condition="'$(Sts2Branch)' == ''">public</Sts2Branch>
         <Sts2InstallsDir>$(MSBuildThisFileDirectory)game-installs/</Sts2InstallsDir>
         <Sts2PublicPath Condition="'$(Sts2PublicPath)' == '' and Exists('$(Sts2InstallsDir)public/SlayTheSpire2.exe')">$(Sts2InstallsDir)public</Sts2PublicPath>
         <Sts2BetaPath Condition="'$(Sts2BetaPath)' == '' and Exists('$(Sts2InstallsDir)beta/SlayTheSpire2.exe')">$(Sts2InstallsDir)beta</Sts2BetaPath>
         <Sts2Path Condition="'$(Sts2Branch)' == 'public' and '$(Sts2PublicPath)' != ''">$(Sts2PublicPath)</Sts2Path>
+        <Sts2Path Condition="'$(Sts2Branch)' == 'public' and '$(Sts2Path)' == ''">no-public-install--run-tools-setup-game-install.ps1</Sts2Path>
         <Sts2Path Condition="'$(Sts2Branch)' == 'beta'">$(Sts2BetaPath)</Sts2Path>
         <Sts2Path Condition="'$(Sts2Branch)' == 'beta' and '$(Sts2BetaPath)' == ''">no-beta-install--run-tools-setup-game-install.ps1</Sts2Path>
         <DefineConstants Condition="'$(Sts2Branch)' == 'beta'">$(DefineConstants);STS2_BETA</DefineConstants>

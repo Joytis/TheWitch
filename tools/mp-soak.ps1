@@ -26,6 +26,7 @@
     ./tools/mp-soak.ps1 -Party Mixed                                        # random roster, >= 1 Witch
     ./tools/mp-soak.ps1 -Players 4 -Characters Witch,Ironclad,Silent,Witch  # explicit party
     ./tools/mp-soak.ps1 -Players 2 -Seed ABC1234 -Windowed                  # watch it play
+    ./tools/mp-soak.ps1 -Players 2 -Characters Witch,Ironclad -HandShots    # treasure-room hand screenshots, side by side
 #>
 param(
     [ValidateSet('Witch','Augur')]
@@ -38,18 +39,22 @@ param(
     [string]$OutDir = '',
     [string]$Seed = '',
     [ValidateSet('','public','beta')]
-    [string]$Branch = '',
+    [string]$Branch = 'public',
     [ValidateSet('none','build','publish')]
     [string]$Build = 'none',
     [int]$Minutes = 90,                   # bot run cap per instance
     [switch]$NoGod,                       # drop -bird-mpsoak-god (lockstep survival buffs)
-    [switch]$Windowed                     # debugging aid: real windows instead of --headless
+    [switch]$Windowed,                    # debugging aid: real windows instead of --headless
+    [string]$StartRoom = '',              # -bird-mpsoak-start-room: the host jumps the party into this RoomType at run start
+    [switch]$HandShots                    # treasure-room hand check: windowed, starts in Treasure, screenshots every hand
+                                          # texture into <OutDir>/<seed>/handshots/ (-bird-handshots), stops after the room
 )
 
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'characters.ps1')
 $repoRoot = Split-Path $PSScriptRoot -Parent
 $Char = Get-BirdCharacter $Character
+if ($HandShots) { $Windowed = $true; if (-not $StartRoom) { $StartRoom = 'Treasure' } }   # screenshots need a rendered window
 
 if (-not $Seed) {
     $alphabet = 'ABCDEFGHIJKLMNPQRSTUVWXYZ123456789'.ToCharArray()
@@ -141,10 +146,13 @@ for ($i = 0; $i -lt $Players; $i++) {
 
     $gameArgs = @()
     if (-not $Windowed) { $gameArgs += '--headless' }
+    elseif (Test-BirdAgentLaunch) { $gameArgs += '-bird-mute'; $env:STS2_DEV_WINDOWED = '1' }
     $gameArgs += @('--log-file', "`"$stem.godot.log`"")
     $gameArgs += @("-bird-character=$($Char.Key)", '-bird-mpsoak', "-bird-mpsoak-players=$Players",
                    "-bird-mpsoak-log=`"$stem.bot.log`"", "-bird-mpsoak-minutes=$Minutes", "-seed=$Seed")
     if ($pick) { $gameArgs += "-bird-mpsoak-character=$pick" }
+    if ($StartRoom) { $gameArgs += "-bird-mpsoak-start-room=$StartRoom" }
+    if ($HandShots) { $gameArgs += @("-bird-handshots=`"$(Join-Path $runDir 'handshots')`"", '-bird-mpsoak-stop-after-start-room') }
     if (-not $NoGod) { $gameArgs += '-bird-mpsoak-god' }
     if ($isHost) { $gameArgs += @('-fastmp', 'host_standard') }
     else { $gameArgs += @('-fastmp', 'join', '-clientId', "$cid") }
@@ -196,6 +204,7 @@ $noise = @(
     'Parameter "t" is null', 'Parameter "texture" is null', 'Invalid Task ID', 'Attempting to initialize the wrong RID',
     'Parameter "mem" is null', 'Parameter "material" is null', 'InvalidOperationException: Handle is not initialized',
     'Expected BoundObject to be a SpineSprite', 'but its creature node doesn''t exist',
+    'were never freed',      # windowed (-Windowed / -HandShots) renderer teardown: shaders never freed at exit
     'Error deleting path',     # all instances share one save folder...
     'Failed to save progress', # ...and race on progress.save.tmp
     # The player's own run save written by a newer game build (beta save, public soak): the game

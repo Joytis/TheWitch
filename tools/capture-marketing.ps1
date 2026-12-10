@@ -23,7 +23,7 @@
 
 .PARAMETER Branch
     Game branch (public | beta): builds with -p:Sts2Branch and runs that branch's install
-    (game-installs/<branch>/, like launch.ps1). '' = the Steam install.
+    (game-installs/<branch>/, like launch.ps1). Default public.
 
 .EXAMPLE
     ./tools/capture-marketing.ps1                         # every shot, Witch
@@ -39,7 +39,7 @@ param(
     [int]$TimeoutSec = 240,
     [string]$Sts2Path = "",
     [ValidateSet('', 'public', 'beta')]
-    [string]$Branch = ''
+    [string]$Branch = 'public'
 )
 
 $ErrorActionPreference = 'Stop'

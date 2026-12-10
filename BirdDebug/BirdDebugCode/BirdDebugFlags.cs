@@ -75,6 +75,10 @@ namespace Bird.BirdDebug;
 ///   --bird-start-relics=A,B          extra starting relics / cards for every NEW run (StartingLoadout):
 ///   --bird-start-cards=A,A+,B        class name or id entry, comma-separated; repeat for copies, trailing
 ///                                     + upgrades. Composable with -autoslay / --bird-bootstrap / a manual run.
+///   --bird-handshots=DIR             screenshots of the MP treasure-room hands (HandShots: pointing,
+///                                     every rock/paper/scissors move) into DIR. Needs a window.
+///   --bird-mute                      master volume 0 for the session (always on under --headless); the
+///                                     tools pass it for every agent-started launch.
 ///   --bird-reset-ftue                at main-menu ready, forgets every mod FTUE (progress-save
 ///                                     keys prefixed with the character's model-id prefix, e.g.
 ///                                     "thewitch_") and re-enables tutorials, then saves — so a mod
@@ -149,12 +153,13 @@ public static class BirdDebug
             }
         }
 
-        if (IsHeadless)
+        if (IsHeadless || CommandLineHelper.HasArg("bird-mute"))
         {
             // FMOD still drives the real audio device under --headless: unattended runs (smoke tests,
             // AutoSlay, the MP soak party) would play music + sfx out loud. Force master volume to 0 for
             // the whole session; NAudioManager.SetMasterVol is not persisted (settings keep their value).
-            Logger.Info("--headless: muting audio");
+            // -bird-mute does the same for a windowed launch (the tools pass it for agent-started runs).
+            Logger.Info(IsHeadless ? "--headless: muting audio" : "--bird-mute: muting audio");
             harmony.Patch(
                 AccessTools.Method(typeof(NAudioManager), nameof(NAudioManager.SetMasterVol)),
                 prefix: new HarmonyMethod(typeof(BirdDebug), nameof(MuteMasterVolPrefix)));
@@ -173,6 +178,7 @@ public static class BirdDebug
 
         // Composable with every launch mode below (AutoSlay, Bootstrap, a manual run).
         StartingLoadout.TryApply(harmony);
+        HandShots.TryApply(harmony);
 
         if (MpSoak.TryApply(harmony))
         {

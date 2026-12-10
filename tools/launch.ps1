@@ -28,7 +28,8 @@
 
 .PARAMETER Sts2Path
     Path to the Slay the Spire 2 install folder (containing SlayTheSpire2.exe).
-    Auto-discovered from the Steam library registry if not given.
+    Defaults to -Branch's isolated copy, game-installs/<branch>/ (public unless
+    -Branch beta). The Steam install is never launched or deployed into.
 
 .EXAMPLE
     ./launch.ps1                      # one solo instance (Witch)
@@ -46,7 +47,7 @@ param(
     [int]$Players = 2,
     [string]$Sts2Path = "",
     [ValidateSet('','public','beta')]
-    [string]$Branch = '',      # game branch: builds with -p:Sts2Branch (beta defines STS2_BETA) and launches
+    [string]$Branch = 'public', # game branch (default public; never the Steam install): builds with -p:Sts2Branch (beta defines STS2_BETA) and launches
                                # that branch's install (local.props Sts2PublicPath / Sts2BetaPath). '' = default install.
     [switch]$Solo,
     [int]$DelayMs = 0,
@@ -77,6 +78,8 @@ param(
     [switch]$TestUpdatePopup,          # -bird-test-update-popup: show the Workshop-update restart popup (no Steam calls)
     [switch]$ForceWorkshopDownload,    # -bird-force-workshop-download=<id>: force the Workshop download path;
                                        # item id read from <workshop dir>/mod_id.txt (local builds need it)
+    [switch]$Mute,             # -bird-mute: master volume 0 for the session (BirdDebug). Default on for agent launches
+    [switch]$Windowed,         # STS2_DEV_WINDOWED: force windowed for this launch. Default on for agent launches
     [switch]$TailLog,          # solo only: stream %appdata%\SlayTheSpire2\logs\godot.log to this console
     [ValidateSet('Standard','Blitz','Dread')]
     [string]$Mode = 'Standard',  # -mode=<m>: AutoSlay game mode (game-native AutoSlayMode, beta game branch); Standard passes nothing
@@ -185,10 +188,17 @@ if (-not (Test-Path $appId)) {
 
 Write-Host "Game dir : $gameDir"
 
+# Agent-started launches (Test-BirdAgentLaunch) never play sound or take over the screen.
+if (Test-BirdAgentLaunch) { $Mute = $true; $Windowed = $true }
+if ($Windowed) { $env:STS2_DEV_WINDOWED = '1' }   # game-native; inherited by every instance below
+$MuteArgs = @(if ($Mute) { '-bird-mute' })
+$launchMode = @(); if ($Mute) { $launchMode += 'muted' }; if ($Windowed) { $launchMode += 'windowed' }
+if ($launchMode) { Write-Host "Launch   : $($launchMode -join ', ')" }
+
 # --- Solo (no multiplayer) --------------------------------------------------
 # Solo is the default; multiplayer only when -Players is given explicitly.
 if ($Solo -or -not $PSBoundParameters.ContainsKey('Players')) {
-    $gameArgs = @($CharArg)
+    $gameArgs = @($CharArg) + $MuteArgs
     if ($Bootstrap -or $AutoSlay -or $FxLab -or $IconLab -or $SmokeTest) {
         # Game-native dev switch: skips the intro logo (checked once at startup).
         # Child processes inherit the environment, so set it just for this launch.
@@ -297,7 +307,7 @@ Write-Host "Players  : $Players (1 host + $($Players - 1) client(s))"
 
 # --- Launch host ------------------------------------------------------------
 Write-Host "[host ] -fastmp host_standard"
-Start-Process -FilePath $exe -WorkingDirectory $gameDir -ArgumentList @($CharArg,'-fastmp','host_standard')
+Start-Process -FilePath $exe -WorkingDirectory $gameDir -ArgumentList (@($CharArg) + $MuteArgs + @('-fastmp','host_standard'))
 
 # --- Launch clients ---------------------------------------------------------
 # clientId starts at 1000; the default join clientId is 1000 so the first
@@ -305,7 +315,7 @@ Start-Process -FilePath $exe -WorkingDirectory $gameDir -ArgumentList @($CharArg
 for ($i = 0; $i -lt ($Players - 1); $i++) {
     $cid = 1000 + $i
     Write-Host "[cli $cid] -fastmp join -clientId $cid"
-    Start-Process -FilePath $exe -WorkingDirectory $gameDir -ArgumentList @($CharArg,'-fastmp','join','-clientId',"$cid")
+    Start-Process -FilePath $exe -WorkingDirectory $gameDir -ArgumentList (@($CharArg) + $MuteArgs + @('-fastmp','join','-clientId',"$cid"))
     Start-Sleep -Milliseconds 750   # brief stagger so the host is up first
 }
 

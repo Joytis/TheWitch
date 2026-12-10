@@ -32,7 +32,7 @@ param(
     [ValidateSet('none','build','publish')]
     [string]$Build = 'none',
     [ValidateSet('','public','beta')]
-    [string]$Branch = '',        # game branch to build against + run (launch.ps1 -Branch); '' = default install
+    [string]$Branch = 'public',  # game branch to build against + run (launch.ps1 -Branch); game-installs/<branch>/
     [ValidateSet('Standard','Blitz','Dread')]
     [string]$Mode = 'Standard',  # AutoSlay game mode (launch.ps1 -Mode -> game -mode=<m>; beta game branch)
     [string]$StartRelics = "",   # extra starting relics, comma-separated (launch.ps1 -StartRelics), e.g. SeparatoryFunnel

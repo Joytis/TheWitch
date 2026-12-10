@@ -30,6 +30,8 @@ param(
     [ValidateSet('none', 'build', 'publish')]
     [string]$Build = 'none',
     [string]$Sts2Path = '',
+    [ValidateSet('public', 'beta')]
+    [string]$Branch = 'public',   # game branch: builds with -p:Sts2Branch and runs game-installs/<branch>/
     [int]$TimeoutSec = 240
 )
 
@@ -42,22 +44,13 @@ if ($Build -ne 'none') {
     foreach ($proj in $projects) {
         $verb = if ($proj -eq $BirdDebugCsproj) { 'build' } else { $Build }
         Write-Host "[$verb] $proj"
-        & dotnet $verb (Join-Path $repoRoot $proj)
+        & dotnet $verb (Join-Path $repoRoot $proj) "-p:Sts2Branch=$Branch"
         if ($LASTEXITCODE -ne 0) { throw "dotnet $verb $proj failed (exit $LASTEXITCODE)." }
     }
 }
 
-# --- game install (same lookup as launch.ps1) ------------------------------------------------
-if (-not $Sts2Path) {
-    $candidates = @()
-    try {
-        $steam = (Get-ItemProperty 'HKCU:\Software\Valve\Steam' -Name SteamPath -ErrorAction Stop).SteamPath
-        if ($steam) { $candidates += (Join-Path $steam 'steamapps\common\Slay the Spire 2') }
-    } catch {}
-    $candidates += 'C:\Program Files (x86)\Steam\steamapps\common\Slay the Spire 2'
-    $Sts2Path = $candidates | Where-Object { Test-Path (Join-Path $_ 'SlayTheSpire2.exe') } | Select-Object -First 1
-    if (-not $Sts2Path) { throw "Could not find SlayTheSpire2.exe. Pass -Sts2Path." }
-}
+# --- game install: the branch's isolated copy (same lookup as launch.ps1), never the Steam install
+if (-not $Sts2Path) { $Sts2Path = Get-Sts2BranchPath $Branch }
 $exe = Join-Path $Sts2Path 'SlayTheSpire2.exe'
 $appId = Join-Path $Sts2Path 'steam_appid.txt'
 if (-not (Test-Path $appId)) { Set-Content -Path $appId -Value '2868840' -NoNewline -Encoding ascii }
@@ -73,7 +66,7 @@ for ($r = 1; $r -le $Runs; $r++) {
     foreach ($c in $Characters) {
         $out = Join-Path $OutDir "$c-$r.json"
         Write-Host "==> run $r/$Runs : $c" -ForegroundColor Cyan
-        $gameArgs = @("-bird-character=$c", "-bird-perf=$($Seconds.ToString($inv))", "-bird-perf-copies=$Copies", "-bird-perf-out=`"$out`"")
+        $gameArgs = @(if (Test-BirdAgentLaunch) { '-bird-mute' }) + @("-bird-character=$c", "-bird-perf=$($Seconds.ToString($inv))", "-bird-perf-copies=$Copies", "-bird-perf-out=`"$out`"")
         $proc = Start-Process -FilePath $exe -WorkingDirectory $Sts2Path -ArgumentList $gameArgs -PassThru
         if (-not $proc.WaitForExit($TimeoutSec * 1000)) {
             Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue

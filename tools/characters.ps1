@@ -97,6 +97,12 @@ function Get-Sts2BranchPath([string]$Branch) {
     return $path
 }
 
+# Game launches started by an AI agent are muted and windowed: Claude Code sets CLAUDECODE=1 in the
+# shells it runs, and every launcher (launch.ps1, mp-soak.ps1, perf-spine.ps1) asks this. Windowed =
+# the game-native STS2_DEV_WINDOWED env var (inherited by the game process; overrides the saved
+# fullscreen setting for that launch only); muted = BirdDebug's -bird-mute flag.
+function Test-BirdAgentLaunch { return [bool]$env:CLAUDECODE }
+
 # The Steam-managed game install (the one Steam updates and switches between branches).
 function Get-SteamSts2Path {
     $candidates = @()
