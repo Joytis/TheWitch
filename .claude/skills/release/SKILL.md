@@ -74,7 +74,7 @@ Then act on the exit code. State and logs: `build/deploy/<ModId>-<version>/state
   time per stage); skim the testall/autoslay logs for anything the summaries hide (stray errors
   allowed through, warnings). Then ask with AskUserQuestion ("Upload v<version> to the Workshop
   now?", saying it commits marketing images, uploads public, tags, uploads beta, pushes). Yes =
-  `-Resume -Ack`. No = stop; the run stays resumable until HEAD moves.
+  `-Resume -Ack`. No = stop; the run stays resumable until a commit changes the mod's build inputs (tools/docs commits are fine).
 - **2 at `flag-public` / `flag-beta`** (only for a mod whose branches share ONE Workshop item; the
   Witch has a separate Beta item, `TheWitch/workshop-beta`, so its run has no flag gates). Tell the user exactly what the
   gate asks (it is in `state.json` → that stage's `detail`: mark the just-uploaded revision as that

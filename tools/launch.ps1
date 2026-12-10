@@ -256,6 +256,11 @@ if ($Solo -or -not $PSBoundParameters.ContainsKey('Players')) {
             $gameArgs += '-bird-force-workshop-download'
         }
     }
+    # Unattended test runs never see the player's run saves (see Suspend-BirdRunSaves); only when this
+    # script waits for the game, so the saves can be put back when it exits.
+    $isolatedSaveDirs = @()
+    if (($SmokeTest -or $AutoSlay) -and ($Headless -or $TailLog)) { $isolatedSaveDirs = @(Suspend-BirdRunSaves) }
+    try {
     $launchTime = Get-Date
     Write-Host "[solo ] launching single instance: $($gameArgs -join ' ')"
     $proc = Start-Process -FilePath $exe -WorkingDirectory $gameDir -ArgumentList $gameArgs -PassThru
@@ -299,6 +304,9 @@ if ($Solo -or -not $PSBoundParameters.ContainsKey('Players')) {
         if ($Headless) { exit $proc.ExitCode }
     }
     return
+    } finally {
+        if ($isolatedSaveDirs.Count) { Restore-BirdRunSaves $isolatedSaveDirs }
+    }
 }
 
 if ($Headless) { Write-Warning "-Headless is solo-only; ignoring for multiplayer launch." }

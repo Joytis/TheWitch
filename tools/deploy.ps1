@@ -46,8 +46,10 @@
 
     State + logs live in build/deploy/<ModId>-<version>/ (gitignored): state.json and one
     NN-<stage>.log per stage. A failed stage stops the run, records the cause, and posts it to the
-    deploy webhook; fix the cause and re-run with -Resume (finished stages are skipped). A source
-    change invalidates the verification, so -Resume refuses when HEAD moved: use -Restart.
+    deploy webhook; fix the cause and re-run with -Resume (finished stages are skipped). A change to
+    the mod's build inputs (its project folder except workshop*/, Common/, the shared build props)
+    invalidates the verification, so -Resume refuses one: use -Restart. Other commits (tools, docs,
+    CI refreshes) are allowed.
 
     A gate stops the run until you have done the manual step. In a terminal it waits right there
     (Enter = done, "later" = stop); unattended (no console, or -NoPrompt) it exits 2 and
@@ -656,10 +658,19 @@ if (Test-Path $statePath) {
         if ($VerifyOnly) { Remove-Item $runDir -Recurse -Force } else { Move-Item $runDir $archive; Write-Step "Archived previous run to $archive" }
     } elseif ($Resume) {
         $State = ConvertTo-Hashtable (Get-Content $statePath -Raw | ConvertFrom-Json)
-        # Verification is only valid for the source it ran on: HEAD may have moved only by our own commits.
+        # Verification is only valid for the source it ran on. Commits since then are fine as long as they
+        # leave the mod's build inputs alone (tooling, docs, analytics/CI refreshes, Workshop text); a change
+        # to the mod project (other than its workshop folders), Common/ or the shared build props needs -Restart.
+        # The uploads still assert the mods-folder files hash to what was tested.
         $new = @(Invoke-Git @('rev-list', "$($State.headAtStart)..HEAD"))
         $foreign = @($new | Where-Object { @($State.pipelineCommits) -notcontains $_ })
-        if ($foreign.Count -gt 0) { throw "HEAD moved by $($foreign.Count) commit(s) since this run verified the build. Start over with -Restart." }
+        $buildInput = "^($([regex]::Escape($Char.ProjectDir))/(?!workshop)|Common/|Directory\.Build\.props$|Sts2PathDiscovery\.props$)"
+        $touched = @($foreign | ForEach-Object { Invoke-Git @('diff', '--name-only', "$_^1", $_) } | Sort-Object -Unique)
+        $blocking = @($touched | Where-Object { $_ -match $buildInput })
+        if ($blocking.Count -gt 0) {
+            throw "HEAD moved by $($foreign.Count) commit(s) that change the mod's build inputs since this run verified it ($(($blocking | Select-Object -First 5) -join ', ')$(if ($blocking.Count -gt 5) { ', ...' })). Start over with -Restart."
+        }
+        if ($foreign.Count -gt 0) { Write-Step "HEAD moved by $($foreign.Count) commit(s) outside the mod's build inputs since verification; continuing." }
     } else {
         throw "A run for $ModId $Version already exists ($runDir). Use -Resume to continue it or -Restart to start over."
     }

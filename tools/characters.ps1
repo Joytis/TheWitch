@@ -103,6 +103,54 @@ function Get-Sts2BranchPath([string]$Branch) {
 # fullscreen setting for that launch only); muted = BirdDebug's -bird-mute flag.
 function Test-BirdAgentLaunch { return [bool]$env:CLAUDECODE }
 
+# Unattended test runs (smoke tests, AutoSlay) read the player's real modded save folder, shared by every
+# install. A run save written by a newer game build (beta copy / Steam install) makes an older build log
+# FutureVersion [ERROR]s and rename the save to *.FUT.corrupt: that failed the v0.16.0 deploy smoke test
+# (2026-12-09) and takes the player's run away. Suspend-BirdRunSaves moves every modded run save aside as
+# <name>.bird-stash for the length of the run; Restore-BirdRunSaves puts them back and drops any run save
+# the test itself wrote. A stash left by an interrupted run is the player's save: it is kept, and the live
+# file next to it (written by that test run) is renamed to <name>.bird-orphan-<time>, never deleted.
+$BirdRunSaveNames = @('current_run.save', 'current_run.save.backup', 'current_run_mp.save', 'current_run_mp.save.backup')
+function Get-BirdModdedSaveDirs {
+    $root = Join-Path $env:APPDATA 'SlayTheSpire2\steam'
+    if (-not (Test-Path $root)) { return @() }
+    return @(Get-ChildItem $root -Recurse -Directory -Filter 'saves' -ErrorAction SilentlyContinue |
+        Where-Object { $_.FullName -match '\\modded\\' } | ForEach-Object { $_.FullName })
+}
+function Suspend-BirdRunSaves {
+    $dirs = @(Get-BirdModdedSaveDirs)
+    $moved = 0
+    foreach ($dir in $dirs) {
+        foreach ($name in $BirdRunSaveNames) {
+            $live = Join-Path $dir $name
+            $stash = "$live.bird-stash"
+            if (Test-Path $stash) {
+                if (Test-Path $live) {
+                    $orphan = "$live.bird-orphan-$((Get-Date).ToString('yyyyMMdd-HHmmss'))"
+                    Move-Item $live $orphan
+                    Write-Warning "Kept the stash of an interrupted test run ($stash); moved the live file beside it to $orphan."
+                }
+            } elseif (Test-Path $live) {
+                Move-Item $live $stash
+                $moved++
+            }
+        }
+    }
+    if ($moved) { Write-Host "Run saves: moved $moved file(s) aside for this run (restored when the game exits)" }
+    return $dirs
+}
+function Restore-BirdRunSaves {
+    param([string[]]$SaveDirs)
+    foreach ($dir in $SaveDirs) {
+        foreach ($name in $BirdRunSaveNames) {
+            $live = Join-Path $dir $name
+            $stash = "$live.bird-stash"
+            if (Test-Path $stash) { Move-Item $stash $live -Force }
+            elseif (Test-Path $live) { Remove-Item $live -Force }
+        }
+    }
+}
+
 # The Steam-managed game install (the one Steam updates and switches between branches).
 function Get-SteamSts2Path {
     $candidates = @()
