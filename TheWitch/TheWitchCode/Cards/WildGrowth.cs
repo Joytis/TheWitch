@@ -34,8 +34,9 @@ public sealed class WildGrowth : WitchCard
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         await CreatureCmd.TriggerAnim(Owner.Creature, "Cast", Owner.Character.CastAnimDelay);
-        await PowerCmd.Apply<WildGrowthPower>(
+        WildGrowthPower? power = await PowerCmd.Apply<WildGrowthPower>(
             choiceContext, Owner.Creature, DynamicVars["WildGrowthPower"].BaseValue, Owner.Creature, this);
+        power?.SetBrambles(DynamicVars.Brambles().BaseValue);
     }
 
     protected override void OnUpgrade() => DynamicVars.Brambles().UpgradeValueBy(2m);

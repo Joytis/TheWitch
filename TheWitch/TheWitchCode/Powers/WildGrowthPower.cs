@@ -26,8 +26,12 @@ public sealed class WildGrowthPower : WitchPower
 
     protected override IEnumerable<DynamicVar> CanonicalVars => [
         new EnergyVar(2),
-        new PowerVar<BramblesPower>(6m),
+        new PowerVar<BramblesPower>(5m),
     ];
+
+    /// <summary>Brambles this instance grants each turn: the playing card's value (upgrade included),
+    /// set right after apply (The Bomb's <c>SetDamage</c> shape).</summary>
+    public void SetBrambles(decimal brambles) => DynamicVars.Brambles().BaseValue = brambles;
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [
         HoverTipFactory.ForEnergy(this),
