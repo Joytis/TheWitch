@@ -54,7 +54,7 @@ After the notes are approved, commit the release material, and only that:
 Two breakpoints: one before verification starts, one after it passes and before anything is
 committed or uploaded.
 
-Confirm the start with AskUserQuestion ("Start the v<version> release run?"), saying it first
+Confirm the start (unless the arguments already gave the go-ahead, see Skip-AutoSlay mode below) with AskUserQuestion ("Start the v<version> release run?"), saying it first
 verifies both branches (~25 minutes) and then stops at the `review` gate before marketing or any
 upload. On yes, start it in the background and wait for the completion notice; do not poll:
 
@@ -64,6 +64,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/deploy.ps1 -Character 
 
 `-Yes` is required because there is no console for the script to ask on. Never start a full run for
 any other reason (testing the script = `-VerifyOnly` or `-Plan`).
+
+**Skip-tests mode** (valid, user-approved): when the `/release` arguments say to skip the release
+tests (e.g. "Skip AutoSlay release tests"), the user wants build + publish only: no smoke tests, no
+AutoSlay, no review stop. Run
+`tools/deploy.ps1 -Character Witch -AutoSlayRuns 0 -Yes -Skip testall-public,testall-beta,review`
+(publish both branches → marketing → upload public → tag → upload beta → push). A `/release`
+invocation whose arguments already say how to run the deploy is the go-ahead for this step: start
+the run without the start confirmation above.
 
 Then act on the exit code. State and logs: `build/deploy/<ModId>-<version>/state.json` and
 `NN-<stage>.log`.
