@@ -31,7 +31,7 @@
       "cards": [
         "POLYMORPH",
         "SALT_AND_ASH",
-        "STUCK_IN_A_BUSH",
+        "WITCHCRAFT",
         "SHARE_THE_BREW",
         "GRIND_DOWN",
         "COMMAND",
@@ -65,7 +65,7 @@
         "BOTTLE_WALL",
         "AMBUSH",
         "WICKER_HEART",
-        "WITCHCRAFT"
+        "RAT_FAMILIAR"
       ]
     },
     {
@@ -96,9 +96,9 @@
       "cols": 4,
       "cards": [
         "STONY_BREW",
-        "GRIND_DOWN",
+        "WITCHCRAFT",
         "CRYSTAL_BOTTLE",
-        "WITCHCRAFT"
+        "BOTTOMLESS_CAULDRON"
       ]
     },
     {
