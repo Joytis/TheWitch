@@ -21,7 +21,8 @@ namespace TheWitch.TheWitchCode.Relics;
 /// The pool is every registered enchantment (base game and other mods alike) MINUS <see cref="Excluded" />, the
 /// ones that do nothing or harm on a one-shot, Exhaust, generated-into-hand token; each candidate must also pass
 /// its own <see cref="EnchantmentModel.CanEnchant" /> (Sharp only on attacks, Nimble only on Block cards, ...).
-/// Rolled on the synced combat card-generation rng over ModelDb order, so every MP client picks the same one.
+/// Rolled on the synced combat card-generation rng over the candidates sorted by id (never raw ModelDb order,
+/// which depends on each client's mod load order), so every MP client picks the same one.
 /// </summary>
 public sealed class SackOfTreats : WitchRelic
 {
@@ -69,8 +70,12 @@ public sealed class SackOfTreats : WitchRelic
 
     private void Enchant(CardModel card)
     {
+        // Sorted by id: DebugEnchantments follows reflection order (base game, then each mod in the local load
+        // order), and peers may load the same mods in different orders (the handshake compares mod SETS), so the
+        // same rng roll would index a different enchantment on each client -> state divergence.
         List<EnchantmentModel> options = ModelDb.DebugEnchantments
             .Where(e => IsCandidate(e, card))
+            .OrderBy(e => e.Id)
             .ToList();
         if (Owner.RunState.Rng.CombatCardGeneration.NextItem(options) is not { } pick)
         {
