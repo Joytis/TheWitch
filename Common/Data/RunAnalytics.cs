@@ -176,7 +176,11 @@ internal static class RunAnalytics
         {
             Ascension = run.Ascension,
             TotalPlaytime = progress.TotalPlaytime,
+#if STS2_BETA
+            TotalWinRate = progress.GetTotalNumberOfRuns() > 0 ? (float)progress.GetTotalNumberOfWins() / progress.GetTotalNumberOfRuns() : 0f,
+#else
             TotalWinRate = progress.NumberOfRuns > 0 ? (float)progress.Wins / progress.NumberOfRuns : 0f,
+#endif
             NumReloads = run.NumReloads,
             BuildId = ReleaseInfoManager.Instance.ReleaseInfo?.Version ?? "NON-RELEASE-VERSION",
             BuildType = PlatformUtil.GetPlatformBranch().ToName(),

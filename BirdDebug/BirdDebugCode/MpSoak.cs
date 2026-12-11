@@ -478,7 +478,8 @@ public static class MpSoak
             [typeof(NCrystalSphereScreen)] = new CrystalSphereScreenHandler(),
         };
 #if STS2_BETA
-        map[typeof(NByrdEvolutionVfx)] = new ByrdEvolutionScreenHandler();
+        map[typeof(NByrdEvolutionVfx)] = new RestSiteOverlayScreenHandler<NByrdEvolutionVfx>();
+        map[typeof(NWuppyReviveVfx)] = new RestSiteOverlayScreenHandler<NWuppyReviveVfx>();
 #endif
         return map;
     }
