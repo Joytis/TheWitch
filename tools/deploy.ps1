@@ -273,7 +273,7 @@ function Get-BuildErrors([string]$Log) {
 }
 
 function Get-ModFiles([string]$Branch) {
-    $dir = Join-Path (Join-Path $script:State.installs[$Branch].path 'mods') $ModId
+    $dir = Join-Path (Get-BirdModsStage $Branch) $ModId
     $names = @("$ModId.dll", "$ModId.json")
     if ($Char.HasPck) { $names += "$ModId.pck" }
     return $names | ForEach-Object { Join-Path $dir $_ }
@@ -288,14 +288,14 @@ function Get-ArtifactHashes([string]$Branch) {
     return $h
 }
 
-# "Ship exactly what was tested": the mods-folder files must still be the ones publish-<branch> produced.
+# "Ship exactly what was tested": the staged files (build/mods/<branch>/) must still be the ones publish-<branch> produced.
 function Assert-Artifacts([string]$Branch) {
     $want = $script:State.artifacts[$Branch]
     if (-not $want) { throw "No recorded build for '$Branch' (publish-$Branch has not run)." }
     $have = Get-ArtifactHashes $Branch
     foreach ($k in $want.Keys) {
         if ($have[$k] -ne $want[$k]) {
-            throw "$k in the $Branch install's mods folder is not the build publish-$Branch produced (something rebuilt it). Re-run with -Resume -From publish-$Branch."
+            throw "$k in the $Branch build stage is not the build publish-$Branch produced (something rebuilt it). Re-run with -Resume -From publish-$Branch."
         }
     }
 }
@@ -398,6 +398,7 @@ Add-Stage 'preflight' -Always {
         if (-not $godot -or -not (Test-Path $godot.Trim())) { $problems += "GodotPath not set or missing ('$godot'); publish cannot export the .pck." }
     }
 
+    if ($IsCharacter) { try { $null = Get-BirdBaseLibSource } catch { $problems += $_.Exception.Message } }
     foreach ($b in $Branches) {
         try {
             $path = Get-Sts2BranchPath $b
@@ -434,7 +435,7 @@ foreach ($branch in $Branches) {
     Add-Stage "publish-$branch" -Branch $branch {
         param($log, $branch)
         $started = Get-Date
-        # A code-only mod has no Godot export: build = deploy into the install's mods folder.
+        # A code-only mod has no Godot export: a plain build stages it.
         $verb = if ($Char.HasPck) { 'publish' } else { 'build' }
         $code = Invoke-Logged $log 'dotnet' @($verb, $csproj, "-p:Sts2Branch=$branch", '-nologo')
         if ($code -ne 0) { throw "dotnet $verb ($branch) failed, exit $code.`n$(Get-BuildErrors $log)" }
@@ -442,14 +443,14 @@ foreach ($branch in $Branches) {
             $code = Invoke-Logged $log 'dotnet' @('build', (Join-Path $repoRoot $BirdDebugCsproj), "-p:Sts2Branch=$branch", '-nologo')
             if ($code -ne 0) { throw "dotnet build BirdDebug ($branch) failed, exit $code.`n$(Get-BuildErrors $log)" }
         }
-        $modDir = Join-Path (Join-Path $script:State.installs[$branch].path 'mods') $ModId
+        $modDir = Join-Path (Get-BirdModsStage $branch) $ModId
         if ($Char.HasPck) {
             $pck = Join-Path $modDir "$ModId.pck"
             if (-not (Test-Path $pck) -or (Get-Item $pck).LastWriteTime -lt $started) {
                 throw "Publish did not write a fresh .pck ($pck). The Godot export step failed:`n$(Get-LogTail $log 15)"
             }
         } else {
-            # An up-to-date incremental build may skip the compile, but the copy-to-mods step still runs.
+            # An up-to-date incremental build may skip the compile, but the copy-to-stage step still runs.
             $dll = Join-Path $modDir "$ModId.dll"
             if (-not (Test-Path $dll)) { throw "Build did not deploy $dll.`n$(Get-LogTail $log 15)" }
         }
@@ -661,7 +662,7 @@ if (Test-Path $statePath) {
         # Verification is only valid for the source it ran on. Commits since then are fine as long as they
         # leave the mod's build inputs alone (tooling, docs, analytics/CI refreshes, Workshop text); a change
         # to the mod project (other than its workshop folders), Common/ or the shared build props needs -Restart.
-        # The uploads still assert the mods-folder files hash to what was tested.
+        # The uploads still assert the staged files hash to what was tested.
         $new = @(Invoke-Git @('rev-list', "$($State.headAtStart)..HEAD"))
         $foreign = @($new | Where-Object { @($State.pipelineCommits) -notcontains $_ })
         $buildInput = "^($([regex]::Escape($Char.ProjectDir))/(?!workshop)|Common/|Directory\.Build\.props$|Sts2PathDiscovery\.props$)"

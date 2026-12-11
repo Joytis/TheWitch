@@ -15,9 +15,10 @@
     The script refuses when Steam's selected branch is not the one asked for, so a copy can never
     be filed under the wrong name.
 
-    The copy's mods/ folder is left alone: it is not taken from the Steam install, and whatever the
-    builds have deployed into the copy survives a refresh. Workshop subscriptions (BaseLib) still
-    load, since the copy talks to the same Steam client.
+    The copy is a cleanroom (tools/characters.ps1): its mods/ folder is not taken from the Steam
+    install and holds only BaseLib (mirrored from its Workshop download) between runs. Builds stage
+    into build/mods/<branch>/; the launchers deploy what a run needs, start the game with Steam off
+    (so no Workshop subscription loads), and remove the mods again afterwards.
 
 .PARAMETER Branch
     public | beta - which branch the Steam install is on right now.
@@ -59,6 +60,9 @@ Write-Host "    -> $dest"
 & robocopy $Sts2Path $dest /MIR /XD (Join-Path $Sts2Path 'mods') (Join-Path $dest 'mods') /NFL /NDL /NJH /NP /R:2 /W:2 | Out-Host
 if ($LASTEXITCODE -ge 8) { throw "robocopy failed (exit $LASTEXITCODE)." }   # 0-7 are success codes
 New-Item -ItemType Directory -Force (Join-Path $dest 'mods') | Out-Null
+Clear-BirdCleanroomMods $dest
+Install-BirdCleanroomBaseLib $dest
+Write-Host "    mods/: BaseLib only (from $(Get-BirdBaseLibSource))"
 
 $copied = (Get-Content (Join-Path $dest 'release_info.json') -Raw | ConvertFrom-Json).version
 Write-Host "==> game-installs/$Branch is game $copied" -ForegroundColor Green

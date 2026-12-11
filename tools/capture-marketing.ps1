@@ -52,12 +52,10 @@ if (-not (Test-Path $configPath)) { throw "Shot list not found: $configPath" }
 $config = Get-Content $configPath -Raw | ConvertFrom-Json
 $size = if ($config.size) { $config.size } else { '1920x1080' }
 
-$branchProps = @()
-if ($Branch) {
-    $branchProps = @("-p:Sts2Branch=$Branch")
-    if (-not $Sts2Path) { $Sts2Path = Get-Sts2BranchPath $Branch }
-    Write-Host "Branch: $Branch"
-}
+if (-not $Branch) { $Branch = 'public' }
+$branchProps = @("-p:Sts2Branch=$Branch")
+if (-not $Sts2Path) { $Sts2Path = Get-Sts2BranchPath $Branch }
+Write-Host "Branch: $Branch"
 
 if ($Build -ne 'none') {
     foreach ($proj in @($Char.Csproj, $BirdDebugCsproj)) {
@@ -68,30 +66,22 @@ if ($Build -ne 'none') {
     }
 }
 
-# --- game install (same lookup as launch.ps1) ------------------------------------------------
-if (-not $Sts2Path) {
-    $candidates = @()
-    try {
-        $steam = (Get-ItemProperty 'HKCU:\Software\Valve\Steam' -Name SteamPath -ErrorAction Stop).SteamPath
-        if ($steam) { $candidates += (Join-Path $steam 'steamapps\common\Slay the Spire 2') }
-    } catch {}
-    $candidates += 'C:\Program Files (x86)\Steam\steamapps\common\Slay the Spire 2'
-    $Sts2Path = $candidates | Where-Object { Test-Path (Join-Path $_ 'SlayTheSpire2.exe') } | Select-Object -First 1
-    if (-not $Sts2Path) { throw "Could not find SlayTheSpire2.exe. Pass -Sts2Path." }
-}
+# --- game install: the branch's cleanroom (same as launch.ps1) ------------------------------
 $exe = Join-Path $Sts2Path 'SlayTheSpire2.exe'
 $appId = Join-Path $Sts2Path 'steam_appid.txt'
 if (-not (Test-Path $appId)) { Set-Content -Path $appId -Value '2868840' -NoNewline -Encoding ascii }
 $env:STS2_DEV_SKIP = '1'   # skip the intro logo (inherited by the game process)
 
 function Start-Game([string[]]$gameArgs) {
-    Start-Process -FilePath $exe -WorkingDirectory $Sts2Path -ArgumentList $gameArgs -PassThru
+    Start-Process -FilePath $exe -WorkingDirectory $Sts2Path -ArgumentList (@($BirdCleanroomArgs) + $gameArgs) -PassThru
 }
+Enter-BirdCleanroom $Sts2Path $Branch @($Char.ModId, 'BirdDebug')
 
 $selected = @($config.shots | Where-Object { $Shots.Count -eq 0 -or $Shots -contains $_.shot })
 if ($selected.Count -eq 0) { throw "No shots selected (have: $(($config.shots | ForEach-Object shot) -join ', '))." }
 
 $failed = @()
+try {
 foreach ($s in $selected) {
     $file = $s.file
     if ($NoCrop) { $file = [IO.Path]::ChangeExtension($file, '.full.png') }
@@ -125,4 +115,5 @@ foreach ($s in $selected) {
         $failed += $s.shot
     }
 }
+} finally { Exit-BirdCleanroom $Sts2Path }
 if ($failed.Count) { throw "Shots failed: $($failed -join ', ')" }

@@ -55,6 +55,8 @@ $exe = Join-Path $Sts2Path 'SlayTheSpire2.exe'
 $appId = Join-Path $Sts2Path 'steam_appid.txt'
 if (-not (Test-Path $appId)) { Set-Content -Path $appId -Value '2868840' -NoNewline -Encoding ascii }
 $env:STS2_DEV_SKIP = '1'   # skip the intro logo (inherited by the game process)
+$deployMods = @($Characters | Where-Object { $BirdCharacters.Contains($_) } | ForEach-Object { $BirdCharacters[$_].ModId }) + 'BirdDebug'
+Enter-BirdCleanroom $Sts2Path $Branch $deployMods
 
 if (-not $OutDir) { $OutDir = Join-Path ([IO.Path]::GetTempPath()) ("perf-spine-" + (Get-Date -Format 'yyyyMMdd-HHmmss')) }
 New-Item -ItemType Directory -Force $OutDir | Out-Null
@@ -62,11 +64,12 @@ $inv = [Globalization.CultureInfo]::InvariantCulture
 
 $results = @{}
 foreach ($c in $Characters) { $results[$c] = @() }
+try {
 for ($r = 1; $r -le $Runs; $r++) {
     foreach ($c in $Characters) {
         $out = Join-Path $OutDir "$c-$r.json"
         Write-Host "==> run $r/$Runs : $c" -ForegroundColor Cyan
-        $gameArgs = @(if (Test-BirdAgentLaunch) { '-bird-mute' }) + @("-bird-character=$c", "-bird-perf=$($Seconds.ToString($inv))", "-bird-perf-copies=$Copies", "-bird-perf-out=`"$out`"")
+        $gameArgs = @($BirdCleanroomArgs) + @(if (Test-BirdAgentLaunch) { '-bird-mute' }) + @("-bird-character=$c", "-bird-perf=$($Seconds.ToString($inv))", "-bird-perf-copies=$Copies", "-bird-perf-out=`"$out`"")
         $proc = Start-Process -FilePath $exe -WorkingDirectory $Sts2Path -ArgumentList $gameArgs -PassThru
         if (-not $proc.WaitForExit($TimeoutSec * 1000)) {
             Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
@@ -76,6 +79,7 @@ for ($r = 1; $r -le $Runs; $r++) {
         $results[$c] += Get-Content $out -Raw | ConvertFrom-Json
     }
 }
+} finally { Exit-BirdCleanroom $Sts2Path }
 
 function Avg($values) { ($values | Measure-Object -Average).Average }
 function F([double]$v, [string]$fmt = 'F2') { $v.ToString($fmt, $inv) }

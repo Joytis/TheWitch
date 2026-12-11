@@ -10,9 +10,13 @@
     unique -clientId starting at 1000 (1000, 1001, 1002, ...), as required for
     3+ players.
 
-    The game is launched directly (no Steam) via the steam_appid.txt next to
-    the executable. Start-Process sets the working directory to the game folder
-    so the game finds steam_appid.txt and its data dir.
+    The game is launched directly from the branch's cleanroom install,
+    game-installs/<branch>/ (tools/characters.ps1, Enter-BirdCleanroom): the
+    staged builds (build/mods/<branch>/) of the character mod and BirdDebug
+    (+ -ExtraMods) are copied into its mods/ folder next to BaseLib, the game
+    runs with --force-steam=off (no Workshop subscriptions, own user folder
+    %APPDATA%\SlayTheSpire2\default\), and the mods are removed again when the
+    game exits (a hidden watcher does it for launches this script does not wait on).
 
 .PARAMETER Character
     Which character mod the debug flags, build step and log tags target
@@ -28,8 +32,12 @@
 
 .PARAMETER Sts2Path
     Path to the Slay the Spire 2 install folder (containing SlayTheSpire2.exe).
-    Defaults to -Branch's isolated copy, game-installs/<branch>/ (public unless
+    Defaults to -Branch's cleanroom copy, game-installs/<branch>/ (public unless
     -Branch beta). The Steam install is never launched or deployed into.
+
+.PARAMETER ExtraMods
+    More staged mods to deploy for this launch besides the character and
+    BirdDebug, by mod id (e.g. QuickPotions). Built for the same -Branch.
 
 .EXAMPLE
     ./launch.ps1                      # one solo instance (Witch)
@@ -48,7 +56,8 @@ param(
     [string]$Sts2Path = "",
     [ValidateSet('','public','beta')]
     [string]$Branch = 'public', # game branch (default public; never the Steam install): builds with -p:Sts2Branch (beta defines STS2_BETA) and launches
-                               # that branch's install (local.props Sts2PublicPath / Sts2BetaPath). '' = default install.
+                               # that branch's cleanroom install (local.props Sts2PublicPath / Sts2BetaPath). '' = public.
+    [string[]]$ExtraMods = @(), # more staged mods to deploy for this launch (mod ids, e.g. QuickPotions)
     [switch]$Solo,
     [int]$DelayMs = 0,
     # Solo-only debug launch modes (see BirdDebug/BirdDebugCode/BirdDebugFlags.cs - the dev-only BirdDebug mod):
@@ -77,14 +86,15 @@ param(
     [switch]$ResetFtue,                # -bird-reset-ftue: forget the character's tutorial tips so they show again
     [switch]$TestUpdatePopup,          # -bird-test-update-popup: show the Workshop-update restart popup (no Steam calls)
     [switch]$ForceWorkshopDownload,    # -bird-force-workshop-download=<id>: force the Workshop download path;
-                                       # item id read from <workshop dir>/mod_id.txt (local builds need it)
+                                       # item id read from <workshop dir>/mod_id.txt (local builds need it).
+                                       # The one launch that keeps Steam on (Workshop subscriptions load too).
     [switch]$Mute,             # -bird-mute: master volume 0 for the session (BirdDebug). Default on for agent launches
     [switch]$Windowed,         # STS2_DEV_WINDOWED: force windowed for this launch. Default on for agent launches
     [switch]$TailLog,          # solo only: stream %appdata%\SlayTheSpire2\logs\godot.log to this console
     [ValidateSet('Standard','Blitz','Dread')]
     [string]$Mode = 'Standard',  # -mode=<m>: AutoSlay game mode (game-native AutoSlayMode, beta game branch); Standard passes nothing
     [ValidateSet('none','build','publish')]
-    [string]$Build = 'none'    # run `dotnet build` (code deploy) or `dotnet publish` (code + .pck) first; abort on failure
+    [string]$Build = 'none'    # run `dotnet build` (code) or `dotnet publish` (code + .pck) into the stage first; abort on failure
 )
 
 $ErrorActionPreference = "Stop"
@@ -97,15 +107,13 @@ $Char = Get-BirdCharacter $Character
 $CharArg = "-bird-character=$($Char.Key)"
 Write-Host "Character: $($Char.Key) ($($Char.ModId))"
 
-# --- Optional build step (build = deploy dll/json; publish = also export the .pck) ---
+# --- Optional build step (build = stage dll/json; publish = also export the .pck) ---
 # The character mod first, then the dev-only BirdDebug mod (owner of every -bird-* flag; dll only,
 # so it is always a plain build even when the character is published).
-$branchProps = @()
-if ($Branch) {
-    $branchProps = @("-p:Sts2Branch=$Branch")
-    if (-not $Sts2Path) { $Sts2Path = Get-Sts2BranchPath $Branch }
-    Write-Host "Branch   : $Branch"
-}
+if (-not $Branch) { $Branch = 'public' }
+$branchProps = @("-p:Sts2Branch=$Branch")
+if (-not $Sts2Path) { $Sts2Path = Get-Sts2BranchPath $Branch }
+Write-Host "Branch   : $Branch"
 if ($Build -ne 'none') {
     $csproj = Join-Path $repoRoot $Char.Csproj
     Write-Host "[$Build] dotnet $Build $csproj $branchProps"
@@ -158,25 +166,8 @@ function Write-CardTestReport {
     Write-Host '=======================================================================' -ForegroundColor Cyan
 }
 
-# --- Resolve the game install folder ---------------------------------------
-function Resolve-Sts2Path {
-    param([string]$Override)
-    if ($Override) { return $Override }
-
-    $candidates = @()
-    try {
-        $steam = (Get-ItemProperty 'HKCU:\Software\Valve\Steam' -Name SteamPath -ErrorAction Stop).SteamPath
-        if ($steam) { $candidates += (Join-Path $steam 'steamapps\common\Slay the Spire 2') }
-    } catch {}
-    $candidates += 'C:\Program Files (x86)\Steam\steamapps\common\Slay the Spire 2'
-
-    foreach ($c in $candidates) {
-        if (Test-Path (Join-Path $c 'SlayTheSpire2.exe')) { return $c }
-    }
-    throw "Could not find SlayTheSpire2.exe. Pass -Sts2Path explicitly."
-}
-
-$gameDir = Resolve-Sts2Path -Override $Sts2Path
+# --- Game install: the branch's cleanroom ----------------------------------
+$gameDir = $Sts2Path
 $exe     = Join-Path $gameDir 'SlayTheSpire2.exe'
 $appId   = Join-Path $gameDir 'steam_appid.txt'
 
@@ -192,13 +183,16 @@ Write-Host "Game dir : $gameDir"
 if (Test-BirdAgentLaunch) { $Mute = $true; $Windowed = $true }
 if ($Windowed) { $env:STS2_DEV_WINDOWED = '1' }   # game-native; inherited by every instance below
 $MuteArgs = @(if ($Mute) { '-bird-mute' })
+# Cleanroom: no Steam, so no Workshop subscriptions load (only -ForceWorkshopDownload needs Steam).
+$SteamArgs = @(if (-not $ForceWorkshopDownload) { $BirdCleanroomArgs })
+$DeployMods = @($Char.ModId, 'BirdDebug') + @($ExtraMods | Where-Object { $_ })
 $launchMode = @(); if ($Mute) { $launchMode += 'muted' }; if ($Windowed) { $launchMode += 'windowed' }
 if ($launchMode) { Write-Host "Launch   : $($launchMode -join ', ')" }
 
 # --- Solo (no multiplayer) --------------------------------------------------
 # Solo is the default; multiplayer only when -Players is given explicitly.
 if ($Solo -or -not $PSBoundParameters.ContainsKey('Players')) {
-    $gameArgs = @($CharArg) + $MuteArgs
+    $gameArgs = @($CharArg) + $MuteArgs + $SteamArgs
     if ($Bootstrap -or $AutoSlay -or $FxLab -or $IconLab -or $SmokeTest) {
         # Game-native dev switch: skips the intro logo (checked once at startup).
         # Child processes inherit the environment, so set it just for this launch.
@@ -256,10 +250,8 @@ if ($Solo -or -not $PSBoundParameters.ContainsKey('Players')) {
             $gameArgs += '-bird-force-workshop-download'
         }
     }
-    # Unattended test runs never see the player's run saves (see Suspend-BirdRunSaves); only when this
-    # script waits for the game, so the saves can be put back when it exits.
-    $isolatedSaveDirs = @()
-    if (($SmokeTest -or $AutoSlay) -and ($Headless -or $TailLog)) { $isolatedSaveDirs = @(Suspend-BirdRunSaves) }
+    Enter-BirdCleanroom $gameDir $Branch $DeployMods
+    $proc = $null
     try {
     $launchTime = Get-Date
     Write-Host "[solo ] launching single instance: $($gameArgs -join ' ')"
@@ -305,7 +297,8 @@ if ($Solo -or -not $PSBoundParameters.ContainsKey('Players')) {
     }
     return
     } finally {
-        if ($isolatedSaveDirs.Count) { Restore-BirdRunSaves $isolatedSaveDirs }
+        # Waited-on runs clean up now; an interactive session hands the cleanup to a watcher.
+        Exit-BirdCleanroom $gameDir   # hands off to a watcher while a game from the cleanroom still runs
     }
 }
 
@@ -313,9 +306,12 @@ if ($Headless) { Write-Warning "-Headless is solo-only; ignoring for multiplayer
 
 Write-Host "Players  : $Players (1 host + $($Players - 1) client(s))"
 
+Enter-BirdCleanroom $gameDir $Branch $DeployMods
+$mpProcs = @()
+try {
 # --- Launch host ------------------------------------------------------------
 Write-Host "[host ] -fastmp host_standard"
-Start-Process -FilePath $exe -WorkingDirectory $gameDir -ArgumentList (@($CharArg) + $MuteArgs + @('-fastmp','host_standard'))
+$mpProcs += Start-Process -FilePath $exe -WorkingDirectory $gameDir -ArgumentList (@($CharArg) + $MuteArgs + $SteamArgs + @('-fastmp','host_standard')) -PassThru
 
 # --- Launch clients ---------------------------------------------------------
 # clientId starts at 1000; the default join clientId is 1000 so the first
@@ -323,8 +319,11 @@ Start-Process -FilePath $exe -WorkingDirectory $gameDir -ArgumentList (@($CharAr
 for ($i = 0; $i -lt ($Players - 1); $i++) {
     $cid = 1000 + $i
     Write-Host "[cli $cid] -fastmp join -clientId $cid"
-    Start-Process -FilePath $exe -WorkingDirectory $gameDir -ArgumentList (@($CharArg) + $MuteArgs + @('-fastmp','join','-clientId',"$cid"))
+    $mpProcs += Start-Process -FilePath $exe -WorkingDirectory $gameDir -ArgumentList (@($CharArg) + $MuteArgs + $SteamArgs + @('-fastmp','join','-clientId',"$cid")) -PassThru
     Start-Sleep -Milliseconds 750   # brief stagger so the host is up first
+}
+} finally {
+    Exit-BirdCleanroom $gameDir   # the instances keep running: a watcher clears the mods after the last one
 }
 
 Write-Host "Launched $Players instance(s)."

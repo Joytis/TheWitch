@@ -987,7 +987,7 @@
         {
             "id": "branch",
             "type": "pickString",
-            "description": "Which game branch? (builds with -p:Sts2Branch, runs game-installs/<branch>/)",
+            "description": "Which game branch? (builds with -p:Sts2Branch into build/mods/<branch>/, runs the game-installs/<branch>/ cleanroom)",
             "options": [
                 {
                     "label": "public",
@@ -1074,7 +1074,7 @@
             "description": "Build step before launching?",
             "options": [
                 {
-                    "label": "None (use what's deployed)",
+                    "label": "None (use what's already built in build/mods/)",
                     "value": "none"
                 },
                 {
@@ -1094,7 +1094,7 @@
             "description": "Build step before launching?",
             "options": [
                 {
-                    "label": "None (use what's deployed)",
+                    "label": "None (use what's already built in build/mods/)",
                     "value": "none"
                 },
                 {
@@ -1114,7 +1114,7 @@
             "description": "Build step before launching?",
             "options": [
                 {
-                    "label": "None (use what's deployed)",
+                    "label": "None (use what's already built in build/mods/)",
                     "value": "none"
                 },
                 {

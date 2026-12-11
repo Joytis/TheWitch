@@ -7,7 +7,7 @@
     Produces an upload-ready workspace under <repo>/workshop and stages the
     deployable mod files into workshop/content. By default it first runs
     `dotnet publish` so the .pck is freshly exported, then copies the build
-    outputs (<ModId>.json/.dll/.pck) from the game's mods folder into the
+    outputs (<ModId>.json/.dll/.pck) from the build stage (build/mods/<branch>/) into the
     workspace.
 
     Workspace layout consumed by ModUploader:
@@ -39,7 +39,7 @@
     (QuickPotions) is built with `dotnet build` and staged without a .pck.
 
 .PARAMETER SkipPublish
-    Skip `dotnet publish`; reuse whatever is already in the mods folder.
+    Skip `dotnet publish`; reuse whatever is already in the build stage.
     The script warns if the staged .pck looks older than the source tree.
 
 .PARAMETER Upload
@@ -91,7 +91,7 @@
     Workspace directory. Defaults to the character's workshop dir (<repo>/workshop for the Witch).
 
 .PARAMETER ModsPath
-    The game's mods/ folder. Auto-resolved from the build (msbuild ModsPath) if omitted.
+    The build stage folder (build/mods/<branch>/). Auto-resolved from the build (msbuild ModsPath) if omitted.
 
 .PARAMETER Uploader
     Path to ModUploader.exe. Defaults to tools/ModUploader-win-x64/ModUploader.exe.
@@ -102,7 +102,7 @@
 
 .EXAMPLE
     ./bundle-workshop.ps1 -SkipPublish
-    # stage current mods/ outputs without rebuilding
+    # stage the current build outputs (build/mods/<branch>/) without rebuilding
 
 .EXAMPLE
     ./bundle-workshop.ps1 -Upload -ChangeNote "Phase 3 cards + potion brewing"
@@ -265,7 +265,7 @@ if ((-not $ChangeNote) -and $ChangeNoteFile) {
 $branchProps = @()
 if ($Branch) { $branchProps = @("-p:Sts2Branch=$Branch"); Write-Step "Game branch: $Branch" }
 if ($SkipPublish) {
-    Write-Step "Skipping publish (-SkipPublish); reusing existing mods/ outputs."
+    Write-Step "Skipping publish (-SkipPublish); reusing the staged build outputs."
 } elseif ($hasPck) {
     Write-Step "Publishing ($csproj) -- this exports the .pck via headless Godot..."
     & dotnet publish $csproj @branchProps
@@ -283,7 +283,7 @@ if (-not $ModsPath) {
     if ($ModsPath) { $ModsPath = $ModsPath.Trim() }
 }
 if (-not $ModsPath) {
-    throw "Could not resolve the mods folder. Pass -ModsPath '<Sts2>/mods'."
+    throw "Could not resolve the build stage folder. Pass -ModsPath '<repo>/build/mods/<branch>'."
 }
 $modSrc = Join-Path $ModsPath $modId
 if (-not (Test-Path $modSrc)) {

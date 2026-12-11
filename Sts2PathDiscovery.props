@@ -9,16 +9,16 @@
     -->
     <!--
       Game branch selection (single source, two game versions). /p:Sts2Branch=public|beta (tools:
-      -Branch) picks the install to compile against and deploy into:
+      -Branch) picks the install to compile against (outputs are staged, see ModsPath below):
           1. local.props <Sts2PublicPath> / <Sts2BetaPath>, else
           2. the repo's cached copy game-installs/<branch>/ (tools/setup-game-install.ps1), else
           3. public only: an Sts2Path set explicitly (local.props or /p:Sts2Path=...).
-      No Sts2Branch = public, so a plain `dotnet build` / `dotnet publish` also deploys into the
+      No Sts2Branch = public, so a plain `dotnet build` / `dotnet publish` also compiles against the
       isolated copy. The Steam install is never a build target: it stays on whatever branch Steam
       has selected, running the Workshop versions of the mods.
       beta also defines STS2_BETA, so API differences live behind #if STS2_BETA in one source tree.
       A branch with no install gets a path that cannot exist, so it fails in CheckDependencyPaths
-      instead of silently compiling against (and deploying into) the Steam install.
+      instead of silently compiling against the Steam install.
     -->
     <PropertyGroup>
         <Sts2Branch Condition="'$(Sts2Branch)' == ''">public</Sts2Branch>
@@ -72,5 +72,15 @@
 
         <ModsPath>$(Sts2Path)/SlayTheSpire2.app/Contents/MacOS/mods/</ModsPath>
         <Sts2DataDir>$(Sts2Path)/SlayTheSpire2.app/Contents/Resources/data_sts2_macos_x86_64</Sts2DataDir>
+    </PropertyGroup>
+
+    <!--
+      Builds never write into a game install. Outputs are staged per branch in build/mods/<branch>/<ModId>/;
+      the launchers deploy them into the branch's cleanroom install (game-installs/<branch>/mods/) for the
+      length of a run and remove them afterwards (tools/characters.ps1, Enter-BirdCleanroom). Overrides the
+      per-OS ModsPath above, which only the BaseLib template's defaults use.
+    -->
+    <PropertyGroup>
+        <ModsPath>$(MSBuildThisFileDirectory)build/mods/$(Sts2Branch)/</ModsPath>
     </PropertyGroup>
 </Project>

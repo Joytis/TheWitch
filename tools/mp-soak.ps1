@@ -79,60 +79,27 @@ New-Item -ItemType Directory -Force $runDir | Out-Null
 $runDir = (Resolve-Path $runDir).Path
 
 # --- Build -----------------------------------------------------------------
-$branchProps = @()
-if ($Branch) { $branchProps = @("-p:Sts2Branch=$Branch") }
+if (-not $Branch) { $Branch = 'public' }
+$branchProps = @("-p:Sts2Branch=$Branch")
 if ($Build -ne 'none') {
     & dotnet $Build (Join-Path $repoRoot $Char.Csproj) @branchProps
     if ($LASTEXITCODE -ne 0) { throw "dotnet $Build $($Char.Csproj) failed" }
 }
-# BirdDebug (dll only) always: it owns the bot, and a plain build deploys it into the target install.
+# BirdDebug (dll only) always: it owns the bot. Builds only stage; Enter-BirdCleanroom deploys below.
 & dotnet build (Join-Path $repoRoot $BirdDebugCsproj) @branchProps
 if ($LASTEXITCODE -ne 0) { throw "dotnet build BirdDebug failed" }
 
-# --- Game install ----------------------------------------------------------
-if ($Branch) {
-    $gameDir = Get-Sts2BranchPath $Branch
-} else {
-    $gameDir = $null
-    try {
-        $steam = (Get-ItemProperty 'HKCU:\Software\Valve\Steam' -Name SteamPath -ErrorAction Stop).SteamPath
-        $gameDir = Join-Path $steam 'steamapps\common\Slay the Spire 2'
-    } catch {}
-    if (-not $gameDir -or -not (Test-Path (Join-Path $gameDir 'SlayTheSpire2.exe'))) {
-        $gameDir = 'C:\Program Files (x86)\Steam\steamapps\common\Slay the Spire 2'
-    }
-}
+# --- Game install: the branch's cleanroom (never the Steam install) ----------
+$gameDir = Get-Sts2BranchPath $Branch
 $exe = Join-Path $gameDir 'SlayTheSpire2.exe'
 if (-not (Test-Path $exe)) { throw "Game not found: $exe" }
 $appId = Join-Path $gameDir 'steam_appid.txt'
 if (-not (Test-Path $appId)) { Set-Content -Path $appId -Value '2868840' -NoNewline -Encoding ascii }
 
 $instances = @()
-# --- Protect the player's own run saves --------------------------------------
-# Every instance reads the real profile. A build older than the save (public game, save written by the
-# beta game) "preserves" current_run.save as current_run.<ts>.FUT.corrupt on startup, which takes the
-# player's run in progress away (seen 2026-12-01). Copy every run save aside now and put the exact
-# files back once the party is gone.
-$saveRoot = Join-Path $env:APPDATA 'SlayTheSpire2\steam'
-$saveBackup = Join-Path $runDir 'run-save-backup'
-$protected = @()
-if (Test-Path $saveRoot) {
-    $protected = @(Get-ChildItem $saveRoot -Recurse -File -Include 'current_run.save', 'current_run.save.backup', 'current_run_mp.save', 'current_run_mp.save.backup' -ErrorAction SilentlyContinue)
-}
-foreach ($f in $protected) {
-    $rel = $f.FullName.Substring($saveRoot.Length).TrimStart([char]92)
-    $dest = Join-Path $saveBackup $rel
-    New-Item -ItemType Directory -Force (Split-Path $dest) | Out-Null
-    Copy-Item $f.FullName $dest -Force
-}
-if ($protected.Count) { Write-Host "[mp-soak] backed up $($protected.Count) run save file(s); restored after the run" }
-function Restore-RunSaves {
-    foreach ($f in $protected) {
-        $rel = $f.FullName.Substring($saveRoot.Length).TrimStart([char]92)
-        $src = Join-Path $saveBackup $rel
-        if (Test-Path $src) { Copy-Item $src $f.FullName -Force }
-    }
-}
+# The party runs with Steam off ($BirdCleanroomArgs): no Workshop subscriptions, and the cleanroom
+# user folder instead of the player's, so their run saves are never read.
+Enter-BirdCleanroom $gameDir $Branch @($Char.ModId, 'BirdDebug')
 
 try {
 # --- Launch the party ------------------------------------------------------
@@ -144,7 +111,7 @@ for ($i = 0; $i -lt $Players; $i++) {
     $stem = Join-Path $runDir ("p{0}-{1}" -f $i, $role)
     $pick = if ($i -lt $Characters.Count -and $Characters[$i]) { $Characters[$i] } else { '' }
 
-    $gameArgs = @()
+    $gameArgs = @($BirdCleanroomArgs)
     if (-not $Windowed) { $gameArgs += '--headless' }
     elseif (Test-BirdAgentLaunch) { $gameArgs += '-bird-mute'; $env:STS2_DEV_WINDOWED = '1' }
     $gameArgs += @('--log-file', "`"$stem.godot.log`"")
@@ -189,11 +156,10 @@ while (@($instances | Where-Object { -not $_.Proc.HasExited }).Count -gt 0) {
 foreach ($inst in $instances) { $null = $inst.Proc.WaitForExit(10000) }
 }
 finally {
-    # Also on Ctrl+C / script failure: never leave the player without their run.
+    # Also on Ctrl+C / script failure: no seat outlives the script, and the cleanroom is emptied.
     $instances | Where-Object { $_.Proc -and -not $_.Proc.HasExited } | ForEach-Object { $_.Proc.Kill() }
     Start-Sleep -Seconds 2
-    Restore-RunSaves
-    if ($protected.Count) { Write-Host "[mp-soak] restored $($protected.Count) run save file(s)" }
+    Exit-BirdCleanroom $gameDir
 }
 $sw.Stop()
 
