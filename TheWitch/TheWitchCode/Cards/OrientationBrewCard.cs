@@ -19,7 +19,7 @@ namespace TheWitch.TheWitchCode.Cards;
 /// The Gather Herbs next-is-Rare buff restricts the roll to the table's Rare entries (consumed only
 /// when the table has any — inert while tables are all-Common).
 /// </summary>
-public abstract class OrientationBrewCard : WitchCard
+public abstract class OrientationBrewCard : WitchCard, IFillsPotionBelt
 {
     protected abstract PotionOrientation Orientation { get; }
 

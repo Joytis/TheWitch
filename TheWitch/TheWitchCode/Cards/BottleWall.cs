@@ -11,7 +11,7 @@ using TheWitch.TheWitchCode.Potions;
 namespace TheWitch.TheWitchCode.Cards;
 
 /// <summary>Bottle Wall: gain Block and brew up a Fortifier potion.</summary>
-public sealed class BottleWall : WitchCard
+public sealed class BottleWall : WitchCard, IFillsPotionBelt
 {
     public override bool GainsBlock => true;
 

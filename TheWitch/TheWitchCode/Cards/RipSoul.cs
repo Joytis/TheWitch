@@ -20,7 +20,7 @@ namespace TheWitch.TheWitchCode.Cards;
 /// excluded) to create as Unstable. Granted by the Archaic Tooth transcendence map
 /// (see <see cref="Patches.AncientTranscendencePatch" />).
 /// </summary>
-public sealed class RipSoul : WitchCard
+public sealed class RipSoul : WitchCard, IFillsPotionBelt
 {
     public override Artists.Artist? ArtBy => Artists.Artist.Joytis;
 

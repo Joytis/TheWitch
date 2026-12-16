@@ -17,7 +17,7 @@ namespace TheWitch.TheWitchCode.Cards;
 /// Harvest: deal damage and create small potions from a HARD-CODED loot table (hand-tuned —
 /// trim/add freely). These are the raw ingredients the Orientation Brew cards transform.
 /// </summary>
-public sealed class Harvest : WitchCard
+public sealed class Harvest : WitchCard, IFillsPotionBelt
 {
     // Small "ingredient" potions only. Trim/add freely — this list IS the card's roll pool.
     private static List<PotionModel> LootTable => [

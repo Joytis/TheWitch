@@ -123,7 +123,7 @@
     "THEWITCH-RUMMAGE.description": "Coloque uma carta da sua [gold]Pilha de Descarte[/gold] na sua [gold]Mão[/gold].\nEla custa {Energy:energyIcons()} a menos neste turno.",
     "THEWITCH-RUMMAGE.selectionScreenPrompt": "Escolha {Cards} {Cards:plural:carta|cartas} para colocar na sua [gold]Mão[/gold]",
     "THEWITCH-SWARM.title": "Enxame",
-    "THEWITCH-SWARM.description": "Adicione {Cards:diff()} [gold]Ratos[/gold] na sua [gold]Pilha de Compra[/gold], na sua [gold]Mão[/gold] e na sua [gold]Pilha de Descarte[/gold].\n[gold]Ratos[/gold] causam {QueenOfTheRatsPower:diff()} de dano adicional.",
+    "THEWITCH-SWARM.description": "Adicione {Cards:diff()} [gold]{IfUpgraded:show:Ratos+|Ratos}[/gold] na sua [gold]Pilha de Compra[/gold], na sua [gold]Mão[/gold] e na sua [gold]Pilha de Descarte[/gold].\n[gold]Ratos[/gold] causam {QueenOfTheRatsPower:diff()} de dano adicional.",
     "THEWITCH-NIMBLE.title": "Ágil",
     "THEWITCH-NIMBLE.description": "Receba {Energy:energyIcons()}.{GainsBlock:cond:\nReceba {Block:diff()} de [gold]Proteção[/gold].|}",
     "THEWITCH-KNOWLEDGE.title": "Conhecimento",

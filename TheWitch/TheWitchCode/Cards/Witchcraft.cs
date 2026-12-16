@@ -17,7 +17,7 @@ namespace TheWitch.TheWitchCode.Cards;
 /// (10% Rare / 25% Uncommon / 65% Common, the <c>PotionFactory</c> thresholds) over the Randomizable
 /// pool (Witch + Shared, no healing).
 /// </summary>
-public sealed class Witchcraft : WitchCard
+public sealed class Witchcraft : WitchCard, IFillsPotionBelt
 {
     public override Artists.Artist? ArtBy => Artists.Artist.Vuwa;
 

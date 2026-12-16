@@ -17,7 +17,7 @@ namespace TheWitch.TheWitchCode.Cards;
 /// Grind Down: Exhaust a card from your hand and grind it into a potion. The card's type sets the potion's
 /// orientation (Attack→Offensive, Skill→Defensive, Power→Utility) and its rarity sets the potion's rarity.
 /// </summary>
-public sealed class GrindDown : WitchCard
+public sealed class GrindDown : WitchCard, IFillsPotionBelt
 {
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [
         UnstablePotions.UnstableHoverTip,

@@ -123,7 +123,7 @@
     "THEWITCH-RUMMAGE.description": "Metti una carta dalla tua [gold]pila degli scarti[/gold] nella tua [gold]mano[/gold].\nIn questo turno, costa {Energy:energyIcons()} in meno.",
     "THEWITCH-RUMMAGE.selectionScreenPrompt": "Scegli {Cards} {Cards:plural:carta|carte} da mettere nella tua [gold]mano[/gold]",
     "THEWITCH-SWARM.title": "Sciame",
-    "THEWITCH-SWARM.description": "Aggiungi {Cards:diff()} {Cards:plural:carta|carte} [gold]Ratti[/gold] al tuo [gold]mazzo di pesca[/gold], alla tua [gold]mano[/gold] e alla tua [gold]pila degli scarti[/gold].\nLe carte [gold]Ratti[/gold] infliggono {QueenOfTheRatsPower:diff()} di danno extra.",
+    "THEWITCH-SWARM.description": "Aggiungi {Cards:diff()} {Cards:plural:carta|carte} [gold]{IfUpgraded:show:Ratti+|Ratti}[/gold] al tuo [gold]mazzo di pesca[/gold], alla tua [gold]mano[/gold] e alla tua [gold]pila degli scarti[/gold].\nLe carte [gold]Ratti[/gold] infliggono {QueenOfTheRatsPower:diff()} di danno extra.",
     "THEWITCH-NIMBLE.title": "Agilità",
     "THEWITCH-NIMBLE.description": "Ottieni {Energy:energyIcons()}.{GainsBlock:cond:\nOttieni {Block:diff()} di [gold]Blocco[/gold].|}",
     "THEWITCH-KNOWLEDGE.title": "Conoscenza",

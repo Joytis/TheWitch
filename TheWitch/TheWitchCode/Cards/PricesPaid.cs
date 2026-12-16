@@ -12,7 +12,7 @@ using TheWitch.TheWitchCode.Potions;
 namespace TheWitch.TheWitchCode.Cards;
 
 /// <summary>Prices Paid: bleed yourself for a strike, then brew the spilled blood into Noxious Brews.</summary>
-public sealed class PricesPaid : WitchCard
+public sealed class PricesPaid : WitchCard, IFillsPotionBelt
 {
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [
         UnstablePotions.UnstableHoverTip,

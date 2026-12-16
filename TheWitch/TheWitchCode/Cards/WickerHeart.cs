@@ -19,6 +19,11 @@ public sealed class WickerHeart : WitchCard
 {
     public override Artists.Artist? ArtBy => Artists.Artist.Vuwa;
 
+    // Gold glow when playing it reaches the threshold (it checks after its own Brambles land).
+    protected override bool ShouldGlowGoldInternal =>
+        CombatState != null
+        && Owner.Creature.GetPowerAmount<BramblesPower>() + DynamicVars.Brambles().BaseValue >= DynamicVars["TargetBrambles"].BaseValue;
+
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [
         HoverTipFactory.FromPower<BramblesPower>(),
         HoverTipFactory.FromCard<WickerBones>(IsUpgraded),

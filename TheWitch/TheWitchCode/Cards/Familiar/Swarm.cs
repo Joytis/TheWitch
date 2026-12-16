@@ -15,7 +15,7 @@ namespace TheWitch.TheWitchCode.Cards;
 public sealed class Swarm : WitchFamiliarCard
 {
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [
-        HoverTipFactory.FromCard<Rats>(),
+        HoverTipFactory.FromCard<Rats>(IsUpgraded),
         HoverTipFactory.FromPower<QueenOfTheRatsPower>(),
     ];
 

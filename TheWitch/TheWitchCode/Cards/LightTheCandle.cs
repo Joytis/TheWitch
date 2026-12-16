@@ -16,7 +16,7 @@ namespace TheWitch.TheWitchCode.Cards;
 /// Light the Candle: upgrade random cards in your hand (via <c>CardCmd.Upgrade</c> so any on-upgrade listeners
 /// fire), then create a Vial of Smoke.
 /// </summary>
-public sealed class LightTheCandle : WitchCard
+public sealed class LightTheCandle : WitchCard, IFillsPotionBelt
 {
     public override Artist? ArtBy => Artist.Joytis;
 

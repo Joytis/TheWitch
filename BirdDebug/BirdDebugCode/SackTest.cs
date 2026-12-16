@@ -634,6 +634,10 @@ public static class SackTest
 
     private static string SkipReason(EnchantmentModel enchantment, CardModel card)
     {
+        if (enchantment.GetType().Assembly != typeof(EnchantmentModel).Assembly)
+        {
+            return "not base game";
+        }
         if (_excluded.Contains(enchantment.GetType()))
         {
             return "relic excludes it";

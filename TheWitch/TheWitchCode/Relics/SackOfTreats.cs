@@ -18,8 +18,9 @@ namespace TheWitch.TheWitchCode.Relics;
 /// Call the Pack, Swarm, Refuse Pile, random familiar cards. Enchants the card where it landed (the base-game
 /// Blade of Ink shape: enchanting a card already in hand).
 ///
-/// The pool is every registered enchantment (base game and other mods alike) MINUS <see cref="Excluded" />, the
-/// ones that do nothing or harm on a one-shot, Exhaust, generated-into-hand token; each candidate must also pass
+/// The pool is every base-game enchantment MINUS <see cref="Excluded" />, the ones that do nothing or harm on a
+/// one-shot, Exhaust, generated-into-hand token. Other mods' enchantments are never rolled: they can't be vetted
+/// (or excluded) without access to them. Each candidate must also pass
 /// its own <see cref="EnchantmentModel.CanEnchant" /> (Sharp only on attacks, Nimble only on Block cards, ...).
 /// Rolled on the synced combat card-generation rng over the candidates sorted by id (never raw ModelDb order,
 /// which depends on each client's mod load order), so every MP client picks the same one.
@@ -101,6 +102,11 @@ public sealed class SackOfTreats : WitchRelic
     private static bool IsCandidate(EnchantmentModel enchantment, CardModel card)
     {
         Type type = enchantment.GetType();
+        // Base game only: another mod's enchantment can't be vetted for a one-shot token.
+        if (type.Assembly != typeof(EnchantmentModel).Assembly)
+        {
+            return false;
+        }
         if (Excluded.Contains(type) || type.Namespace?.EndsWith(".Mocks", StringComparison.Ordinal) == true)
         {
             return false;

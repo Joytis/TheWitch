@@ -20,6 +20,11 @@ public sealed class WickerConsumation : WitchCard
 {
     public override Artists.Artist? ArtBy => Artists.Artist.Vuwa;
 
+    // Gold glow while the bramble threshold is met.
+    protected override bool ShouldGlowGoldInternal =>
+        CombatState != null
+        && Owner.Creature.GetPowerAmount<BramblesPower>() >= DynamicVars["TargetBrambles"].BaseValue;
+
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [
         HoverTipFactory.FromPower<BramblesPower>(),
         HoverTipFactory.FromPower<IncarnationPower>(),

@@ -66,6 +66,9 @@ namespace Bird.BirdDebug;
 ///   --bird-shot=&lt;name&gt;              Workshop marketing screenshot (MarketingShots: charselect,
 ///                                     familiars, restsite, shop, mp-relics); writes --bird-shot-out and
 ///                                     quits. Driven by tools/capture-marketing.ps1. Wins over the rest.
+///   --bird-verify=&lt;scenario&gt;         scripted UI checks with screenshots (VerifyShots: combat = belt-full
+///                                     glow / Wicker gold glow / Swarm+, library = Card Library filter,
+///                                     orobas = first dialogue); --bird-verify-out=<dir>, needs a window.
 ///   --bird-perf[=SECONDS]            combat frame-time probe of the character's Spine body (PerfProbe:
 ///                                     baseline / body frozen / +N copies; --bird-perf-out=<json>,
 ///                                     --bird-perf-copies=N). Driven by tools/perf-spine.ps1.
@@ -183,6 +186,10 @@ public static class BirdDebug
         if (MpSoak.TryApply(harmony))
         {
             // Multiplayer soak bot (tools/mp-soak.ps1): owns the launch.
+        }
+        else if (VerifyShots.TryApply(harmony))
+        {
+            // Scripted screenshot checks (VerifyShots): owns the launch.
         }
         else if (MarketingShots.TryApply(harmony))
         {

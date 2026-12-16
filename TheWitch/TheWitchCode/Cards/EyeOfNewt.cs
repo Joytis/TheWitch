@@ -13,7 +13,7 @@ namespace TheWitch.TheWitchCode.Cards;
 /// <summary>Eye of Newt: a Power that fans your potions out to one extra random target (upgraded: ALL
 /// valid targets), plus an unstable Ember Jar to throw. Upgrade is behavior-only — it flips the applied
 /// power's HitsAll mode, no stat change.</summary>
-public sealed class EyeOfNewt : WitchCard
+public sealed class EyeOfNewt : WitchCard, IFillsPotionBelt
 {
     public override Artists.Artist? ArtBy => Artists.Artist.Vuwa;
 

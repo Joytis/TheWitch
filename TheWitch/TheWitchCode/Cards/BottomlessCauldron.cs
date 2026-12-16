@@ -8,12 +8,15 @@ using TheWitch.TheWitchCode.Powers;
 
 namespace TheWitch.TheWitchCode.Cards;
 
-public sealed class BottomlessCauldron : WitchCard
+public sealed class BottomlessCauldron : WitchCard, IFillsPotionBelt
 {
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [
         UnstablePotions.UnstableHoverTip,
         HoverTipFactory.FromPotion<NoxiousBrew>(),
     ];
+
+    // Only the upgrade creates a potion on play; the power's later brews are not this card's.
+    bool IFillsPotionBelt.CreatesPotionOnPlay => IsUpgraded;
 
     public BottomlessCauldron()
         : base(2, CardType.Power, CardRarity.Rare, TargetType.Self)

@@ -14,7 +14,7 @@ using TheWitch.TheWitchCode.Potions;
 namespace TheWitch.TheWitchCode.Cards;
 
 /// <summary>Rattling Bottles: an attack that also crams every empty potion slot full of rocks.</summary>
-public sealed class RattlingBottles : WitchCard
+public sealed class RattlingBottles : WitchCard, IFillsPotionBelt
 {
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
 

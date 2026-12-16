@@ -10,7 +10,7 @@ using TheWitch.TheWitchCode.Potions.Treasures;
 namespace TheWitch.TheWitchCode.Cards;
 
 /// <summary>Crow familiar token: the Crow drags home a shiny — create a random Treasure potion.</summary>
-public sealed class Shiny : WitchFamiliarCard
+public sealed class Shiny : WitchFamiliarCard, IFillsPotionBelt
 {
     // Resolved lazily: ModelDb isn't populated when static initializers can run.
     private static List<PotionModel> Treasures => [

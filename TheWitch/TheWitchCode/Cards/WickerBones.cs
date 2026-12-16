@@ -23,6 +23,11 @@ public sealed class WickerBones : WitchCard
 
     public override bool GainsBlock => true;
 
+    // Gold glow while the bramble threshold is met.
+    protected override bool ShouldGlowGoldInternal =>
+        CombatState != null
+        && Owner.Creature.GetPowerAmount<BramblesPower>() >= DynamicVars["TargetBrambles"].BaseValue;
+
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [
         HoverTipFactory.FromPower<BramblesPower>(),
         HoverTipFactory.FromCard<WickerConsumation>(IsUpgraded),

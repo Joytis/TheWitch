@@ -14,7 +14,7 @@ namespace TheWitch.TheWitchCode.Cards;
 /// potion returns the card to your hand. The potion is procured FIRST — if the belt is full the card
 /// is never removed (no card lost to a failed procure).
 /// </summary>
-public sealed class MessageInABottle : WitchCard
+public sealed class MessageInABottle : WitchCard, IFillsPotionBelt
 {
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
 

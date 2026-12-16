@@ -123,7 +123,7 @@
     "THEWITCH-RUMMAGE.description": "将你[gold]弃牌堆[/gold]中的一张牌放入你的[gold]手牌[/gold]。\n它在本回合的耗能减少{Energy:energyIcons()}。",
     "THEWITCH-RUMMAGE.selectionScreenPrompt": "选择{Cards}{Cards:plural:张牌|张牌}放入你的[gold]手牌[/gold]",
     "THEWITCH-SWARM.title": "蜂拥",
-    "THEWITCH-SWARM.description": "将{Cards:diff()}张[gold]鼠群[/gold]分别加入你的[gold]抽牌堆[/gold]、[gold]手牌[/gold]和[gold]弃牌堆[/gold]。\n[gold]鼠群[/gold]额外造成{QueenOfTheRatsPower:diff()}点伤害。",
+    "THEWITCH-SWARM.description": "将{Cards:diff()}张[gold]{IfUpgraded:show:鼠群+|鼠群}[/gold]分别加入你的[gold]抽牌堆[/gold]、[gold]手牌[/gold]和[gold]弃牌堆[/gold]。\n[gold]鼠群[/gold]额外造成{QueenOfTheRatsPower:diff()}点伤害。",
     "THEWITCH-NIMBLE.title": "灵巧",
     "THEWITCH-NIMBLE.description": "获得{Energy:energyIcons()}。{GainsBlock:cond:\n获得{Block:diff()}点[gold]格挡[/gold]。|}",
     "THEWITCH-KNOWLEDGE.title": "知识",
