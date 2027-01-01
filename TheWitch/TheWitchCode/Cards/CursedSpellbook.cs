@@ -27,7 +27,7 @@ public sealed class CursedSpellbook : WitchCard
         new EnergyVar(2),
         new CardsVar(3),
         new DynamicVar(EnemyHexKey, 3m),
-        new PowerVar<HexPower>(3m)
+        new PowerVar<HexPower>(2m)
     ];
 
     public CursedSpellbook()
@@ -49,6 +49,5 @@ public sealed class CursedSpellbook : WitchCard
     protected override void OnUpgrade()
     {
         DynamicVars.Energy.UpgradeValueBy(1);
-        DynamicVars.Cards.UpgradeValueBy(1);
     }
 }

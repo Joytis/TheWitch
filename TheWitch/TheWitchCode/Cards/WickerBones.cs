@@ -40,7 +40,7 @@ public sealed class WickerBones : WitchCard
     ];
 
     protected override IEnumerable<DynamicVar> CanonicalVars => [
-        new BlockVar(12m, ValueProp.Move),
+        new BlockVar(10m, ValueProp.Move),
         new DynamicVar("TargetBrambles", 30m)
     ];
 

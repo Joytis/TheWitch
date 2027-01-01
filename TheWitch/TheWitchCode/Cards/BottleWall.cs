@@ -37,5 +37,5 @@ public sealed class BottleWall : WitchCard, IFillsPotionBelt
         await Witch.ProducePotion<Fortifier>(Owner, Witch.PotionMode.Unstable);
     }
 
-    protected override void OnUpgrade() => DynamicVars.Block.UpgradeValueBy(4m);
+    protected override void OnUpgrade() => DynamicVars.Block.UpgradeValueBy(2m);
 }
