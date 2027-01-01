@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-10",
+  "generated": "2027-01-01",
   "cards": [
     {
       "name": "Defend",
@@ -197,9 +197,9 @@
       "type": "Skill",
       "rarity": "Common",
       "target": "AnyEnemy",
-      "text": "Lose 1 HP. Apply 3 Hex.",
+      "text": "Lose 1 HP. Apply 2 Hex.",
       "numbers": {
-        "Hex": 3,
+        "Hex": 2,
         "HpLoss": 1
       },
       "upgrade": "Hex +1",
@@ -2141,7 +2141,7 @@
       "numbers": {
         "Block": 6
       },
-      "upgrade": "Block +4",
+      "upgrade": "Block +2",
       "multiplayer": false,
       "note": "Bottle Wall: gain Block and brew up a Fortifier potion.",
       "tested": false,
@@ -2267,7 +2267,7 @@
       "numbers": {
         "Brambles": 5
       },
-      "upgrade": "Brambles +2",
+      "upgrade": "Brambles +1",
       "multiplayer": false,
       "note": "Spend X energy to pile Brambles on yourself, 7 at a time, X times — a fast way to stack a big Bramble count.",
       "tested": false,
@@ -2328,14 +2328,14 @@
       "type": "Skill",
       "rarity": "Rare",
       "target": "AnyEnemy",
-      "text": "Gain [E] [E]. Draw 3 cards. Apply 3 Hex. Gain 3 Hex.",
+      "text": "Gain [E] [E]. Draw 3 cards. Apply 3 Hex. Gain 2 Hex.",
       "numbers": {
-        "Hex": 3,
+        "Hex": 2,
         "Energy": 2,
         "Cards": 3,
         "EnemyHex": 3
       },
-      "upgrade": "Energy +1, Cards +1",
+      "upgrade": "Energy +1",
       "multiplayer": false,
       "note": "Cursed Spellbook: a free surge of power with the curse baked in — Energy, cards and Hex on an enemy now, Hex on yourself to pay for it.",
       "tested": false,
@@ -2888,15 +2888,15 @@
       "type": "Skill",
       "rarity": "Special",
       "target": "Self",
-      "text": "Gain 12 Block. If you have 30 Brambles, add Wicker Consumation into your Hand.",
+      "text": "Gain 10 Block. If you have 30 Brambles, add Wicker Consumation into your Hand.",
       "numbers": {
-        "Block": 12,
+        "Block": 10,
         "TargetBrambles": 30
       },
       "upgrade": "Block +4",
       "multiplayer": false,
       "note": "Wicker Bones: second link of the Wicker chain, created by <see cref=\"WickerHeart\" />.",
-      "tested": true,
+      "tested": false,
       "artFinal": true,
       "vfxPass": false,
       "sfxPass": false,
@@ -2921,10 +2921,10 @@
       "type": "Attack",
       "rarity": "Special",
       "target": "AnyEnemy",
-      "text": "Deal 24 damage. If you have 50 Brambles, gain Incarnation.",
+      "text": "Deal 20 damage. If you have 50 Brambles, gain Incarnation.",
       "numbers": {
         "Incarnation": 1,
-        "Damage": 24,
+        "Damage": 20,
         "TargetBrambles": 50
       },
       "upgrade": "Damage +5",
